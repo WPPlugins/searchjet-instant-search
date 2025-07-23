@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -23,9 +23,9 @@ SearchJet delivers a blazing-fast, AI-powered search solution that makes your Wo
 * Custom filters, synonyms & result boosting (Pro only)  
 * WooCommerce product search support (Pro only)  
 * AI-enhanced relevance scoring for smarter results  
-* Fully managed indexing from the SearchJet.io dashboard  
 * SEO-friendly, mobile-optimized experience  
 * Developer-friendly with clear REST endpoints & docs
+* Content exclusion rules for full control (post types, statuses, MIME types, protected content, and more)
 
 SearchJet runs on our custom-tuned infrastructure to ensure maximum speed, uptime, and intelligent search delivery.
 
@@ -62,13 +62,13 @@ Yes, SearchJet is designed to work with any well-coded WordPress theme. You may 
 The plugin updates the index in near real-time when you create, update, or delete posts, products, or custom content types.
 
 = Can I exclude certain content from being indexed? =
-Yes, you can configure exclusion rules from the SearchJet dashboard or via filters in your theme or plugin code.
+Yes! You can exclude specific post types, post statuses (like drafts), password-protected posts, sticky posts, and specific MIME types (like images, PDFs) using the plugin settings. Additional rules can be configured via code filters or in your SearchJet dashboard (Pro).
 
 = Does this plugin support multilingual search? =
 Multilingual support is available via integration with compatible plugins like WPML or Polylang. We recommend using our Pro plan for advanced language handling.
 
 == Demo & Learn More ==
-🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Docs](https://searchjetengine.com/docs) | 💼 [Pricing](https://searchjetengine.com/pricing) | 🌐 [More Info](https://searchjetengine.com/)
+🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Docs](https://searchjetengine.com/docs) | 💼 [Pricing](https://searchjetengine.com/price/) | 🌐 [More Info](https://searchjetengine.com/)
 
 
 == Screenshots ==
@@ -77,6 +77,13 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.0.2 =
+* Added new Content Exclusion settings in the admin panel (post types, statuses, MIME types, sticky and protected posts)
+* Updated indexing logic to respect exclusion settings in reindexing jobs
+
+= 1.0.1 =
+* Update readme
 
 = 1.0.0 =
 * Initial release

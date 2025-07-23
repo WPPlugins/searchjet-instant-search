@@ -52,6 +52,12 @@ class SettingsPage {
             'type' => 'string',
             'sanitize_callback' => 'sanitize_text_field',
         ));
+        // Exclusion options
+        register_setting('searchjet_settings', 'searchjet_exclude_post_types', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
+        register_setting('searchjet_settings', 'searchjet_exclude_status', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
+        register_setting('searchjet_settings', 'searchjet_exclude_sticky', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
+        register_setting('searchjet_settings', 'searchjet_exclude_protected', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
+        register_setting('searchjet_settings', 'searchjet_exclude_mime_types', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
     }
 
     /**
@@ -133,6 +139,54 @@ class SettingsPage {
                             <input type="text" id="searchjet_hosted_api_key" name="searchjet_hosted_api_key" value="<?php echo esc_attr(get_option('searchjet_hosted_api_key')); ?>" class="regular-text" placeholder="<?php esc_attr_e('Enter your SearchJet API key', 'searchjet-instant-search'); ?>">
                             <p class="description"><?php esc_html_e('Get your API key from your SearchJet dashboard.', 'searchjet-instant-search'); ?></p>
                             <p><a href="https://app.searchjetengine.com/dashboard" target="_blank"><?php esc_html_e('Go to SearchJet Dashboard', 'searchjet-instant-search'); ?></a></p>
+                        </td>
+                    </tr>
+
+                    <!-- Exclusions Section -->
+                    <tr class="searchjet-exclusions">
+                        <th colspan="2"><h2 style="margin-top: 30px;"><?php esc_html_e('Content Exclusions', 'searchjet-instant-search'); ?></h2></th>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="searchjet_exclude_post_types"><?php esc_html_e('Exclude Post Types', 'searchjet-instant-search'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" id="searchjet_exclude_post_types" name="searchjet_exclude_post_types" value="<?php echo esc_attr(get_option('searchjet_exclude_post_types')); ?>" class="regular-text" placeholder="attachment, product">
+                            <p class="description"><?php esc_html_e('Comma-separated list of post types to exclude.', 'searchjet-instant-search'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="searchjet_exclude_status"><?php esc_html_e('Exclude Post Statuses', 'searchjet-instant-search'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" id="searchjet_exclude_status" name="searchjet_exclude_status" value="<?php echo esc_attr(get_option('searchjet_exclude_status')); ?>" class="regular-text" placeholder="draft, pending">
+                            <p class="description"><?php esc_html_e('Comma-separated list of post statuses to exclude.', 'searchjet-instant-search'); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="searchjet_exclude_sticky"><?php esc_html_e('Exclude Sticky Posts?', 'searchjet-instant-search'); ?></label>
+                        </th>
+                        <td>
+                            <label><input type="checkbox" name="searchjet_exclude_sticky" value="1" <?php checked(get_option('searchjet_exclude_sticky'), 1); ?> /> <?php esc_html_e('Yes', 'searchjet-instant-search'); ?></label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="searchjet_exclude_protected"><?php esc_html_e('Exclude Password-Protected Posts?', 'searchjet-instant-search'); ?></label>
+                        </th>
+                        <td>
+                            <label><input type="checkbox" name="searchjet_exclude_protected" value="1" <?php checked(get_option('searchjet_exclude_protected'), 1); ?> /> <?php esc_html_e('Yes', 'searchjet-instant-search'); ?></label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <label for="searchjet_exclude_mime_types"><?php esc_html_e('Exclude MIME Types', 'searchjet-instant-search'); ?></label>
+                        </th>
+                        <td>
+                            <input type="text" id="searchjet_exclude_mime_types" name="searchjet_exclude_mime_types" value="<?php echo esc_attr(get_option('searchjet_exclude_mime_types')); ?>" class="regular-text" placeholder="image/jpeg, application/pdf">
+                            <p class="description"><?php esc_html_e('Comma-separated MIME types to exclude.', 'searchjet-instant-search'); ?></p>
                         </td>
                     </tr>
 
