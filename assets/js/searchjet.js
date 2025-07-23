@@ -1,8 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-  // Ensure MeiliSearch client is available
-  if (typeof MeiliSearch === 'undefined') {
-    //return;
-  }
   const input = document.querySelector('input.search-field, input[type="search"][name="s"]');
   if (!input) {
     return;

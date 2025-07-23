@@ -2,8 +2,8 @@
 /**
  * Plugin Name: SearchJet – Instant Search
  * Plugin URI:  https://www.searchjetengine.com
- * Description: Supercharge your WordPress search with a lightning-fast, self-hosted Meilisearch engine.
- * Version: 1.0.0
+ * Description: Elevate your WordPress search with real-time, AI-enhanced results backed by secure, cloud-powered search infrastructure.
+ * Version: 1.0.1
  * Author: Maidul
  * Author URI: https://dynamicweblab.com
  * License: GPLv2 or later

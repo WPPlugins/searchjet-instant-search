@@ -43,7 +43,7 @@ jQuery(function ($) {
                         .insertAfter('#searchjet-progress-container');
                 }
             } else {
-                console.error('Reindexing failed:', response);
+                //console.error('Reindexing failed:', response);
                 $('<div class="notice notice-error is-dismissible"><p>Reindexing failed. Please try again.</p></div>')
                     .insertAfter('#searchjet-progress-container');
             }

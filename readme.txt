@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,17 +11,23 @@ SearchJet delivers a fully managed SaaS search solution—designed to make your 
 
 == Description ==
 
-SearchJet is a WordPress plugin backed by a secure cloud-based API that delivers lightning-fast, relevant results with minimal setup. Whether you run a blog, store, or enterprise site, it ensures instant performance and seamless integration.
+SearchJet delivers a blazing-fast, AI-powered search solution that makes your WordPress site smarter, faster, and easier to explore. Backed by a secure, high-performance search engine infrastructure, it’s designed for blogs, stores, and large-scale enterprise sites—ensuring blazing-fast performance, smart ranking, and minimal configuration.
 
-* Reindexing and indexing status updates
-* Document count tracking and usage reporting
-* Secure API key authentication for every request
-* Instant Ajax-powered search with analytics tracking
-* WooCommerce support included in Pro plan
-* Manage usage and indexing via the SearchJet.io dashboard
-* Try the live demo: https://demo.searchjetengine.com/
+🔎 [Try the Live Demo](https://demo.searchjetengine.com/) | 🌐 [Official Website](https://searchjetengine.com/)
 
-Our service is built on trusted open-source foundations for speed and reliability. Built on the open-source Meilisearch engine and designed to provide:
+* Blazing-fast, typo-tolerant search
+* Reindexing & real-time indexing status updates  
+* Secure API key authentication for every request  
+* Track document count, search usage & performance  
+* Instant, predictive Ajax search with analytics tracking  
+* Custom filters, synonyms & result boosting (Pro only)  
+* WooCommerce product search support (Pro only)  
+* AI-enhanced relevance scoring for smarter results  
+* Fully managed indexing from the SearchJet.io dashboard  
+* SEO-friendly, mobile-optimized experience  
+* Developer-friendly with clear REST endpoints & docs
+
+SearchJet runs on our custom-tuned infrastructure to ensure maximum speed, uptime, and intelligent search delivery.
 
  * Instant, predictive search suggestions
  * AI-enhanced relevance
@@ -33,13 +39,13 @@ Our service is built on trusted open-source foundations for speed and reliabilit
 
 == Privacy ==
 
-SearchJet only collects the minimum necessary data to operate its search indexing and analytics services. We do not index or store sensitive or private data such as user passwords or admin content. Your data remains yours—secure, isolated, and encrypted in transit. For more details, please refer to your Meilisearch server's privacy settings and documentation.
+SearchJet only collects the minimum necessary data to operate its search indexing and analytics services. We do not index or store sensitive or private data such as user passwords or admin content. Your data remains yours—secure, isolated, and encrypted in transit. For more details, please refer to your server's privacy settings and documentation. For more information, visit our [Privacy Policy](https://searchjetengine.com/privacy).
 
 == Installation ==
 
 1. Upload the plugin files to the `/wp-content/plugins/searchjet` directory, or install the plugin through the WordPress plugins screen directly.
 2. Activate the plugin through the 'Plugins' screen in WordPress
-3. Go to Settings > SearchJet and enter your Meilisearch Host URL and API key.
+3. Go to Settings > SearchJet and enter your API key.
 
 == Frequently Asked Questions ==
 
@@ -49,13 +55,25 @@ Yes, WooCommerce support is available in the Pro version.
 = Does this plugin track search usage? =
 Yes, SearchJet tracks and reports search usage and analytics to help you monitor how your site search is performing. You can view this data through the SearchJet.io dashboard.
 
+= Is this plugin compatible with all themes? =
+Yes, SearchJet is designed to work with any well-coded WordPress theme. You may optionally customize the CSS to better match your design.
+
+= How often is the index updated? =
+The plugin updates the index in near real-time when you create, update, or delete posts, products, or custom content types.
+
+= Can I exclude certain content from being indexed? =
+Yes, you can configure exclusion rules from the SearchJet dashboard or via filters in your theme or plugin code.
+
+= Does this plugin support multilingual search? =
+Multilingual support is available via integration with compatible plugins like WPML or Polylang. We recommend using our Pro plan for advanced language handling.
+
 == Demo & Learn More ==
-Visit https://searchjetengine.com/ to explore features, pricing, docs, and platform integrations.
+🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Docs](https://searchjetengine.com/docs) | 💼 [Pricing](https://searchjetengine.com/pricing) | 🌐 [More Info](https://searchjetengine.com/)
 
 
 == Screenshots ==
 
-1. Settings Page – Meilisearch Host & API Key
+1. Settings Page – Search API Configuration
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
