@@ -20,10 +20,32 @@ class IndexSync {
      * @param bool     $update  Whether this is an existing post being updated.
      */
     public static function handleIndex($post_id, $post, $update) {
-        if ($post->post_status !== 'publish') return;
+        $allowed_statuses = apply_filters(
+            'searchjet_indexable_post_statuses',
+            array_map('trim', explode(',', get_option('searchjet_include_status', 'publish')))
+        );
+        if (!in_array($post->post_status, $allowed_statuses)) return;
 
-        $allowed_post_types = apply_filters('searchjet_indexable_post_types', ['post', 'page', 'product']);
+        $allowed_post_types = apply_filters(
+            'searchjet_indexable_post_types',
+            get_post_types(['public' => true], 'names')
+        );
         if (!in_array($post->post_type, $allowed_post_types)) return;
+
+        // Exclude sticky posts
+        if (get_option('searchjet_exclude_sticky') && is_sticky($post_id)) return;
+
+        // Exclude password-protected posts
+        if (get_option('searchjet_exclude_protected') && !empty($post->post_password)) return;
+
+        // Exclude MIME types (attachments only)
+        if ($post->post_type === 'attachment') {
+            $mime = get_post_mime_type($post_id);
+            if ($mime) {
+                $excluded_mimes = array_map('trim', explode(',', get_option('searchjet_exclude_mime_types', '')));
+                if (in_array($mime, $excluded_mimes)) return;
+            }
+        }
 
         try {
             $client = new MeilisearchClient();
@@ -44,7 +66,13 @@ class IndexSync {
         $post = get_post($post_id);
         if (!$post || $post->post_status === 'auto-draft') return;
 
-        $allowed_post_types = apply_filters('searchjet_indexable_post_types', ['post', 'page', 'product']);
+        $allowed_post_types = apply_filters(
+            'searchjet_indexable_post_types',
+            array_diff(
+                get_post_types(['public' => true], 'names'),
+                array_map('trim', explode(',', get_option('searchjet_exclude_post_types', '')))
+            )
+        );
         if (!in_array($post->post_type, $allowed_post_types)) return;
 
         // Only allow "publish" posts to remain indexed; remove all others including drafts, trash, pending, etc.

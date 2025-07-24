@@ -212,24 +212,34 @@ class MeilisearchClient {
             'timeout' => 60,
         ];
 
-        // error_log('[SearchJet] bulkIndexPosts Request: ' . print_r($request_header, true));
-
-        // error_log('[SearchJet] Posting to: ' . $url);
-        // error_log('[SearchJet] Headers: ' . print_r($request_header['headers'], true));
         $response = wp_remote_post($url, array_merge($request_header, [
             'redirection' => 0,
             'httpversion' => '1.1',
         ]));
 
        // error_log('[SearchJet] bulkIndexPosts response: ' . print_r($response, true));
+        $response_body = wp_remote_retrieve_body($response);
+        $data = json_decode($response_body, true);
+
         if (is_wp_error($response)) {
-            // error_log('[SearchJet] wp_remote_post error during bulkIndexPosts: ' . $response->get_error_message());
-        } else {
-            $http_code = wp_remote_retrieve_response_code($response);
-            if ($http_code < 200 || $http_code >= 300) {
-                // error_log('[SearchJet] Unexpected HTTP code ' . $http_code . ' during bulkIndexPosts: ' . wp_remote_retrieve_body($response));
-            }
+            return [
+                'count' => 0,
+                'message' => 'Indexing failed: ' . $response->get_error_message(),
+            ];
         }
+
+        $http_code = wp_remote_retrieve_response_code($response);
+        if ($http_code < 200 || $http_code >= 300) {
+            return [
+                'count' => 0,
+                'message' => 'Error: ' . ($data['message'] ?? wp_remote_retrieve_body($response)),
+            ];
+        }
+
+        return [
+            'count' => count($payload),
+            'message' => $data['message'] ?? 'Indexed ' . count($payload) . ' documents.',
+        ];
     }
 
 }

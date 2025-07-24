@@ -29,6 +29,7 @@ jQuery(function ($) {
             limit: batchSize,
             _ajax_nonce: SearchJetReindex.nonce
         }, function (response) {
+
             if (response.success) {
                 offset = response.data.nextOffset;
                 const total = response.data.total || 1;
@@ -39,7 +40,8 @@ jQuery(function ($) {
                     processBatch();
                 } else {
                     updateProgressBar(100);
-                    $('<div class="notice notice-success is-dismissible"><p>Reindexing complete!</p></div>')
+                    const message = response.data.message || 'Reindexing complete!';
+                    $('<div class="notice notice-success is-dismissible"><p>' + message + '</p></div>')
                         .insertAfter('#searchjet-progress-container');
                 }
             } else {
@@ -59,46 +61,3 @@ jQuery(function ($) {
         processBatch();
     });
 });
-
-/**
- * Venila Js Script
- */
-(()=>{
-    /**
-     * Host Option
-     * @returns 
-     */
-    const hostedOption = () =>{
-        const checkbox = document.querySelector('input[name="searchjet_use_hosted"]');
-        if (!checkbox) return;
-
-        const hostedElements = document.querySelectorAll('.searchjet-hosted');
-        const selfHostedElements = document.querySelectorAll('.searchjet-self-hosted');
-
-        function toggleHostedOptions() {
-            const showHosted = checkbox.checked;
-
-            if (hostedElements.length > 0) {
-                hostedElements.forEach(el => {
-                    el.style.display = showHosted ? 'table-row' : 'none';
-                });
-            }
-
-            if (selfHostedElements.length > 0) {
-                selfHostedElements.forEach(el => {
-                    el.style.display = showHosted ? 'none' : 'table-row';
-                });
-            }
-        }
-
-        // Initial run
-        toggleHostedOptions();
-
-        // Watch for checkbox changes
-        checkbox.addEventListener('change', toggleHostedOptions);
-    }
-
-    document.addEventListener('DOMContentLoaded', function () {
-        hostedOption();
-    });
-})();

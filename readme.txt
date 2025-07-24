@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.2
+Stable tag: 1.0.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -20,8 +20,8 @@ SearchJet delivers a blazing-fast, AI-powered search solution that makes your Wo
 * Secure API key authentication for every request  
 * Track document count, search usage & performance  
 * Instant, predictive Ajax search with analytics tracking  
-* Custom filters, synonyms & result boosting (Pro only)  
-* WooCommerce product search support (Pro only)  
+* WooCommerce product search support included  
+* All public post types supported by default  
 * AI-enhanced relevance scoring for smarter results  
 * SEO-friendly, mobile-optimized experience  
 * Developer-friendly with clear REST endpoints & docs
@@ -50,7 +50,7 @@ SearchJet only collects the minimum necessary data to operate its search indexin
 == Frequently Asked Questions ==
 
 = Does this plugin work with WooCommerce? =
-Yes, WooCommerce support is available in the Pro version.
+Yes, WooCommerce support is included in the Free plan.
 
 = Does this plugin track search usage? =
 Yes, SearchJet tracks and reports search usage and analytics to help you monitor how your site search is performing. You can view this data through the SearchJet.io dashboard.
@@ -63,6 +63,8 @@ The plugin updates the index in near real-time when you create, update, or delet
 
 = Can I exclude certain content from being indexed? =
 Yes! You can exclude specific post types, post statuses (like drafts), password-protected posts, sticky posts, and specific MIME types (like images, PDFs) using the plugin settings. Additional rules can be configured via code filters or in your SearchJet dashboard (Pro).
+
+SearchJet supports all public post types including WooCommerce products and custom content types.
 
 = Does this plugin support multilingual search? =
 Multilingual support is available via integration with compatible plugins like WPML or Polylang. We recommend using our Pro plan for advanced language handling.
@@ -77,6 +79,13 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.0.3 =
+* Enforced indexing limits based on plan tier (Free, Pro, Growth, Enterprise)
+* Added daily reindex restriction logic per plan
+* Improved bulk indexing feedback with API messages and error handling
+* Dynamic progress messages shown in WordPress admin during reindexing
+* Fixed casting issue for last_reindexed_at on the Site model
 
 = 1.0.2 =
 * Added new Content Exclusion settings in the admin panel (post types, statuses, MIME types, sticky and protected posts)

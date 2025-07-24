@@ -54,7 +54,7 @@ class SettingsPage {
         ));
         // Exclusion options
         register_setting('searchjet_settings', 'searchjet_exclude_post_types', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
-        register_setting('searchjet_settings', 'searchjet_exclude_status', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
+        register_setting('searchjet_settings', 'searchjet_include_status', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
         register_setting('searchjet_settings', 'searchjet_exclude_sticky', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
         register_setting('searchjet_settings', 'searchjet_exclude_protected', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
         register_setting('searchjet_settings', 'searchjet_exclude_mime_types', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
@@ -157,11 +157,11 @@ class SettingsPage {
                     </tr>
                     <tr>
                         <th scope="row">
-                            <label for="searchjet_exclude_status"><?php esc_html_e('Exclude Post Statuses', 'searchjet-instant-search'); ?></label>
+                            <label for="searchjet_include_status"><?php esc_html_e('Include Post Statuses', 'searchjet-instant-search'); ?></label>
                         </th>
                         <td>
-                            <input type="text" id="searchjet_exclude_status" name="searchjet_exclude_status" value="<?php echo esc_attr(get_option('searchjet_exclude_status')); ?>" class="regular-text" placeholder="draft, pending">
-                            <p class="description"><?php esc_html_e('Comma-separated list of post statuses to exclude.', 'searchjet-instant-search'); ?></p>
+                            <input type="text" id="searchjet_include_status" name="searchjet_include_status" value="<?php echo esc_attr(get_option('searchjet_include_status')); ?>" class="regular-text" placeholder="publish">
+                            <p class="description"><?php esc_html_e('Comma-separated list of post statuses to include in indexing. Default is "publish".', 'searchjet-instant-search'); ?></p>
                         </td>
                     </tr>
                     <tr>
@@ -344,9 +344,10 @@ class SettingsPage {
 
         $offset = intval($_POST['offset']);
         $limit  = intval($_POST['limit']);
-
         $reindexer = new \SearchJet\Services\Reindexer();
-        $count = $reindexer->reindexBatch($offset, $limit);
+        $result = $reindexer->reindexBatch($offset, $limit);
+        $count = is_array($result) ? ($result['count'] ?? 0) : $result;
+        $message = is_array($result) ? ($result['message'] ?? '') : '';
 
         $client_info = get_option('searchjet_client_info');
         $max_pages = $client_info['usage_limits']['max_indexed_pages'] ?? null;
@@ -367,7 +368,9 @@ class SettingsPage {
             'processed' => $count,
             'nextOffset' => $offset + $limit,
             'done' => $done,
+            'message' => $message,
         ]);
+        
     }
 
     public static function enqueueScripts($hook) {
