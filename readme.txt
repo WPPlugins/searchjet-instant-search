@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,11 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.0.4 =
+* Allowed full index clearing via full_reindex flag
+* Automatically flushes cache after full reindex
+* Improved usage tracking performance and accuracy
 
 = 1.0.3 =
 * Enforced indexing limits based on plan tier (Free, Pro, Growth, Enterprise)

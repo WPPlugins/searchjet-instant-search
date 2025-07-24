@@ -31,51 +31,41 @@ class MeilisearchClient {
      * @param \WP_Post $post The WordPress post object to index.
      */
     public function indexPost($post) {
-        $clientInfo = get_option('searchjet_client_info');
-        $plan = isset($clientInfo['plan']) ? $clientInfo['plan'] : 'free';
-
-        if ($plan === 'free' && !in_array($post->post_type, ['post', 'page'])) {
-
+        if (empty($post->post_title)) {
             return;
         }
 
-        if ($plan === 'free') {
-            $payload = [
-                'id'    => $post->ID,
-                'title' => $post->post_title,
-                'excerpt' => wp_strip_all_tags(get_the_excerpt($post)),
-                'url'   => get_permalink($post),
-                'type'  => $post->post_type,
-            ];
-        } else {
-            $payload = [
-                'id'      => $post->ID,
-                'title'   => $post->post_title,
-                'content' => wp_strip_all_tags($post->post_content),
-                'type'    => $post->post_type,
-            ];
+        $payload = [
+            'id'      => $post->ID,
+            'title'   => $post->post_title,
+            'content' => wp_strip_all_tags($post->post_content),
+            'type'    => $post->post_type,
+            'url'     => get_permalink($post),
+            'slug'    => $post->post_name,
+            'date'    => get_the_date('c', $post),
+            'modified'=> get_the_modified_date('c', $post),
+            'excerpt' => wp_strip_all_tags(get_the_excerpt($post)),
+            'author'  => get_the_author_meta('display_name', $post->post_author),
+            'post_status' => $post->post_status,
+        ];
 
-            if ($post->post_type === 'product' && function_exists('wc_get_product')) {
-                $product = wc_get_product($post->ID);
-                if ($product) {
-                    $payload['price']      = $product->get_price();
-                    $payload['sku']        = $product->get_sku();
-                    $payload['categories'] = wp_get_post_terms($post->ID, 'product_cat', ['fields' => 'names']);
-                    $payload['tags']       = wp_get_post_terms($post->ID, 'product_tag', ['fields' => 'names']);
-                    $payload['stock']      = $product->get_stock_status();
-                    $payload['image']      = get_the_post_thumbnail_url($post->ID, 'medium');
-                }
+        if ($post->post_type === 'product' && function_exists('wc_get_product')) {
+            $product = wc_get_product($post->ID);
+            if ($product) {
+                $payload['price']      = $product->get_price();
+                $payload['sku']        = $product->get_sku();
+                $payload['categories'] = wp_get_post_terms($post->ID, 'product_cat', ['fields' => 'names']);
+                $payload['tags']       = wp_get_post_terms($post->ID, 'product_tag', ['fields' => 'names']);
+                $payload['stock']      = $product->get_stock_status();
+                $payload['image']      = get_the_post_thumbnail_url($post->ID, 'medium');
             }
         }
 
         $url = $this->hostUrl . '/v1/index/bulk';
 
         if (!$this->indexName) {
-            // error_log('[SearchJet] No index name set, skipping indexing.');
             return;
         }
-    
-        
 
         $response = wp_remote_post($url, [
             'headers' => [
@@ -143,25 +133,9 @@ class MeilisearchClient {
      * @param \WP_Post[] $posts An array of WordPress post objects.
      */
     public function bulkIndexPosts(array $posts) {
-        $clientInfo = get_option('searchjet_client_info');
-        $plan = isset($clientInfo['plan']) ? $clientInfo['plan'] : 'free';
-
-        $payload = array_map(function($post) use ($plan) {
+        $payload = array_map(function($post) {
             if (empty($post->post_title)) {
                 return null; // Skip posts with no title
-            }
-
-            if ($plan === 'free') {
-                if (!in_array($post->post_type, ['post', 'page'])) {
-                    return null;
-                }
-                return [
-                    'id'    => $post->ID,
-                    'title' => $post->post_title,
-                    'excerpt' => wp_strip_all_tags(get_the_excerpt($post)),
-                    'url'   => get_permalink($post),
-                    'type'  => $post->post_type,
-                ];
             }
 
             $item = [
@@ -169,6 +143,13 @@ class MeilisearchClient {
                 'title'   => $post->post_title,
                 'content' => wp_strip_all_tags($post->post_content),
                 'type'    => $post->post_type,
+                'url'     => get_permalink($post),
+                'slug'    => $post->post_name,
+                'date'    => get_the_date('c', $post),
+                'modified'=> get_the_modified_date('c', $post),
+                'excerpt' => wp_strip_all_tags(get_the_excerpt($post)),
+                'author'  => get_the_author_meta('display_name', $post->post_author),
+                'post_status' => $post->post_status,
             ];
 
             if ($post->post_type === 'product' && function_exists('wc_get_product')) {
@@ -183,14 +164,6 @@ class MeilisearchClient {
                 }
             }
 
-            $item['url'] = get_permalink($post);
-            $item['slug'] = $post->post_name;
-            $item['date'] = get_the_date('c', $post);
-            $item['modified'] = get_the_modified_date('c', $post);
-            $item['excerpt'] = wp_strip_all_tags(get_the_excerpt($post));
-            $item['author'] = get_the_author_meta('display_name', $post->post_author);
-            $item['post_status'] = $post->post_status;
-
             return $item;
         }, $posts);
 
@@ -199,16 +172,19 @@ class MeilisearchClient {
         $url = $this->hostUrl . '/v1/index/bulk';
 
         if (!$this->indexName) {
-            // error_log('[SearchJet] No index name set, skipping bulk indexing.');
             return;
         }
-        $request_header =[
+
+        $request_header = [
             'headers' => [
                 'Authorization' => 'Bearer ' . $this->apiKey,
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
             ],
-            'body' => wp_json_encode(['documents' => array_values($payload)]),
+            'body' => wp_json_encode([
+                'documents' => array_values($payload),
+                'full_reindex' => true,
+            ]),
             'timeout' => 60,
         ];
 
@@ -217,7 +193,6 @@ class MeilisearchClient {
             'httpversion' => '1.1',
         ]));
 
-       // error_log('[SearchJet] bulkIndexPosts response: ' . print_r($response, true));
         $response_body = wp_remote_retrieve_body($response);
         $data = json_decode($response_body, true);
 
@@ -239,6 +214,7 @@ class MeilisearchClient {
         return [
             'count' => count($payload),
             'message' => $data['message'] ?? 'Indexed ' . count($payload) . ' documents.',
+            'was_cleared' => $data['was_cleared'] ?? false,
         ];
     }
 
