@@ -25,6 +25,7 @@ class SettingsPage {
             if (!empty($new_key)) {
                 $client_info = SearchJetRemoteClient::fetchClientInfo($new_key);
                 update_option('searchjet_client_info', $client_info);
+                set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
             } else {
                 delete_option('searchjet_client_info');
             }
@@ -60,6 +61,7 @@ class SettingsPage {
         register_setting('searchjet_settings', 'searchjet_exclude_mime_types', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
     }
 
+
     /**
      * Render the admin settings page and handle the manual reindex form.
      */
@@ -67,28 +69,24 @@ class SettingsPage {
 
         // Additional admin notices for hosted service plan enforcement
         $client_info = get_option('searchjet_client_info', []);
-        $current_domain = parse_url(home_url(), PHP_URL_HOST);
+       
         if (!empty($client_info)) {
-            $client_domain = $client_info['domain'] ?? '';
-            // Normalize client and current domains to prevent mismatch due to scheme or trailing slashes
-            $client_domain = parse_url($client_domain, PHP_URL_HOST) ?? trim(str_replace(['http://', 'https://'], '', rtrim($client_domain, '/')));
-            $current_domain = parse_url($current_domain, PHP_URL_HOST) ?? trim(str_replace(['http://', 'https://'], '', rtrim($current_domain, '/')));
-            $daily_limit = $client_info['limits']['daily_limit'] ?? null;
-            $used_today = $client_info['limits']['used_today'] ?? 0;
 
-            if (!empty($client_domain) && !empty($current_domain) && $client_domain !== $current_domain) {
-                echo '<div class="notice notice-error"><p><strong>' . esc_html__('SearchJet Error:', 'searchjet-instant-search') . '</strong> ' .
-                    esc_html__('The API key is registered for a different domain (', 'searchjet-instant-search') .
-                    esc_html($client_domain) . ').</p></div>';
-            }
+            $plan = $client_info['plan'] ?? 'free';
 
-            if ($daily_limit !== null && $used_today >= $daily_limit) {
-                echo '<div class="notice notice-warning"><p><strong>' . esc_html__('SearchJet Limit Reached:', 'searchjet-instant-search') . '</strong> ' .
-                    esc_html__('You have reached your daily search query limit (', 'searchjet-instant-search') .
-                    esc_html($used_today) . '/' . esc_html($daily_limit) . ').</p></div>';
-            }
+            $limits = get_transient('searchjet_usage_limits');
 
-            if (is_null($daily_limit)) {
+            $search_used = $limits['used_search_queries'] ?? 0;
+
+            $index_used = $limits['used_indexed_pages'] ?? 0;
+
+            $reindexes_today = $limits['reindexes_today'] ?? 0;
+            
+            $reindexing_per_day = $limits['reindexing_per_day'] ?? 0;
+
+            // Deprecated daily limit check removed
+
+            if ($plan === 'free') {
                 echo '<div class="notice notice-info"><p><strong>' . esc_html__('Using Free Tier:', 'searchjet-instant-search') . '</strong> ' .
                     esc_html__('You are limited to 1,000 search queries and 200 indexed pages per month. For more features, upgrade at ', 'searchjet-instant-search') .
                     '<a href="https://searchjetengine.com/pricing" target="_blank">SearchJet Pricing</a>.</p></div>';
@@ -107,6 +105,72 @@ class SettingsPage {
             echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Reindexing initiated.', 'searchjet-instant-search') . '</p></div>';
         }
         ?>
+        <style>
+        #searchjet_reindex_wrapper{
+            margin: 20px 0;
+        }
+        #searchjet-progress-container{
+        margin-top: 20px; display: none;
+        }
+        #searchjet-settings .form-table th {
+            padding-top: 15px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #222;
+        }
+
+        #searchjet-settings h2 {
+            border-left: 4px solid #007cba;
+            padding-left: 10px;
+            font-size: 16px;
+            margin-top: 30px;
+            margin-bottom: 10px;
+            color: #0073aa;
+        }
+
+        #searchjet-settings code {
+            background: #f6f7f7;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #333;
+        }
+
+        #searchjet-settings .notice-info {
+            background: #eef9ff;
+            border-left-color: #00a0d2;
+        }
+
+        #searchjet-settings input[type="text"] {
+            max-width: 500px;
+        }
+
+        #searchjet-settings .button-primary {
+            margin-top: 20px;
+        }
+
+        #searchjet-settings .button-secondary {
+            margin-top: 10px;
+        }
+
+        .searchjet-usage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-top: 10px;
+        }
+
+        .searchjet-usage-grid div {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        </style>
         <div id="searchjet-settings">
         <div class="wrap">
             <h1><?php esc_html_e('SearchJet Settings', 'searchjet-instant-search'); ?></h1>
@@ -246,6 +310,12 @@ class SettingsPage {
                                 <div><strong><?php esc_html_e('Index Limit', 'searchjet-instant-search'); ?></strong><br><code><?php echo isset($client_info['usage_limits']['max_indexed_pages']) && $client_info['usage_limits']['max_indexed_pages'] !== null ? esc_html($client_info['usage_limits']['max_indexed_pages']) : 'Unlimited'; ?></code></div>
                                 <div><strong><?php esc_html_e('Currently Indexed Documents', 'searchjet-instant-search'); ?></strong><br><code><?php echo $indexed_count !== null ? esc_html($indexed_count) : esc_html__('Unable to retrieve', 'searchjet-instant-search'); ?></code></div>
                                 <div><strong><?php esc_html_e('Reindexing Per Day', 'searchjet-instant-search'); ?></strong><br><code><?php echo isset($client_info['usage_limits']['reindexing_per_day']) && $client_info['usage_limits']['reindexing_per_day'] !== null ? esc_html($client_info['usage_limits']['reindexing_per_day']) : 'Unlimited'; ?></code></div>
+                                
+                            </div>
+                             <div class="searchjet-usage-grid">
+                                <div><strong><?php esc_html_e('Search Queries This Month', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($search_used); ?></code></div>
+                                <div><strong><?php esc_html_e('Indexed Pages', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($index_used); ?></code></div>
+                                <div><strong><?php esc_html_e('Reindexes Today', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($reindexes_today); ?></code></div>
                             </div>
                         </td>
                     </tr>
@@ -258,12 +328,12 @@ class SettingsPage {
             <form method="post" action="" id="searchjet-reindex-form" style="display:none;">
                 <?php wp_nonce_field('searchjet_reindex_action', 'searchjet_nonce'); ?>
             </form>
-            <div style="margin-top: 10px;">
-                <button id="searchjet_reindex" class="button button-secondary">
+            <div id="searchjet_reindex_wrapper">
+                <button id="searchjet_reindex" class="button button-primary">
                     <?php esc_html_e('Reindex Now', 'searchjet-instant-search'); ?>
                 </button>
             </div>
-            <div id="searchjet-progress-container" style="margin-top: 20px; display: none;">
+            <div id="searchjet-progress-container">
                 <label><?php esc_html_e('Reindex Progress:', 'searchjet-instant-search'); ?></label>
                 <div style="width: 100%; background-color: #f3f3f3; border: 1px solid #ccc; border-radius: 4px;">
                     <div id="searchjet-progress-bar" style="width: 0%; background-color: #0073aa; height: 20px; color: white; text-align: center; line-height: 20px; border-radius: 4px;">
@@ -272,67 +342,10 @@ class SettingsPage {
                 </div>
             </div>
             <p class="description"><?php esc_html_e('Click to reindex all published posts, pages, and products into Meilisearch. This may take a few moments.', 'searchjet-instant-search'); ?></p>
+        
+        
         </div>
-        <style>
-        #searchjet-settings .form-table th {
-            padding-top: 15px;
-            font-weight: 600;
-            font-size: 14px;
-            color: #222;
-        }
-
-        #searchjet-settings h2 {
-            border-left: 4px solid #007cba;
-            padding-left: 10px;
-            font-size: 16px;
-            margin-top: 30px;
-            margin-bottom: 10px;
-            color: #0073aa;
-        }
-
-        #searchjet-settings code {
-            background: #f6f7f7;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 13px;
-            color: #333;
-        }
-
-        #searchjet-settings .notice-info {
-            background: #eef9ff;
-            border-left-color: #00a0d2;
-        }
-
-        #searchjet-settings input[type="text"] {
-            max-width: 500px;
-        }
-
-        #searchjet-settings .button-primary {
-            margin-top: 20px;
-        }
-
-        #searchjet-settings .button-secondary {
-            margin-top: 10px;
-        }
-
-        .searchjet-usage-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 20px;
-            margin-top: 10px;
-        }
-
-        .searchjet-usage-grid div {
-            background: #fff;
-            border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-        </style>
+        
         </div>
         <?php
 
