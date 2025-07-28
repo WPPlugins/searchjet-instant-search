@@ -10,6 +10,7 @@ class Plugin {
     public static function init() {
         add_action('init', [SettingsPage::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
+        add_action('template_redirect', [\SearchJet\Frontend\SearchOverride::class, 'init']);
         add_action('wp_enqueue_scripts', [self::class, 'enqueueFrontendAssets']);
         add_action('rest_api_init', [AnalyticsEndpoint::class, 'registerRoutes']);
         // Schedule daily log batch event if not already scheduled

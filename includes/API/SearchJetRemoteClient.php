@@ -9,6 +9,14 @@ class SearchJetRemoteClient {
        return rtrim(SEARCHJET_API_BASE_URL, '/') . '/api';
     }
 
+    /**
+     * Returns the API key used to authenticate requests to the SearchJet API.
+     *
+     * If the `searchjet_hosted_api_key` option is not set, an empty string is returned.
+     *
+     * @return string The API key.
+     */
+
     protected static function getApiKey() {
         // Use the API key from the settings page.
         return get_option('searchjet_hosted_api_key', '');
@@ -33,10 +41,13 @@ class SearchJetRemoteClient {
         $response = wp_remote_get($url, [
             'headers' => [
                 'Authorization' => 'Bearer ' . $apiKey,
+                'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
             ],
-            'timeout' => 10,
+            'timeout' => 20,
         ]);
+
+        //var_dump($response);die();
 
         if (is_wp_error($response)) {
             return null;
@@ -53,6 +64,8 @@ class SearchJetRemoteClient {
         if (json_last_error() !== JSON_ERROR_NONE) {
             return null;
         }
+
+        
  
         return $data;
     }

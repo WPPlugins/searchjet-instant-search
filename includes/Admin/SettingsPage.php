@@ -30,6 +30,40 @@ class SettingsPage {
                 delete_option('searchjet_client_info');
             }
         }
+
+        // Handle SearchJet token connection
+        if (is_admin() && isset($_GET['searchjet_token'])) {
+            $token = sanitize_text_field($_GET['searchjet_token']);
+            $response = wp_remote_get('https://app.searchjetengine.com/api/v1/site/key-info?token=' . urlencode($token));
+
+            if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
+                $data = json_decode(wp_remote_retrieve_body($response), true);
+                if (!empty($data['api_key']) && !empty($data['site_id'])) {
+                    update_option('searchjet_hosted_api_key', sanitize_text_field($data['api_key']));
+                     $client_info = SearchJetRemoteClient::fetchClientInfo(sanitize_text_field($data['api_key']));
+                    update_option('searchjet_client_info', $client_info);
+                    set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
+                    update_option('searchjet_site_id', intval($data['site_id']));
+                    add_action('admin_notices', function () {
+                        echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('SearchJet is now connected successfully.', 'searchjet-instant-search') . '</p></div>';
+                    });
+                }
+            } else {
+                add_action('admin_notices', function () {
+                    echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet. Please try again.', 'searchjet-instant-search') . '</p></div>';
+                });
+            }
+        }
+
+        // Also refresh client info when settings page is loaded directly
+        if (is_admin() && isset($_GET['page']) && $_GET['page'] === 'searchjet-settings') {
+            $existing_key = trim(get_option('searchjet_hosted_api_key', ''));
+            if (!empty($existing_key)) {
+                $client_info = SearchJetRemoteClient::fetchClientInfo($existing_key);
+                update_option('searchjet_client_info', $client_info);
+                set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
+            }
+        }
     }
 
     /**
@@ -69,7 +103,9 @@ class SettingsPage {
 
         // Additional admin notices for hosted service plan enforcement
         $client_info = get_option('searchjet_client_info', []);
-       
+        $existing_key = trim(get_option('searchjet_hosted_api_key', ''));
+        $client_info = SearchJetRemoteClient::fetchClientInfo($existing_key);
+
         if (!empty($client_info)) {
 
             $plan = $client_info['plan'] ?? 'free';
@@ -203,6 +239,18 @@ class SettingsPage {
                             <input type="text" id="searchjet_hosted_api_key" name="searchjet_hosted_api_key" value="<?php echo esc_attr(get_option('searchjet_hosted_api_key')); ?>" class="regular-text" placeholder="<?php esc_attr_e('Enter your SearchJet API key', 'searchjet-instant-search'); ?>">
                             <p class="description"><?php esc_html_e('Get your API key from your SearchJet dashboard.', 'searchjet-instant-search'); ?></p>
                             <p><a href="https://app.searchjetengine.com/dashboard" target="_blank"><?php esc_html_e('Go to SearchJet Dashboard', 'searchjet-instant-search'); ?></a></p>
+                            <p>
+                                <?php
+                                $site_url = site_url();
+                                $site_name = get_bloginfo('name');
+                                $link_url = 'https://app.searchjetengine.com/link?site=' . urlencode($site_url)
+                                    . '&redirect=' . urlencode(admin_url('options-general.php?page=searchjet-settings'))
+                                    . '&label=' . urlencode($site_name);
+                                ?>
+                                <a href="<?php echo esc_url($link_url); ?>" class="button button-secondary">
+                                    <?php esc_html_e('Connect to SearchJet', 'searchjet-instant-search'); ?>
+                                </a>
+                            </p>
                         </td>
                     </tr>
 
