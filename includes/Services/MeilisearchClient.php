@@ -132,7 +132,7 @@ class MeilisearchClient {
      *
      * @param \WP_Post[] $posts An array of WordPress post objects.
      */
-    public function bulkIndexPosts(array $posts) {
+    public function bulkIndexPosts(array $posts, bool $fullReindex = false) {
         $payload = array_map(function($post) {
             if (empty($post->post_title)) {
                 return null; // Skip posts with no title
@@ -183,7 +183,7 @@ class MeilisearchClient {
             ],
             'body' => wp_json_encode([
                 'documents' => array_values($payload),
-                'full_reindex' => true,
+                 'full_reindex' => $fullReindex ? true : null,
             ]),
             'timeout' => 60,
         ];

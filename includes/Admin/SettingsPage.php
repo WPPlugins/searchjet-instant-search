@@ -14,7 +14,7 @@ class SettingsPage {
     public static function init() {
         add_action('admin_menu', [self::class, 'registerMenu']);
         add_action('admin_init', [self::class, 'registerSettings']);
-        add_action('wp_ajax_searchjet_reindex_batch', [self::class, 'reindex_batch']);
+        add_action('wp_ajax_searchjet_reindex_all', [self::class, 'reindex_all']);
         add_action('admin_enqueue_scripts', [self::class, 'enqueueScripts']);
         // Always fetch client info when settings page is submitted and API key is present
         if (
@@ -399,39 +399,32 @@ class SettingsPage {
 
     }
 
-    public static function reindex_batch(){
-
+    public static function reindex_all() {
         check_ajax_referer('searchjet_reindex_nonce');
 
-        $offset = intval($_POST['offset']);
-        $limit  = intval($_POST['limit']);
         $reindexer = new \SearchJet\Services\Reindexer();
-        $result = $reindexer->reindexBatch($offset, $limit);
-        $count = is_array($result) ? ($result['count'] ?? 0) : $result;
-        $message = is_array($result) ? ($result['message'] ?? '') : '';
+        $result = $reindexer->reindexAll();
+
+        $message = $result['message'] ?? '';
+        $total = $result['total_indexed'] ?? 0;
 
         $client_info = get_option('searchjet_client_info');
         $max_pages = $client_info['usage_limits']['max_indexed_pages'] ?? null;
         $current_count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount();
 
-        $done = ($count < $limit);
-
         if ($max_pages !== null && $current_count >= $max_pages) {
             wp_send_json_error([
                 'message' => __('Index limit reached. You have indexed ' . $current_count . ' documents, which meets or exceeds your plan\'s limit of ' . $max_pages . '.', 'searchjet-instant-search'),
-                'processed' => $count,
-                'nextOffset' => $offset + $limit,
+                'processed' => $total,
                 'done' => true,
             ]);
         }
 
         wp_send_json_success([
-            'processed' => $count,
-            'nextOffset' => $offset + $limit,
-            'done' => $done,
+            'processed' => $total,
+            'done' => true,
             'message' => $message,
         ]);
-        
     }
 
     public static function enqueueScripts($hook) {
@@ -443,7 +436,7 @@ class SettingsPage {
         wp_localize_script('searchjet-admin', 'SearchJetReindex', [
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => wp_create_nonce('searchjet_reindex_nonce'),
-            'batchSize'=> 100,
+            'ajax_action' => 'searchjet_reindex_all',
         ]);
     }
 }

@@ -22,31 +22,18 @@ jQuery(function ($) {
     }
 
     function processBatch() {
-
         $.post(SearchJetReindex.ajax_url, {
-            action: 'searchjet_reindex_batch',
-            offset: offset,
-            limit: batchSize,
+            action: SearchJetReindex.ajax_action,
             _ajax_nonce: SearchJetReindex.nonce
         }, function (response) {
-
             if (response.success) {
-                offset = response.data.nextOffset;
-                const total = response.data.total || 1;
-                const progress = Math.min((offset / total) * 100, 100);
-
-                updateProgressBar(progress);
-                if (!response.data.done) {
-                    processBatch();
-                } else {
-                    updateProgressBar(100);
-                    const message = response.data.message || 'Reindexing complete!';
-                    $('<div class="notice notice-success is-dismissible"><p>' + message + '</p></div>')
-                        .insertAfter('#searchjet-progress-container');
-                }
+                updateProgressBar(100);
+                const message = response.data.message || 'Reindexing complete!';
+                $('<div class="notice notice-success is-dismissible"><p>' + message + '</p></div>')
+                    .insertAfter('#searchjet-progress-container');
             } else {
-                //console.error('Reindexing failed:', response);
-                $('<div class="notice notice-error is-dismissible"><p>Reindexing failed. Please try again.</p></div>')
+                const errorMsg = response.data?.message || 'Reindexing failed. Please try again.';
+                $('<div class="notice notice-error is-dismissible"><p>' + errorMsg + '</p></div>')
                     .insertAfter('#searchjet-progress-container');
             }
         });

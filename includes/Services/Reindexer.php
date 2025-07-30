@@ -16,7 +16,7 @@ class Reindexer {
         $this->client = new MeilisearchClient();
     }
 
-    public function reindexBatch($offset = 0, $limit = 100) {
+    public function reindexBatch($offset = 0, $limit = 100, $fullReindex = false) {
         $exclude_sticky = get_option('searchjet_exclude_sticky');
         $args = [
             'post_type'      => apply_filters(
@@ -63,11 +63,31 @@ class Reindexer {
             });
         }
 
-        $result = $this->client->bulkIndexPosts($posts);
+        // Pass the $fullReindex flag to bulkIndexPosts.
+        $result = $this->client->bulkIndexPosts($posts, $fullReindex);
 
         return [
             'count' => $result['count'] ?? count($post_ids),
             'message' => $result['message'] ?? null,
+        ];
+    }
+
+    public function reindexAll() {
+        $offset = 0;
+        $limit = 100;
+        $total = 0;
+
+        do {
+            $fullReindex = ($offset === 0);
+            $result = $this->reindexBatch($offset, $limit, $fullReindex);
+            $count = is_array($result) ? ($result['count'] ?? 0) : 0;
+            $offset += $limit;
+            $total += $count;
+        } while ($count > 0);
+
+        return [
+            'total_indexed' => $total,
+            'message' => 'All posts reindexed successfully.',
         ];
     }
 
