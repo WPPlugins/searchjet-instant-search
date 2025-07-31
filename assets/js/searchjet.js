@@ -75,7 +75,8 @@ document.addEventListener('DOMContentLoaded', function () {
   let searchClient = null;
 
     searchClient = async function (query) {
-      const url = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}`;
+      const attrs = ['id', 'title', 'url']; // define attributes
+      const url = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}&page=1&limit=5&attributes[]=${attrs.join('&attributes[]=')}`;
       const response = await fetch(url, {
         headers: {
           'Authorization': `Bearer ${SearchJetSettings.key}`,
@@ -113,11 +114,11 @@ document.addEventListener('DOMContentLoaded', function () {
       if (hits.length === 0) {
         container.innerHTML = `<div style="padding:8px;"><em>No results found.</em></div>`;
       } else {
-        const limitedHits = hits.slice(0, 5);
+        //const limitedHits = hits.slice(0, 5);
 
         scheduleLog(query, hits.length);
 
-        limitedHits.forEach((hit) => {
+        hits.forEach((hit) => {
           const div = document.createElement('div');
           div.className = 'searchjet-hit';
           const a = document.createElement('a');

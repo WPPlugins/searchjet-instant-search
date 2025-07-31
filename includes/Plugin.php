@@ -57,6 +57,8 @@ class Plugin {
             'timeout' => 30,
         ]);
 
+         //error_log('[SearchJet] Anytic send log batch: ' . print_r($response, true));
+
         if (!is_wp_error($response)) {
             delete_option('searchjet_log_backlog');
         } else {
@@ -65,7 +67,6 @@ class Plugin {
     }
 
     public static function enqueueFrontendAssets() {
-
         wp_enqueue_script(
             'searchjet-ajax',
             plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet.js',
@@ -87,6 +88,18 @@ class Plugin {
             'searchApiBaseUrl' => SEARCHJET_API_BASE_URL . '/api/v1/search',
             'key' => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
         ]);
+
+        $mode = get_option('searchjet_search_mode', 'js') ?: 'js';
+
+        if (is_search() && $mode === 'js') {
+            wp_enqueue_script(
+                'searchjet-page',
+                plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet-page.js',
+                [],
+                time(),
+                true
+            );
+        }
     }
 
 }

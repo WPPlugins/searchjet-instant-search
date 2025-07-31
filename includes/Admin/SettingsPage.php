@@ -93,6 +93,12 @@ class SettingsPage {
         register_setting('searchjet_settings', 'searchjet_exclude_sticky', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
         register_setting('searchjet_settings', 'searchjet_exclude_protected', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
         register_setting('searchjet_settings', 'searchjet_exclude_mime_types', ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field']);
+        // Search mode setting
+        register_setting('searchjet_settings', 'searchjet_search_mode', [
+            'type' => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default' => 'js'
+        ]);
     }
 
 
@@ -302,6 +308,20 @@ class SettingsPage {
                         </td>
                     </tr>
 
+                    <!-- Search Rendering Mode -->
+                    <tr>
+                        <th scope="row">
+                            <label for="searchjet_search_mode"><?php esc_html_e('Search Rendering Mode', 'searchjet-instant-search'); ?></label>
+                        </th>
+                        <td>
+                            <select name="searchjet_search_mode" id="searchjet_search_mode">
+                                <option value="js" <?php selected(get_option('searchjet_search_mode'), 'js'); ?>><?php esc_html_e('JavaScript (Instant)', 'searchjet-instant-search'); ?></option>
+                                <option value="template" <?php selected(get_option('searchjet_search_mode'), 'template'); ?>><?php esc_html_e('Template Override (PHP)', 'searchjet-instant-search'); ?></option>
+                            </select>
+                            <p class="description"><?php esc_html_e('Choose how the main search results page is rendered.', 'searchjet-instant-search'); ?></p>
+                        </td>
+                    </tr>
+
                     <?php
                     if (!empty($client_info)) :
                     ?>
@@ -317,11 +337,27 @@ class SettingsPage {
                                 <div class="searchjet-usage-grid">
                                     <div>
                                         <strong><?php esc_html_e('Top Queries', 'searchjet-instant-search'); ?></strong><br>
-                                        <code><?php echo !empty($search_analytics['top_queries']) ? implode(', ', array_slice($search_analytics['top_queries'], 0, 5)) : esc_html__('None', 'searchjet-instant-search'); ?></code>
+                                        <code>
+                                            <?php
+                                            echo !empty($search_analytics['top_queries'])
+                                                ? implode(', ', array_map(function($item) {
+                                                    return $item['query'] . ' (' . $item['count'] . ')';
+                                                }, array_slice($search_analytics['top_queries'], 0, 5)))
+                                                : esc_html__('None', 'searchjet-instant-search');
+                                            ?>
+                                        </code>
                                     </div>
                                     <div>
                                         <strong><?php esc_html_e('Zero Result Queries', 'searchjet-instant-search'); ?></strong><br>
-                                        <code><?php echo !empty($search_analytics['zero_result_queries']) ? implode(', ', array_slice($search_analytics['zero_result_queries'], 0, 5)) : esc_html__('None', 'searchjet-instant-search'); ?></code>
+                                        <code>
+                                            <?php
+                                            echo !empty($search_analytics['zero_result_queries'])
+                                                ? implode(', ', array_map(function($item) {
+                                                    return $item['query'] . ' (' . $item['count'] . ')';
+                                                }, array_slice($search_analytics['zero_result_queries'], 0, 5)))
+                                                : esc_html__('None', 'searchjet-instant-search');
+                                            ?>
+                                        </code>
                                     </div>
                                     <div>
                                         <strong><?php esc_html_e('Total Searches', 'searchjet-instant-search'); ?></strong><br>
@@ -437,6 +473,7 @@ class SettingsPage {
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => wp_create_nonce('searchjet_reindex_nonce'),
             'ajax_action' => 'searchjet_reindex_all',
+            'search_mode' => get_option('searchjet_search_mode', 'js'),
         ]);
     }
 }
