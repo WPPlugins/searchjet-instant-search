@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,12 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.0.10 =
+* Added friendly admin notice recommending Lean GA4 Tracker for simple analytics integration
+* Improved SearchJet settings page layout for better clarity
+* Enhanced plugin compatibility with minimal install setups
+* Minor bug fixes and UI refinements
 
 = 1.0.9 =
 * Added "Disable Search Rendering Mode override?" option in settings

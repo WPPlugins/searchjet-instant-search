@@ -117,3 +117,131 @@ body.search.searchjet-js-mode main .wp-block-query {
   background-color: #0073aa;
   color: #fff;
 }
+
+
+/* Overall Container */
+#searchjet-results {
+  font-family: Arial, sans-serif;
+  width: 350px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+}
+
+/* Section Titles (Products, Pages) */
+.searchjet-products,
+.searchjet-page-section {
+  padding: 15px 20px 0;
+  color: #555;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+h2.searchjet-product-title,
+h2.searchjet-page-title {
+  margin: 0;
+  font-size: 1em;
+  color: #333;
+  font-weight: normal;
+}
+
+/* Product Section */
+.searchjet-products {
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.searchjet-product {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.searchjet-product:hover {
+  background-color: #f5f5f5;
+}
+
+.searchjet-product img {
+  width: 60px;
+  height: 60px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.searchjet-product-detail {
+  flex-grow: 1;
+}
+
+.searchjet-product-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+
+.searchjet-product-price {
+  font-weight: bold;
+  color: #333;
+  font-size: 1em;
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+.searchjet-product-excerpt {
+  font-size: 0.85em;
+  color: #777;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Page Section */
+.searchjet-page {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.searchjet-page:hover {
+  background-color: #f5f5f5;
+}
+
+.searchjet-page svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  fill: #555;
+}
+
+.searchjet-page-description {
+  flex-grow: 1;
+}
+
+.searchjet-page-description p {
+  font-size: 0.85em;
+  color: #777;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Specific styling for the section titles "Products" and "Pages" */
+.searchjet-results > div:nth-child(2),
+.searchjet-results > div:nth-child(4) {
+  padding: 15px 20px 0;
+  color: #555;
+  font-weight: bold;
+  font-size: 1em;
+  margin-bottom: 5px;
+}
+
+/* Adjusting the SVG size and fill for better resemblance */
+.searchjet-page svg {
+  width: 20px;
+  height: 20px;
+  fill: #666;
+}
