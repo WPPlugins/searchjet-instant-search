@@ -3,14 +3,15 @@ namespace SearchJet;
 
 use SearchJet\Admin\SettingsPage;
 use SearchJet\API\IndexSync;
-use SearchJet\Helpers\IndexHelper;
 use SearchJet\API\AnalyticsEndpoint;
 
 class Plugin {
     public static function init() {
         add_action('init', [SettingsPage::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
-        add_action('template_redirect', [\SearchJet\Frontend\SearchOverride::class, 'init']);
+        if (!get_option('searchjet_disable_search_mode')) {
+            add_action('template_redirect', [\SearchJet\Frontend\SearchOverride::class, 'init']);
+        }
         add_action('wp_enqueue_scripts', [self::class, 'enqueueFrontendAssets']);
         add_action('rest_api_init', [AnalyticsEndpoint::class, 'registerRoutes']);
         // Schedule daily log batch event if not already scheduled

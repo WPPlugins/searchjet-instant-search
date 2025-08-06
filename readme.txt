@@ -3,17 +3,25 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.8
+Stable tag: 1.0.9
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-SearchJet delivers a fully managed SaaS search solution—designed to make your site faster, smarter, and easier to navigate.
+AI-powered WooCommerce and WordPress search with SKUs, typo correction, blazing-fast results, and real-time analytics tracking.
 
 == Description ==
 
-SearchJet delivers a blazing-fast, AI-powered search solution that makes your WordPress site smarter, faster, and easier to explore. Backed by a secure, high-performance search engine infrastructure, it’s designed for blogs, stores, and large-scale enterprise sites—ensuring blazing-fast performance, smart ranking, and minimal configuration.
+
+SearchJet is a blazing-fast, AI-powered instant search plugin for WordPress and WooCommerce. It helps your visitors find content or products quickly—boosting engagement and reducing bounce rates. With features like live search suggestions, typo-tolerant matching, SKU support, and real-time analytics, SearchJet offers a powerful alternative to traditional WordPress search solutions.
+
+Designed for WooCommerce and content-heavy sites, SearchJet supports smart filtering, multilingual search compatibility, and customizable display options. Easily index products, posts, custom post types, and media to deliver faster, more accurate results.
+
+With predictive Ajax search and built-in analytics, you'll understand exactly what your users are searching for—making it easier to optimize content and increase sales. SearchJet is built for performance and flexibility, integrating seamlessly into your theme while giving you full control over rendering and ranking behavior.
+
+Whether you're running a shop, portfolio, blog, or enterprise portal, SearchJet enhances your WordPress search UX with scalable infrastructure and intelligent result prioritization.
 
 🔎 [Try the Live Demo](https://demo.searchjetengine.com/) | 🌐 [Official Website](https://searchjetengine.com/)
+
 
 * Blazing-fast, typo-tolerant search
 * Reindexing & real-time indexing status updates  
@@ -27,7 +35,7 @@ SearchJet delivers a blazing-fast, AI-powered search solution that makes your Wo
 * Developer-friendly with clear REST endpoints & docs
 * Content exclusion rules for full control (post types, statuses, MIME types, protected content, and more)
 
-SearchJet runs on our custom-tuned infrastructure to ensure maximum speed, uptime, and intelligent search delivery.
+SearchJet runs on lightning-fast, AI-optimized infrastructure—ensuring ultra-low latency, high uptime, and smarter instant search for WordPress and WooCommerce sites.
 
  * Instant, predictive search suggestions
  * AI-enhanced relevance
@@ -79,6 +87,12 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.0.9 =
+* Added "Disable Search Rendering Mode override?" option in settings
+* Improved dashboard analytics to display top and zero-result queries
+* Added helper methods and caching for search mode logic
+* Minor UI improvements to filters and onboarding flow
 
 = 1.0.8 =
 * Added support for `attributes[]` query param to control returned fields

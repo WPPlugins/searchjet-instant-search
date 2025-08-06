@@ -63,6 +63,13 @@ class Reindexer {
             });
         }
 
+        // Clean post title and content before indexing
+        $posts = array_map(function($post) {
+            $post->post_title = $this->cleanText($post->post_title);
+            $post->post_content = $this->cleanText($post->post_content);
+            return $post;
+        }, $posts);
+
         // Pass the $fullReindex flag to bulkIndexPosts.
         $result = $this->client->bulkIndexPosts($posts, $fullReindex);
 
@@ -89,6 +96,10 @@ class Reindexer {
             'total_indexed' => $total,
             'message' => 'All posts reindexed successfully.',
         ];
+    }
+
+    protected function cleanText($text) {
+        return trim(strip_tags($text));
     }
 
 }

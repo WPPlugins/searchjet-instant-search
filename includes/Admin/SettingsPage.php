@@ -99,6 +99,8 @@ class SettingsPage {
             'sanitize_callback' => 'sanitize_text_field',
             'default' => 'js'
         ]);
+        // Disable search mode override setting
+        register_setting('searchjet_settings', 'searchjet_disable_search_mode', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
     }
 
 
@@ -308,7 +310,16 @@ class SettingsPage {
                         </td>
                     </tr>
 
+                    <tr>
+                        <th scope="row"><?php esc_html_e('Disable Search Rendering Mode override?', 'searchjet-instant-search'); ?></th>
+                        <td>
+                            <label><input type="checkbox" name="searchjet_disable_search_mode" value="1" <?php checked(get_option('searchjet_disable_search_mode'), 1); ?> />
+                            <?php esc_html_e('Disable and fallback to WordPress default search rendering.', 'searchjet-instant-search'); ?></label>
+                        </td>
+                    </tr>
+
                     <!-- Search Rendering Mode -->
+                    <?php if (!get_option('searchjet_disable_search_mode')) : ?>
                     <tr>
                         <th scope="row">
                             <label for="searchjet_search_mode"><?php esc_html_e('Search Rendering Mode', 'searchjet-instant-search'); ?></label>
@@ -321,6 +332,8 @@ class SettingsPage {
                             <p class="description"><?php esc_html_e('Choose how the main search results page is rendered.', 'searchjet-instant-search'); ?></p>
                         </td>
                     </tr>
+                    <?php endif; ?>
+
 
                     <?php
                     if (!empty($client_info)) :

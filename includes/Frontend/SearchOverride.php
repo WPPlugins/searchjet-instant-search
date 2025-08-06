@@ -3,7 +3,7 @@ namespace SearchJet\Frontend;
 
 class SearchOverride {
     public static function init() {
-        $mode = get_option('searchjet_search_mode', 'js') ?: 'js';
+        $mode = self::getSearchMode();
         if ($mode === 'template') {
             add_action('pre_get_posts', [__CLASS__, 'interceptMainSearch']);
             add_filter('template_include', [__CLASS__, 'forceSearchTemplate']);
@@ -15,6 +15,16 @@ class SearchOverride {
             }
         }
         add_filter('body_class', [__CLASS__, 'addBodyClass']);
+    }
+
+    protected static function getSearchMode() {
+        static $cachedMode = null;
+
+        if ($cachedMode === null) {
+            $cachedMode = get_option('searchjet_search_mode', 'js') ?: 'js';
+        }
+
+        return $cachedMode;
     }
 
     protected static function getApiBaseUrl() {
@@ -87,7 +97,7 @@ class SearchOverride {
     }
 
     public static function forceSearchTemplate($template) {
-        $mode = get_option('searchjet_search_mode', 'js') ?: 'js';
+        $mode = self::getSearchMode();
         if (is_search()) {
             if ($mode === 'js') {
                 $page_template = locate_template('page.php');
@@ -100,7 +110,7 @@ class SearchOverride {
 
     public static function renderResultsContainer() {
         ob_start(function ($content) {
-            if (is_search() && get_option('searchjet_search_mode', 'js') === 'js') {
+            if (is_search() && self::getSearchMode() === 'js') {
                 return preg_replace(
                     '#<div class="wp-block-query[^>]*>.*?</div>#is',
                     '<div id="searchjet-page-results"></div>',
@@ -112,7 +122,7 @@ class SearchOverride {
     }
 
     public static function addBodyClass($classes) {
-        if (is_search() && get_option('searchjet_search_mode', 'js') === 'js') {
+        if (is_search() && self::getSearchMode() === 'js') {
             $classes[] = 'searchjet-js-mode';
         }
         return $classes;

@@ -1,0 +1,247 @@
+#searchjet-searchbox-container{
+  position: relative;
+}
+#searchjet-form {
+  max-width: 500px;
+  margin: 1.5rem auto;
+  font-family: Arial, sans-serif;
+}
+
+#searchjet-query {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+
+#searchjet-results {
+  margin-top: 12px;
+  background: #fff;
+  position: absolute;
+  z-index: 9999;
+  padding: 0;
+  width: 100%;
+  
+}
+
+.searchjet-hit {
+  padding: 12px 16px;
+  border-bottom: 1px solid #eee;
+  border-right: 1px solid #eee;
+  border-left: 1px solid #eee;
+  border-top: 1px solid #eee;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.searchjet-hit:last-child {
+  border-bottom: none;
+}
+
+.searchjet-hit:hover {
+  background-color: #f0f4ff;
+  color: #000;
+  cursor: pointer;
+}
+
+.searchjet-hit a{
+  font-size: 17px;
+  text-decoration: none;
+  color: #303030;
+}
+
+.searchjet-see-all {
+  padding: 12px 16px;
+  text-align: right;
+  font-weight: bold;
+  background-color: #f9f9f9;
+  border-top: 1px solid #eee;
+}
+
+.searchjet-see-all a {
+  text-decoration: none;
+  font-size: 15px;
+  color: #0073aa;
+}
+body.search.searchjet-js-mode main .wp-block-query {
+  display: none !important;
+}
+
+#searchjet-page-results {
+  margin: 2rem auto;
+  max-width: 800px;
+  padding: 0 1rem;
+  font-family: Arial, sans-serif;
+}
+
+#searchjet-page-results .searchjet-hit {
+  padding: 16px 20px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  margin-bottom: 16px;
+  background-color: #fff;
+}
+
+#searchjet-page-results .searchjet-hit h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+#searchjet-page-results .searchjet-hit p {
+  margin: 0;
+  color: #555;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+#searchjet-page-results .searchjet-pagination {
+  text-align: center;
+  margin-top: 2rem;
+}
+
+#searchjet-page-results .searchjet-pagination a {
+  display: inline-block;
+  margin: 0 6px;
+  padding: 6px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  text-decoration: none;
+  color: #0073aa;
+}
+
+#searchjet-page-results .searchjet-pagination a:hover,
+#searchjet-page-results .searchjet-pagination a:focus {
+  background-color: #0073aa;
+  color: #fff;
+}
+
+
+/* Overall Container */
+#searchjet-results {
+  font-family: Arial, sans-serif;
+  width: 350px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+}
+
+/* Section Titles (Products, Pages) */
+.searchjet-products,
+.searchjet-page-section {
+  padding: 15px 20px 0;
+  color: #555;
+  font-weight: bold;
+  font-size: 1.1em;
+}
+
+h2.searchjet-product-title,
+h2.searchjet-page-title {
+  margin: 0;
+  font-size: 1em;
+  color: #333;
+  font-weight: normal;
+}
+
+/* Product Section */
+.searchjet-products {
+  border-bottom: 1px solid #eee;
+  margin-bottom: 10px;
+}
+
+.searchjet-product {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.searchjet-product:hover {
+  background-color: #f5f5f5;
+}
+
+.searchjet-product img {
+  width: 60px;
+  height: 60px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.searchjet-product-detail {
+  flex-grow: 1;
+}
+
+.searchjet-product-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 5px;
+}
+
+.searchjet-product-price {
+  font-weight: bold;
+  color: #333;
+  font-size: 1em;
+  margin-left: 10px;
+  white-space: nowrap;
+}
+
+.searchjet-product-excerpt {
+  font-size: 0.85em;
+  color: #777;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Page Section */
+.searchjet-page {
+  display: flex;
+  align-items: center;
+  padding: 10px 20px;
+  gap: 15px;
+  cursor: pointer;
+}
+
+.searchjet-page:hover {
+  background-color: #f5f5f5;
+}
+
+.searchjet-page svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  fill: #555;
+}
+
+.searchjet-page-description {
+  flex-grow: 1;
+}
+
+.searchjet-page-description p {
+  font-size: 0.85em;
+  color: #777;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Specific styling for the section titles "Products" and "Pages" */
+.searchjet-results > div:nth-child(2),
+.searchjet-results > div:nth-child(4) {
+  padding: 15px 20px 0;
+  color: #555;
+  font-weight: bold;
+  font-size: 1em;
+  margin-bottom: 5px;
+}
+
+/* Adjusting the SVG size and fill for better resemblance */
+.searchjet-page svg {
+  width: 20px;
+  height: 20px;
+  fill: #666;
+}

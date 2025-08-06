@@ -1,7 +1,6 @@
 <?php
 namespace SearchJet\Services;
 
-use SearchJet\Helpers\IndexHelper;
 
 /**
  * NOTE: This class now supports user-defined Meilisearch host URLs.
@@ -22,7 +21,6 @@ class MeilisearchClient {
     public function __construct() {
         $this->apiKey = get_option('searchjet_hosted_api_key');
         $this->hostUrl = rtrim(SEARCHJET_API_BASE_URL, '/') . '/api';
-        $this->indexName = IndexHelper::getIndexName();
     }
 
     /**
@@ -63,10 +61,6 @@ class MeilisearchClient {
 
         $url = $this->hostUrl . '/v1/index/bulk';
 
-        if (!$this->indexName) {
-            return;
-        }
-
         $response = wp_remote_post($url, [
             'headers' => [
                 'Authorization' => 'Bearer ' . $this->apiKey,
@@ -76,7 +70,7 @@ class MeilisearchClient {
             'timeout' => 10,
         ]);
 
-        error_log('[SearchJet] indexPost response: ' . print_r($response, true));
+        //error_log('[SearchJet] indexPost response: ' . print_r($response, true));
         if (is_wp_error($response)) {
             error_log('[SearchJet] wp_remote_post error during indexPost: ' . $response->get_error_message());
         } else {
