@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.10
+Stable tag: 1.0.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,14 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.0.11 =
+* Added support for saving and passing custom attributes via SearchJetSettings to frontend scripts
+* Improved settings localization for both instant search dropdown and search page
+* Enhanced bulk indexing logic to skip invalid posts with empty titles
+* Expanded indexing to allow all public post types without restrictions
+* Improved debugging logs for bulk indexing process
+* Fixed issue where Laravel logs were not showing indexing data
 
 = 1.0.10 =
 * Added friendly admin notice recommending Lean GA4 Tracker for simple analytics integration

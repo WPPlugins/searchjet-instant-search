@@ -69,7 +69,7 @@ class Plugin {
 
     public static function enqueueFrontendAssets() {
         wp_enqueue_script(
-            'searchjet-ajax',
+            'searchjet-result',
             plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet.js',
             [],
             time(),
@@ -84,11 +84,20 @@ class Plugin {
         );
 
         $clientInfo = get_option('searchjet_client_info', []);
-        wp_localize_script('searchjet-ajax', 'SearchJetSettings', [
-            'logApiUrl' => rest_url('searchjet/v1/log'),
-            'searchApiBaseUrl' => SEARCHJET_API_BASE_URL . '/api/v1/search',
-            'key' => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
-        ]);
+
+        // Optional attributes to retrieve (comma or newline separated in settings)
+        $attrs_raw  = get_option('searchjet_attributes', '');
+        $attrs_list = array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', (string) $attrs_raw)), function($v){ return $v !== ''; }));
+
+        $settings = [
+            'logApiUrl'         => rest_url('searchjet/v1/log'),
+            'searchApiBaseUrl'  => SEARCHJET_API_BASE_URL . '/api/v1/search',
+            'key'               => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
+            'attributes'        => $attrs_list,
+        ];
+
+        // Localize onto the scripts we actually enqueue on the frontend
+        wp_localize_script('searchjet-result', 'SearchJetSettings', $settings);
 
         $mode = get_option('searchjet_search_mode', 'js') ?: 'js';
 
@@ -100,6 +109,8 @@ class Plugin {
                 time(),
                 true
             );
+            // Ensure page script also receives the same settings
+            wp_localize_script('searchjet-page', 'SearchJetSettings', $settings);
         }
     }
 

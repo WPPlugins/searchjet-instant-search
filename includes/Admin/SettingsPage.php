@@ -16,53 +16,156 @@ class SettingsPage {
         add_action('admin_init', [self::class, 'registerSettings']);
         add_action('wp_ajax_searchjet_reindex_all', [self::class, 'reindex_all']);
         add_action('admin_enqueue_scripts', [self::class, 'enqueueScripts']);
-        // Always fetch client info when settings page is submitted and API key is present
-        if (
-            isset($_POST['option_page']) &&
-            $_POST['option_page'] === 'searchjet_settings'
-        ) {
-            $new_key = trim($_POST['searchjet_hosted_api_key'] ?? '');
-            if (!empty($new_key)) {
-                $client_info = SearchJetRemoteClient::fetchClientInfo($new_key);
-                update_option('searchjet_client_info', $client_info);
-                set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
-            } else {
-                delete_option('searchjet_client_info');
-            }
+
+        // Centralized handlers
+        self::handleSettingsSubmission();
+        self::handleTokenConnect();
+        self::maybeRefreshClientInfo();
+    }
+    /**
+     * Clear cached/derived client state.
+     */
+    private static function clearClientState() {
+        delete_transient('searchjet_usage_limits');
+        delete_option('searchjet_client_info');
+        delete_option('searchjet_site_id');
+    }
+
+    /**
+     * Persist client info and limits safely.
+     */
+    private static function persistClientInfo(array $client_info, $fallback_site_id = 0) {
+        update_option('searchjet_client_info', $client_info);
+        if (!empty($client_info['usage_limits'])) {
+            set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
+        }
+        if (!empty($client_info['site_id'])) {
+            update_option('searchjet_site_id', (int) $client_info['site_id']);
+        } elseif (!empty($fallback_site_id)) {
+            update_option('searchjet_site_id', (int) $fallback_site_id);
+        }
+    }
+
+    /**
+     * Fetch fresh client info for api key and persist.
+     */
+    private static function fetchAndPersistClientInfo($api_key, $fallback_site_id = 0) {
+        if (empty($api_key)) { return; }
+        $client_info = SearchJetRemoteClient::fetchClientInfo($api_key);
+        if (is_array($client_info)) {
+            self::persistClientInfo($client_info, $fallback_site_id);
+        }
+    }
+
+    /**
+     * Handle settings form submission (API key manual entry).
+     */
+    private static function handleSettingsSubmission() {
+        if (!is_admin()) { return; }
+        if (!isset($_POST['option_page']) || $_POST['option_page'] !== 'searchjet_settings') { return; }
+
+        $new_key = isset($_POST['searchjet_hosted_api_key']) ? trim((string) wp_unslash($_POST['searchjet_hosted_api_key'])) : '';
+        $old_key = trim((string) get_option('searchjet_hosted_api_key', ''));
+
+        if ($new_key === '' && $old_key !== '') {
+            // Key cleared by user
+            self::clearClientState();
+            update_option('searchjet_hosted_api_key', '');
+            return;
         }
 
-        // Handle SearchJet token connection
-        if (is_admin() && isset($_GET['searchjet_token'])) {
-            $token = sanitize_text_field($_GET['searchjet_token']);
-            $response = wp_remote_get('https://app.searchjetengine.com/api/v1/site/key-info?token=' . urlencode($token));
+        if ($new_key !== '' && $new_key !== $old_key) {
+            // Key changed
+            update_option('searchjet_hosted_api_key', $new_key);
+            self::clearClientState();
+            self::fetchAndPersistClientInfo($new_key);
+        }
+    }
 
-            if (!is_wp_error($response) && wp_remote_retrieve_response_code($response) === 200) {
-                $data = json_decode(wp_remote_retrieve_body($response), true);
-                if (!empty($data['api_key']) && !empty($data['site_id'])) {
-                    update_option('searchjet_hosted_api_key', sanitize_text_field($data['api_key']));
-                     $client_info = SearchJetRemoteClient::fetchClientInfo(sanitize_text_field($data['api_key']));
-                    update_option('searchjet_client_info', $client_info);
-                    set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
-                    update_option('searchjet_site_id', intval($data['site_id']));
-                    add_action('admin_notices', function () {
-                        echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('SearchJet is now connected successfully.', 'searchjet-instant-search') . '</p></div>';
-                    });
-                }
-            } else {
-                add_action('admin_notices', function () {
-                    echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet. Please try again.', 'searchjet-instant-search') . '</p></div>';
-                });
-            }
+    /**
+     * Handle SearchJet token connection flow via `?searchjet_token=`.
+     */
+    private static function handleTokenConnect() {
+        if (!is_admin() || !isset($_GET['searchjet_token'])) { return; }
+        if (!current_user_can('manage_options')) {
+            add_action('admin_notices', function () {
+                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('You do not have permission to connect SearchJet.', 'searchjet-instant-search') . '</p></div>';
+            });
+            return;
         }
 
-        // Also refresh client info when settings page is loaded directly
-        if (is_admin() && isset($_GET['page']) && $_GET['page'] === 'searchjet-settings') {
-            $existing_key = trim(get_option('searchjet_hosted_api_key', ''));
-            if (!empty($existing_key)) {
-                $client_info = SearchJetRemoteClient::fetchClientInfo($existing_key);
-                update_option('searchjet_client_info', $client_info);
-                set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
-            }
+        $token = sanitize_text_field(wp_unslash($_GET['searchjet_token']));
+        if ($token === '') {
+            add_action('admin_notices', function () {
+                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Invalid connection token.', 'searchjet-instant-search') . '</p></div>';
+            });
+            return;
+        }
+
+        $url = 'https://app.searchjetengine.com/api/v1/site/key-info?token=' . rawurlencode($token);
+        $response = wp_safe_remote_get($url, [
+            'timeout' => 12,
+            'headers' => [
+                'Accept' => 'application/json',
+                'User-Agent' => 'SearchJetWP/' . (defined('SEARCHJET_VERSION') ? SEARCHJET_VERSION : 'dev'),
+            ],
+        ]);
+
+        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
+            add_action('admin_notices', function () {
+                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet. Please try again.', 'searchjet-instant-search') . '</p></div>';
+            });
+            return;
+        }
+
+        $data = json_decode(wp_remote_retrieve_body($response), true);
+        if (!is_array($data)) {
+            add_action('admin_notices', function () {
+                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet: invalid response.', 'searchjet-instant-search') . '</p></div>';
+            });
+            return;
+        }
+
+        $api_key = isset($data['api_key']) ? sanitize_text_field($data['api_key']) : '';
+        $site_id = isset($data['site_id']) ? (int) $data['site_id'] : (isset($data['id']) ? (int) $data['id'] : 0);
+
+        if ($api_key === '') {
+            add_action('admin_notices', function () {
+                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet: missing API key.', 'searchjet-instant-search') . '</p></div>';
+            });
+            return;
+        }
+
+        // If key changed, update and clear stale state
+        $old_key = trim((string) get_option('searchjet_hosted_api_key', ''));
+        if ($old_key !== $api_key) {
+            update_option('searchjet_hosted_api_key', $api_key);
+            self::clearClientState();
+        }
+
+        self::fetchAndPersistClientInfo($api_key, $site_id);
+
+        add_action('admin_notices', function () {
+            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('SearchJet is now connected successfully.', 'searchjet-instant-search') . '</p></div>';
+        });
+
+        // Remove token from URL to prevent repeat on refresh
+        $redirect = remove_query_arg('searchjet_token');
+        wp_safe_redirect($redirect);
+        exit;
+    }
+
+    /**
+     * Refresh client info when landing on settings page (lightweight, non-redundant).
+     */
+    private static function maybeRefreshClientInfo() {
+        if (!is_admin() || !isset($_GET['page']) || $_GET['page'] !== 'searchjet-settings') { return; }
+        $existing_key = trim((string) get_option('searchjet_hosted_api_key', ''));
+        if ($existing_key === '') { return; }
+        // Only refresh if we have no client_info cached
+        $client_info = get_option('searchjet_client_info', []);
+        if (empty($client_info)) {
+            self::fetchAndPersistClientInfo($existing_key);
         }
     }
 
@@ -101,6 +204,18 @@ class SettingsPage {
         ]);
         // Disable search mode override setting
         register_setting('searchjet_settings', 'searchjet_disable_search_mode', ['type' => 'boolean', 'sanitize_callback' => 'absint']);
+        // Custom attributes setting
+        register_setting('searchjet_settings', 'searchjet_attributes', [
+            'type' => 'string',
+            'sanitize_callback' => function($value){
+                $value = is_string($value) ? trim($value) : '';
+                // Support comma or newline separated entries; normalize to comma+space string
+                $parts = preg_split('/[\n,]+/', $value);
+                $parts = array_values(array_filter(array_map('trim', (array)$parts), function($v){ return $v !== ''; }));
+                return implode(', ', $parts);
+            },
+            'default' => ''
+        ]);
     }
 
 
@@ -109,11 +224,9 @@ class SettingsPage {
      */
     public static function render() {
 
-        // Additional admin notices for hosted service plan enforcement
+        // Load cached client info; init() handles refresh if needed
         $client_info = get_option('searchjet_client_info', []);
         $existing_key = trim(get_option('searchjet_hosted_api_key', ''));
-        $client_info = SearchJetRemoteClient::fetchClientInfo($existing_key);
-
         if (!empty($client_info)) {
 
             $plan = $client_info['plan'] ?? 'free';
@@ -351,6 +464,15 @@ class SettingsPage {
                                 <p class="description"><?php esc_html_e('Choose how the main search results page is rendered.', 'searchjet-instant-search'); ?></p>
                             </td>
                         </tr>
+                        <tr>
+                            <th scope="row">
+                                <label for="searchjet_attributes"><?php esc_html_e('Attributes to Retrieve (optional)', 'searchjet-instant-search'); ?></label>
+                            </th>
+                            <td>
+                                <textarea id="searchjet_attributes" name="searchjet_attributes" rows="3" class="large-text" placeholder="id, title, url, type, excerpt, image, thumbnail, price, currency, sku, stock_status"><?php echo esc_textarea(get_option('searchjet_attributes', '')); ?></textarea>
+                                <p class="description"><?php esc_html_e('Comma- or newline-separated keys to request from SearchJet. Leave blank to use plan defaults from the server. This populates `SearchJetSettings.attributes` for the frontend.', 'searchjet-instant-search'); ?></p>
+                            </td>
+                        </tr>
                         <?php endif; ?>
                     </table>
                 </div>
@@ -515,11 +637,14 @@ class SettingsPage {
         }
 
         wp_enqueue_script('searchjet-admin', SEARCHJET_PLUGIN_URL . 'assets/js/admin-reindex.js', ['jquery'], '1.0', true);
+        $attrs_raw  = get_option('searchjet_attributes', '');
+        $attrs_list = array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', (string) $attrs_raw)), function($v){ return $v !== ''; }));
         wp_localize_script('searchjet-admin', 'SearchJetReindex', [
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce'    => wp_create_nonce('searchjet_reindex_nonce'),
             'ajax_action' => 'searchjet_reindex_all',
             'search_mode' => get_option('searchjet_search_mode', 'js'),
+            'attributes' => $attrs_list,
         ]);
     }
 }

@@ -1,145 +1,211 @@
 document.addEventListener('DOMContentLoaded', function () {
-  const input = document.querySelector('input.search-field, input[type="search"][name="s"]');
-  if (!input) {
-    return;
-  }
-  if (typeof SearchJetSettings === 'undefined') {
-    return;
-  }
-  const wrapper = document.createElement('div');
-  wrapper.id = 'searchjet-searchbox-container';
-  input.parentNode.insertBefore(wrapper, input);
-  wrapper.appendChild(input);
-  // Dynamically inject the results container if not present
-  if (!document.getElementById('searchjet-results')) {
-    const resultsDiv = document.createElement('div');
-    resultsDiv.id = 'searchjet-results';
-    input.parentNode.appendChild(resultsDiv);
-  }
-
-  const BATCH_LOG_KEY = 'searchjet_log_batch';
-  let logQueue = JSON.parse(sessionStorage.getItem(BATCH_LOG_KEY) || '[]');
-
-  function shouldLogSearch(query) {
-    const normalized = query.toLowerCase().trim();
-    const logged = logQueue.map(item => item.query);
-    return !logged.includes(normalized);
-  }
-
-  function queueLog(query, resultCount) {
-    const normalized = query.toLowerCase().trim();
-    logQueue.push({
-      query: normalized,
-      results: resultCount,
-      ts: Date.now(),
-      filters: SearchJetSettings.filters || null,
-      referer: document.referrer || null,
-      user_agent: navigator.userAgent || null,
-      session_id: SearchJetSettings.session_id || null,
-      ip: SearchJetSettings.ip || null
-    });
-    if (logQueue.length > 50) {
-      logQueue = logQueue.slice(-50);
-    }
-    sessionStorage.setItem(BATCH_LOG_KEY, JSON.stringify(logQueue));
-  }
-
-  let logTimer;
-  function scheduleLog(query, resultCount) {
-    clearTimeout(logTimer);
-    logTimer = setTimeout(() => {
-      if (shouldLogSearch(query)) {
-        queueLog(query, resultCount);
-      }
-    }, 1000);
-  }
-
-  // Flush logs every 15 seconds if pending
-  setInterval(() => {
-    if (logQueue.length && SearchJetSettings.logApiUrl) {
-      navigator.sendBeacon(SearchJetSettings.logApiUrl, JSON.stringify(logQueue));
-      sessionStorage.removeItem(BATCH_LOG_KEY);
-      logQueue = [];
-    }
-  }, 15000);
-
-  window.addEventListener('beforeunload', () => {
-    if (logQueue.length && SearchJetSettings.logApiUrl) {
-      navigator.sendBeacon(SearchJetSettings.logApiUrl, JSON.stringify(logQueue));
-      sessionStorage.removeItem(BATCH_LOG_KEY);
-      logQueue = [];
-    }
-  });
-
-  // MeiliSearch client setup (direct or hosted)
-  let searchClient = null;
-
-    searchClient = async function (query) {
-      const attrs = ['id', 'title', 'url']; // define attributes
-      const url = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}&page=1&limit=5&attributes[]=${attrs.join('&attributes[]=')}`;
-      const response = await fetch(url, {
-        headers: {
-          'Authorization': `Bearer ${SearchJetSettings.key}`,
-          'Content-Type': 'application/json',
-        },
-      });
-      if (!response.ok) throw new Error('Proxy search failed');
-      const data = await response.json();
-      //console.log(data);
-      return { hits: data.results || [] };
-    };
- 
-  let debounceTimer;
-  input.addEventListener('input', function () {
-    clearTimeout(debounceTimer);
-    debounceTimer = setTimeout(() => {
-      handleSearch(input.value.trim());
-    }, 200);
-  });
-
-  async function handleSearch(query) {
-    const container = document.getElementById('searchjet-results');
-
-    if (!query) {
-      container.innerHTML = '';
+    const input = document.querySelector('input.search-field, input[type="search"][name="s"]');
+    if (!input) {
       return;
     }
-
-    try {
-      const response = await searchClient(query);
-      const hits = response.hits || [];
-
-      container.innerHTML = '';
-
-      if (hits.length === 0) {
-        container.innerHTML = `<div style="padding:8px;"><em>No results found.</em></div>`;
-      } else {
-        //const limitedHits = hits.slice(0, 5);
-
-        scheduleLog(query, hits.length);
-
-        hits.forEach((hit) => {
-          const div = document.createElement('div');
-          div.className = 'searchjet-hit';
-          const a = document.createElement('a');
-          a.href = hit.url || '#';
-          a.textContent = hit.title || hit.content || 'Untitled';
-          div.appendChild(a);
-          container.appendChild(div);
-        });
-
-        const seeAll = document.createElement('div');
-        seeAll.className = 'searchjet-see-all';
-
-        const link = document.createElement('a');
-        link.href = `/?s=${encodeURIComponent(query)}`;
-        link.textContent = 'See all results';
-
-        seeAll.appendChild(link);
-        container.appendChild(seeAll);
-      }
-    } catch (e) {
-      console.error(e);
+    if (typeof SearchJetSettings === 'undefined') {
+      return;
     }
-  }  
-});
+    const wrapper = document.createElement('div');
+    wrapper.id = 'searchjet-searchbox-container';
+    input.parentNode.insertBefore(wrapper, input);
+    wrapper.appendChild(input);
+    // Dynamically inject the results container if not present
+    if (!document.getElementById('searchjet-results')) {
+      const resultsDiv = document.createElement('div');
+      resultsDiv.id = 'searchjet-results';
+      input.parentNode.appendChild(resultsDiv);
+    }
+  
+    const BATCH_LOG_KEY = 'searchjet_log_batch';
+    let logQueue = JSON.parse(sessionStorage.getItem(BATCH_LOG_KEY) || '[]');
+  
+    function shouldLogSearch(query) {
+      const normalized = query.toLowerCase().trim();
+      const logged = logQueue.map(item => item.query);
+      return !logged.includes(normalized);
+    }
+  
+    function queueLog(query, resultCount) {
+      const normalized = query.toLowerCase().trim();
+      logQueue.push({
+        query: normalized,
+        results: resultCount,
+        ts: Date.now(),
+        filters: SearchJetSettings.filters || null,
+        referer: document.referrer || null,
+        user_agent: navigator.userAgent || null,
+        session_id: SearchJetSettings.session_id || null,
+        ip: SearchJetSettings.ip || null
+      });
+      if (logQueue.length > 50) {
+        logQueue = logQueue.slice(-50);
+      }
+      sessionStorage.setItem(BATCH_LOG_KEY, JSON.stringify(logQueue));
+    }
+  
+    let logTimer;
+    function scheduleLog(query, resultCount) {
+      clearTimeout(logTimer);
+      logTimer = setTimeout(() => {
+        if (shouldLogSearch(query)) {
+          queueLog(query, resultCount);
+        }
+      }, 1000);
+    }
+  
+    // Flush logs every 15 seconds if pending
+    setInterval(() => {
+      if (logQueue.length && SearchJetSettings.logApiUrl) {
+        navigator.sendBeacon(SearchJetSettings.logApiUrl, JSON.stringify(logQueue));
+        sessionStorage.removeItem(BATCH_LOG_KEY);
+        logQueue = [];
+      }
+    }, 15000);
+  
+    window.addEventListener('beforeunload', () => {
+      if (logQueue.length && SearchJetSettings.logApiUrl) {
+        navigator.sendBeacon(SearchJetSettings.logApiUrl, JSON.stringify(logQueue));
+        sessionStorage.removeItem(BATCH_LOG_KEY);
+        logQueue = [];
+      }
+    });
+  
+    // MeiliSearch client setup (direct or hosted)
+    let searchClient = null;
+  
+searchClient = async function (query) {
+        // Ask server for the richer set of attributes we actually render
+        const attrs = (window.SearchJetSettings && Array.isArray(SearchJetSettings.attributes) && SearchJetSettings.attributes.length)
+          ? SearchJetSettings.attributes
+          : [
+              'id','title','url','type','thumbnail','price','regular_price','sale_price','currency'
+            ];
+
+        // Build URL with attributes[]= only when attrs defined
+        const base = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}&page=1&limit=10`;
+        const url = base + `&` + attrs.map(a => `attributes[]=${encodeURIComponent(a)}`).join('&');
+
+        const response = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${SearchJetSettings.key}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        if (!response.ok) throw new Error('Proxy search failed');
+        const data = await response.json();
+        return { hits: data.results || [] };
+};
+   
+    let debounceTimer;
+    input.addEventListener('input', function () {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        handleSearch(input.value.trim());
+      }, 200);
+    });
+  
+    async function handleSearch(query) {
+      const container = document.getElementById('searchjet-results');
+    
+      if (!query) {
+        container.innerHTML = '';
+        container.style.display = 'none';
+        return;
+      }
+    
+      try {
+        const response = await searchClient(query);
+        const hits = response.hits || [];
+
+        console.log(hits);
+    
+        container.innerHTML = '';
+    
+        if (hits.length === 0) {
+          container.innerHTML = `<div class="searchjet-no-results"><em>No results found.</em></div>`;
+          container.style.display = 'block';
+          return;
+        }
+    
+        scheduleLog(query, hits.length);
+    
+        //hits by type
+        const groupedHits = hits.reduce((acc, hit) => {
+          let type = 'page';
+          if (hit.url && hit.url.includes('/product/')) {
+              type = 'product';
+          }
+
+          if (!acc[type]) {
+              acc[type] = [];
+          }
+          acc[type].push(hit);
+          return acc;
+        }, {});
+    
+        // Render each group
+        const groupOrder = ['product', 'page']; 
+    
+        groupOrder.forEach(groupName => {
+          if (groupedHits[groupName]) {
+            const groupTitle = document.createElement('h3');
+            groupTitle.className = 'searchjet-group-title';
+            groupTitle.textContent = groupName.charAt(0).toUpperCase() + groupName.slice(1) + 's';
+            container.appendChild(groupTitle);
+
+            groupedHits[groupName].forEach(hit => {
+              let hitHTML = '';
+
+              if (groupName === 'product') {
+                const price = (hit.sale_price ?? hit.price);
+                const hasSale = typeof hit.sale_price !== 'undefined' && hit.sale_price !== null && hit.sale_price !== '';
+                const currency = hit.currency || '';
+                hitHTML = `
+                  <a href="${hit.url || '#'}" class="searchjet-hit product-hit">
+                    <img src="${hit.thumbnail || ''}" alt="${hit.title || ''}" class="product-image">
+                    <div class="hit-details">
+                      <div class="hit-title">${hit.title || 'Untitled'}</div>
+                      <div class="hit-description">${hit.excerpt || ''}</div>
+                    </div>
+                    <div class="hit-price">
+                      ${hasSale ? `<span class="sale-price">${price} ${currency}</span> <span class="regular-price">${hit.regular_price ?? ''} ${currency}</span>` : `${hit.price ?? ''} ${currency}`}
+                    </div>
+                  </a>
+                `;
+              } else {
+                hitHTML = `
+                  <a href="${hit.url || '#'}" class="searchjet-hit page-hit">
+                    <div class="page-icon">
+                      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM16 18H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    </div>
+                    <div class="hit-details">
+                      <div class="hit-title">${hit.title || 'Untitled'}</div>
+                      <div class="hit-description">${hit.excerpt || ''}</div>
+                    </div>
+                  </a>
+                `;
+              }
+              container.insertAdjacentHTML('beforeend', hitHTML);
+            });
+          }
+        });
+    
+        if (hits.length > 0) {
+            const seeAll = document.createElement('div');
+            seeAll.className = 'searchjet-see-all';
+            const link = document.createElement('a');
+            link.href = `/?s=${encodeURIComponent(query)}`;
+            link.textContent = 'See all results';
+            seeAll.appendChild(link);
+            container.appendChild(seeAll);
+        }
+        
+        container.style.display = 'block';
+    
+      } catch (e) {
+        console.error(e);
+        container.style.display = 'none';
+      }
+    }
+  });
