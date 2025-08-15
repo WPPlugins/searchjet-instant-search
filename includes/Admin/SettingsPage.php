@@ -632,86 +632,142 @@ class SettingsPage {
                 <div class="notice notice-info"><p><?php esc_html_e('Connect your site to SearchJet to view analytics.', 'searchjet-instant-search'); ?></p></div>
             <?php else : ?>
                 <style>
-                .searchjet-usage-grid {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-                    gap: 20px;
-                    margin-top: 10px;
-                }
-                .searchjet-usage-grid div {
-                    background: #fff;
-                    border: 1px solid #ddd;
-                    padding: 15px;
-                    border-radius: 6px;
-                    display: flex;
-                    justify-content: space-between;
-                    align-items: center;
-                    gap: 10px;
-                }
-                code { background: #f6f7f7; padding: 4px 8px; border-radius: 4px; }
+                /* Layout */
+                .searchjet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
+                .searchjet-wide { grid-column: 1 / -1; }
+
+                /* Cards */
+                .searchjet-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 14px 16px; }
+                .searchjet-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #1d2327; }
+                .searchjet-kpi { font-size: 22px; font-weight: 700; color: #101517; }
+                .muted { color: #646970; font-size: 12px; }
+
+                /* Badges & lists */
+                .searchjet-list { list-style: none; margin: 0; padding: 0; }
+                .searchjet-list li { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #edf0f2; }
+                .searchjet-list li:last-child { border-bottom: 0; }
+                .searchjet-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f0f6fc; color: #0a66c2; font-size: 12px; line-height: 18px; }
+                .searchjet-badge { display: inline-block; min-width: 22px; text-align: center; padding: 2px 6px; border-radius: 12px; background: #f6f7f7; color: #2c3338; font-size: 12px; }
+
+                /* Progress */
+                .searchjet-progress { background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 999px; height: 8px; overflow: hidden; }
+                .searchjet-progress > span { display: block; height: 100%; background: #2271b1; width: 0; }
+                .searchjet-pct { font-size: 12px; color: #646970; margin-left: 6px; }
+
+                /* Tables (compact) */
+                .searchjet-table { width: 100%; border-collapse: collapse; }
+                .searchjet-table th, .searchjet-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f0f0f1; font-size: 13px; }
+                .searchjet-table th { color: #50575e; font-weight: 600; }
                 </style>
 
-                <?php if (!empty($search_analytics)) : ?>
-                <h2><?php esc_html_e('Search Analytics Snapshot', 'searchjet-instant-search'); ?></h2>
-                <div class="searchjet-usage-grid">
-                    <div>
-                        <strong><?php esc_html_e('Top Queries', 'searchjet-instant-search'); ?></strong><br>
-                        <code>
-                            <?php
-                            echo !empty($search_analytics['top_queries'])
-                                ? implode(', ', array_map(function($item) {
-                                    return $item['query'] . ' (' . $item['count'] . ')';
-                                }, array_slice($search_analytics['top_queries'], 0, 5)))
-                                : esc_html__('None', 'searchjet-instant-search');
-                            ?>
-                        </code>
-                    </div>
-                    <div>
-                        <strong><?php esc_html_e('Zero Result Queries', 'searchjet-instant-search'); ?></strong><br>
-                        <code>
-                            <?php
-                            echo !empty($search_analytics['zero_result_queries'])
-                                ? implode(', ', array_map(function($item) {
-                                    return $item['query'] . ' (' . $item['count'] . ')';
-                                }, array_slice($search_analytics['zero_result_queries'], 0, 5)))
-                                : esc_html__('None', 'searchjet-instant-search');
-                            ?>
-                        </code>
-                    </div>
-                    <div>
-                        <strong><?php esc_html_e('Total Searches', 'searchjet-instant-search'); ?></strong><br>
-                        <code><?php echo intval($search_analytics['total_searches'] ?? 0); ?></code>
-                    </div>
-                    <div>
-                        <strong><?php esc_html_e('Searches by Day (last 7)', 'searchjet-instant-search'); ?></strong><br>
-                        <code>
-                            <?php
-                            if (!empty($search_analytics['search_volume_by_day'])) {
-                                foreach ($search_analytics['search_volume_by_day'] as $day => $count) {
-                                    echo esc_html("$day: $count") . '<br>';
-                                }
-                            } else {
-                                echo esc_html__('No data', 'searchjet-instant-search');
-                            }
-                            ?>
-                        </code>
-                    </div>
-                </div>
-                <?php endif; ?>
+                <?php
+                    // Limits & progress calculations (safe if missing)
+                    $search_limit   = $client_info['usage_limits']['search_queries_per_month'] ?? null;
+                    $index_limit    = $client_info['usage_limits']['max_indexed_pages'] ?? null;
+                    $reindex_limit  = $client_info['usage_limits']['reindexing_per_day'] ?? null;
 
-                <h2 style="margin-top:20px;"><?php esc_html_e('API Usage Report', 'searchjet-instant-search'); ?></h2>
-                <div class="searchjet-usage-grid">
-                    <div><strong><?php esc_html_e('Current Plan', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($client_info['plan'] ?? 'Free'); ?></code></div>
-                    <div><strong><?php esc_html_e('Monthly Search Limit', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($client_info['usage_limits']['search_queries_per_month'] ?? ''); ?></code></div>
-                    <div><strong><?php esc_html_e('Index Limit', 'searchjet-instant-search'); ?></strong><br><code><?php echo isset($client_info['usage_limits']['max_indexed_pages']) && $client_info['usage_limits']['max_indexed_pages'] !== null ? esc_html($client_info['usage_limits']['max_indexed_pages']) : 'Unlimited'; ?></code></div>
-                    <div><strong><?php esc_html_e('Currently Indexed Documents', 'searchjet-instant-search'); ?></strong><br><code><?php echo $indexed_count !== null ? esc_html($indexed_count) : esc_html__('Unable to retrieve', 'searchjet-instant-search'); ?></code></div>
-                    <div><strong><?php esc_html_e('Reindexing Per Day', 'searchjet-instant-search'); ?></strong><br><code><?php echo isset($client_info['usage_limits']['reindexing_per_day']) && $client_info['usage_limits']['reindexing_per_day'] !== null ? esc_html($client_info['usage_limits']['reindexing_per_day']) : 'Unlimited'; ?></code></div>
+                    $search_pct = (is_numeric($search_limit) && $search_limit > 0)
+                        ? min(100, (int) round(($search_used / $search_limit) * 100)) : null;
+                    $index_pct = (is_numeric($index_limit) && $index_limit > 0)
+                        ? min(100, (int) round(($index_used / $index_limit) * 100)) : null;
+                ?>
+
+                <div class="searchjet-grid">
+                    <div class="searchjet-card">
+                        <h3><?php esc_html_e('Current Plan', 'searchjet-instant-search'); ?></h3>
+                        <div class="searchjet-kpi"><?php echo esc_html($client_info['plan'] ?? 'Free'); ?></div>
+                        <div class="muted"><?php esc_html_e('API access & usage limits are based on your plan.', 'searchjet-instant-search'); ?></div>
+                    </div>
+                    <div class="searchjet-card">
+                        <h3><?php esc_html_e('Total Searches (month)', 'searchjet-instant-search'); ?></h3>
+                        <div class="searchjet-kpi"><?php echo (int) $search_used; ?></div>
+                        <?php if ($search_pct !== null): ?>
+                            <div class="muted"><?php echo esc_html($search_used . ' / ' . $search_limit); ?> <span class="searchjet-pct"><?php echo esc_html($search_pct . '%'); ?></span></div>
+                            <div class="searchjet-progress" aria-hidden="true"><span style="width: <?php echo (int) $search_pct; ?>%"></span></div>
+                        <?php else: ?>
+                            <div class="muted"><?php esc_html_e('Unlimited or not set', 'searchjet-instant-search'); ?></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="searchjet-card">
+                        <h3><?php esc_html_e('Indexed Documents', 'searchjet-instant-search'); ?></h3>
+                        <div class="searchjet-kpi"><?php echo (int) $indexed_count; ?></div>
+                        <?php if ($index_pct !== null): ?>
+                            <div class="muted"><?php echo esc_html($index_used . ' / ' . $index_limit); ?> <span class="searchjet-pct"><?php echo esc_html($index_pct . '%'); ?></span></div>
+                            <div class="searchjet-progress" aria-hidden="true"><span style="width: <?php echo (int) $index_pct; ?>%"></span></div>
+                        <?php else: ?>
+                            <div class="muted"><?php esc_html_e('Unlimited or not set', 'searchjet-instant-search'); ?></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="searchjet-card">
+                        <h3><?php esc_html_e('Reindexes Today', 'searchjet-instant-search'); ?></h3>
+                        <div class="searchjet-kpi"><?php echo (int) $reindexes_today; ?></div>
+                        <div class="muted">
+                            <?php if (is_numeric($reindex_limit) && $reindex_limit >= 0): ?>
+                                <?php echo esc_html(sprintf(__('Limit: %s/day', 'searchjet-instant-search'), (string) $reindex_limit)); ?>
+                            <?php else: ?>
+                                <?php esc_html_e('No daily limit', 'searchjet-instant-search'); ?>
+                            <?php endif; ?>
+                        </div>
+                    </div>
                 </div>
-                <div class="searchjet-usage-grid">
-                    <div><strong><?php esc_html_e('Search Queries This Month', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($search_used); ?></code></div>
-                    <div><strong><?php esc_html_e('Indexed Pages', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($index_used); ?></code></div>
-                    <div><strong><?php esc_html_e('Reindexes Today', 'searchjet-instant-search'); ?></strong><br><code><?php echo esc_html($reindexes_today); ?></code></div>
-                </div>
+
+                <?php if (!empty($search_analytics)) : ?>
+                    <div class="searchjet-grid" style="margin-top: 16px;">
+                        <div class="searchjet-card">
+                            <h3><?php esc_html_e('Top Queries', 'searchjet-instant-search'); ?></h3>
+                            <?php if (!empty($search_analytics['top_queries'])): ?>
+                                <ul class="searchjet-list">
+                                <?php foreach (array_slice($search_analytics['top_queries'], 0, 10) as $item): ?>
+                                    <li>
+                                        <span class="searchjet-pill"><?php echo esc_html($item['query']); ?></span>
+                                        <span class="searchjet-badge"><?php echo (int) ($item['count'] ?? 0); ?></span>
+                                    </li>
+                                <?php endforeach; ?>
+                                </ul>
+                            <?php else: ?>
+                                <div class="muted"><?php esc_html_e('No query data yet.', 'searchjet-instant-search'); ?></div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="searchjet-card">
+                            <h3><?php esc_html_e('Zero‑Result Queries', 'searchjet-instant-search'); ?></h3>
+                            <?php if (!empty($search_analytics['zero_result_queries'])): ?>
+                                <ul class="searchjet-list">
+                                <?php foreach (array_slice($search_analytics['zero_result_queries'], 0, 10) as $item): ?>
+                                    <li>
+                                        <span class="searchjet-pill"><?php echo esc_html($item['query']); ?></span>
+                                        <span class="searchjet-badge"><?php echo (int) ($item['count'] ?? 0); ?></span>
+                                    </li>
+                                <?php endforeach; ?>
+                                </ul>
+                            <?php else: ?>
+                                <div class="muted"><?php esc_html_e('No zero‑result data.', 'searchjet-instant-search'); ?></div>
+                            <?php endif; ?>
+                        </div>
+                        <div class="searchjet-card searchjet-wide">
+                            <h3><?php esc_html_e('Searches by Day', 'searchjet-instant-search'); ?></h3>
+                            <?php if (!empty($search_analytics['search_volume_by_day'])): ?>
+                                <table class="searchjet-table" role="table">
+                                    <thead>
+                                        <tr>
+                                            <th><?php esc_html_e('Date', 'searchjet-instant-search'); ?></th>
+                                            <th><?php esc_html_e('Searches', 'searchjet-instant-search'); ?></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <?php foreach ($search_analytics['search_volume_by_day'] as $day => $count): ?>
+                                            <tr>
+                                                <td><?php echo esc_html($day); ?></td>
+                                                <td><?php echo (int) $count; ?></td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    </tbody>
+                                </table>
+                            <?php else: ?>
+                                <div class="muted"><?php esc_html_e('No daily volume yet.', 'searchjet-instant-search'); ?></div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                <?php endif; ?>
             <?php endif; ?>
         </div>
         <?php

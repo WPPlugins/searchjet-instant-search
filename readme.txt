@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +44,7 @@ SearchJet runs on lightning-fast, AI-optimized infrastructure—ensuring ultra-l
  * Filters/synonyms/boosting (in paid plans)
  * Enterprise-grade performance across platforms
 
+SearchJet introduces an Automations Core framework with built-in events and webhook triggers, enabling advanced workflow automation. AI Agents provide future integration capabilities with platforms like n8n, Zapier, and custom AI workflows. The plugin also includes Zero‑Result Burst detection, Daily Health Snapshot, and Index Summary automations to help monitor and optimize your search performance. Webhook and REST API support allow seamless integration with external automation systems for enhanced flexibility and control.
 
 == Privacy ==
 
@@ -77,6 +78,15 @@ SearchJet supports all public post types including WooCommerce products and cust
 = Does this plugin support multilingual search? =
 Multilingual support is available via integration with compatible plugins like WPML or Polylang. We recommend using our Pro plan for advanced language handling.
 
+= What are Automations and AI Agents? =
+Automations are workflows within SearchJet that use built-in events and triggers to automate tasks such as monitoring search performance or managing indexing. AI Agents are intelligent assistants designed to enable future integrations with external platforms like n8n, Zapier, or custom AI workflows to extend SearchJet's capabilities.
+
+= Can I connect SearchJet with external automation tools? =
+Yes, SearchJet supports webhook triggers and REST API endpoints that allow you to connect with external automation tools. Plans are in place to integrate with popular platforms like n8n and Zapier, enabling seamless automation across your systems.
+
+= What is Zero‑Result Burst detection? =
+Zero‑Result Burst detection is an automation that monitors when multiple zero-result searches occur in a short period. This helps you identify gaps in your content or indexing issues so you can improve search relevance and user experience.
+
 == Demo & Learn More ==
 🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Docs](https://searchjetengine.com/docs) | 💼 [Pricing](https://searchjetengine.com/price/) | 🌐 [More Info](https://searchjetengine.com/)
 
@@ -87,6 +97,14 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.1.2 =
+* Enhanced Analytics page design with modern card layout, progress bars, and cleaner tables
+* Added visual improvements for top queries and zero-result queries display
+* Improved compact table design for "Searches by day"
+* Minor CSS enhancements for better admin UI consistency
+
+= 1.1.1 =
 
 = 1.1.0 =
 * Added Automations Core framework with Events, Registry, and REST integration
