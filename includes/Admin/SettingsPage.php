@@ -4,7 +4,7 @@ namespace SearchJet\Admin;
 use SearchJet\Helpers\IndexHelper;
 use SearchJet\Services\Reindexer;
 use SearchJet\API\SearchJetRemoteClient;
-
+use SearchJet\API\SearchUISettingsPage;
 
 class SettingsPage {
 
@@ -21,6 +21,8 @@ class SettingsPage {
         self::handleSettingsSubmission();
         self::handleTokenConnect();
         self::maybeRefreshClientInfo();
+        
+        \SearchJet\Admin\SearchUISettingsPage::init();
     }
     /**
      * Clear cached/derived client state.
@@ -222,6 +224,16 @@ class SettingsPage {
             'searchjet-agents',
             [self::class, 'renderAgentsProxy']
         );
+
+        add_submenu_page(
+            $parent,
+            __('Search UI Settings', 'searchjet-instant-search'), // Page title
+            __('Search UI', 'searchjet-instant-search'),          // Menu label
+            'manage_options',                                     // Capability
+            'searchjet-ui-settings',                              // Slug (was wrong)
+            [\SearchJet\Admin\SearchUISettingsPage::class, 'render'] // Callback (important)
+        );
+
     }
 
     /**

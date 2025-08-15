@@ -95,6 +95,25 @@ document.addEventListener('DOMContentLoaded', function () {
     // MeiliSearch client setup (direct or hosted)
     let searchClient = null;
   
+function formatCurrency(amount, currency) {
+  const symbols = {
+    BDT: '৳',
+    USD: '$',
+    EUR: '€',
+    GBP: '£',
+    INR: '₹',
+    AUD: 'A$',
+    CAD: 'C$',
+    JPY: '¥',
+    CNY: '¥',
+    AED: 'د.إ',
+    SAR: '﷼'
+  };
+
+  const symbol = symbols[currency] || currency || '';
+  return symbol + amount;
+}
+
 searchClient = async function (query) {
         // Ask server for the richer set of attributes we actually render
         const attrs = (window.SearchJetSettings && Array.isArray(SearchJetSettings.attributes) && SearchJetSettings.attributes.length)
@@ -184,16 +203,22 @@ searchClient = async function (query) {
                 const price = (hit.sale_price ?? hit.price);
                 const hasSale = typeof hit.sale_price !== 'undefined' && hit.sale_price !== null && hit.sale_price !== '';
                 const currency = hit.currency || '';
+
+                const showThumb = SearchJetSettings?.ui?.showThumbnail ?? true;
+                const showPrice = SearchJetSettings?.ui?.showPrice ?? true;
+                const showCategory = SearchJetSettings?.ui?.showCategory ?? true;
+                const showRating = SearchJetSettings?.ui?.showRating ?? true;
+
                 hitHTML = `
                   <a href="${hit.url || '#'}" class="searchjet-hit product-hit">
-                    <img src="${hit.thumbnail || ''}" alt="${hit.title || ''}" class="product-image">
+                    ${showThumb ? `<img src="${hit.thumbnail || ''}" alt="${hit.title || ''}" class="product-image">` : ''}
                     <div class="hit-details">
                       <div class="hit-title">${hit.title || 'Untitled'}</div>
                       <div class="hit-description">${hit.excerpt || ''}</div>
+                      ${showCategory && hit.category ? `<div class="hit-meta">${hit.category}</div>` : ''}
+                      ${showRating && hit.rating ? `<div class="hit-rating">⭐ ${hit.rating} (${hit.review_count || 0})</div>` : ''}
                     </div>
-                    <div class="hit-price">
-                      ${hasSale ? `<span class="sale-price">${price} ${currency}</span> <span class="regular-price">${hit.regular_price ?? ''} ${currency}</span>` : `${hit.price ?? ''} ${currency}`}
-                    </div>
+                    ${showPrice ? `<div class="hit-price">${hasSale ? `<span class="sale-price">${formatCurrency(price, currency)}</span> <span class="regular-price">${formatCurrency(hit.regular_price ?? '', currency)}</span>` : `${formatCurrency(hit.price ?? '', currency)}`}</div>` : ''}
                   </a>
                 `;
               } else {

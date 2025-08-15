@@ -59,6 +59,18 @@ class Plugin {
         if (get_option('searchjet_require_event_nonce', null) === null) {
             update_option('searchjet_require_event_nonce', 0); // public by default
         }
+        // Set defaults for searchjet_ui_options if not already defined
+        if (get_option('searchjet_ui_options', null) === null) {
+            update_option('searchjet_ui_options', [
+                'show_thumbnail' => 1,
+                'show_price' => 1,
+                'show_rating' => 1,
+                'show_stock' => 1,
+                'show_category' => 1,
+                'highlight_term' => 1,
+                'view_all_link' => 1,
+            ]);
+        }
     }
 
     public static function deactivate() {
@@ -127,6 +139,16 @@ class Plugin {
         $attrs_raw  = get_option('searchjet_attributes', '');
         $attrs_list = array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', (string) $attrs_raw)), function($v){ return $v !== ''; }));
 
+        $opts = array_merge([
+            'show_thumbnail' => 1,
+            'show_price' => 1,
+            'show_rating' => 1,
+            'show_stock' => 1,
+            'show_category' => 1,
+            'highlight_term' => 1,
+            'view_all_link' => 1,
+        ], get_option('searchjet_ui_options', []));
+
         $settings = [
             'logApiUrl'           => rest_url('searchjet/v1/log'),
             'eventsEndpoint'      => rest_url('searchjet/v1/event'),
@@ -135,6 +157,15 @@ class Plugin {
             'searchApiBaseUrl'    => SEARCHJET_API_BASE_URL . '/api/v1/search',
             'key'                 => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
             'attributes'          => $attrs_list,
+            'ui' => [
+                'showThumbnail'   => (bool) ($opts['show_thumbnail'] ?? true),
+                'showPrice'       => (bool) ($opts['show_price'] ?? true),
+                'showRating'      => (bool) ($opts['show_rating'] ?? true),
+                'showStock'       => (bool) ($opts['show_stock'] ?? true),
+                'showCategory'    => (bool) ($opts['show_category'] ?? true),
+                'highlightTerms'  => (bool) ($opts['highlight_term'] ?? true),
+                'viewAllLink'     => (bool) ($opts['view_all_link'] ?? true),
+            ],
         ];
 
         // Localize onto the scripts we actually enqueue on the frontend

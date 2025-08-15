@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.1
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,9 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 * Added visual improvements for top queries and zero-result queries display
 * Improved compact table design for "Searches by day"
 * Minor CSS enhancements for better admin UI consistency
+* Improved price formatting with currency symbols.
+* Fixed UI issue where sale and regular prices appeared confusingly together.
+* Added CSS for sale price (highlighted in red) and regular price (strikethrough).
 
 = 1.1.1 =
 
