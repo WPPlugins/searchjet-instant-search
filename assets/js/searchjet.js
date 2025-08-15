@@ -171,6 +171,13 @@ searchClient = async function (query) {
         }
     
         scheduleLog(query, hits.length);
+
+        // GA4: track search event
+        if (SearchJetSettings?.integrations?.ga4 && typeof gtag === 'function') {
+          gtag('event', 'search_performed', {
+            search_term: query
+          });
+        }
     
         //hits by type
         const groupedHits = hits.reduce((acc, hit) => {
@@ -235,7 +242,23 @@ searchClient = async function (query) {
                 `;
               }
               container.insertAdjacentHTML('beforeend', hitHTML);
+              if (SearchJetSettings?.integrations?.ga4 && typeof gtag === 'function') {
+                const linkEl = container.lastElementChild;
+                linkEl.addEventListener('click', function () {
+                  gtag('event', 'search_result_click', {
+                    item_id: hit.id || '',
+                    item_name: hit.title || '',
+                    position: 1,
+                    search_term: query,
+                    category: hit.category || '',
+                    price: hit.sale_price ?? hit.price ?? '',
+                    currency: hit.currency || '',
+                    variant: hit.sku || ''
+                  });
+                });
+              }
             });
+
           }
         });
     

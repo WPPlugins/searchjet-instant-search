@@ -23,7 +23,7 @@ class SearchUISettingsPage {
 
     public static function register_settings() {
         register_setting('searchjet_ui_options', 'searchjet_ui_options', [
-            'sanitize_callback' => [self::class, 'sanitize_checkboxes']
+            'sanitize_callback' => [self::class, 'sanitize_all_options']
         ]);
 
         add_settings_section(
@@ -57,10 +57,43 @@ class SearchUISettingsPage {
                 'searchjet_ui_main'
             );
         }
+
+        add_settings_section(
+            'searchjet_ui_styles',
+            'Search Result Styles',
+            function() {
+                echo '<p>' . esc_html__('Customize fonts, colors, and layout of the instant search results.', 'searchjet-instant-search') . '</p>';
+            },
+            'searchjet-ui-settings'
+        );
+
+        $style_fields = [
+            'font_size' => 'Font size (px)',
+            'title_color' => 'Title text color',
+            'highlight_color' => 'Highlighted term color',
+            'background_color' => 'Background color',
+            'border_radius' => 'Border radius (px)',
+            'image_size' => 'Thumbnail image size (px)'
+        ];
+
+        foreach ($style_fields as $key => $label) {
+            add_settings_field(
+                $key,
+                $label,
+                function() use ($key) {
+                    $options = get_option('searchjet_ui_options', []);
+                    $value = esc_attr($options[$key] ?? '');
+                    $type = (strpos($key, 'color') !== false) ? 'color' : 'text';
+                    echo '<input type="' . $type . '" name="searchjet_ui_options[' . esc_attr($key) . ']" value="' . $value . '" class="regular-text" />';
+                },
+                'searchjet-ui-settings',
+                'searchjet_ui_styles'
+            );
+        }
     }
 
-    public static function sanitize_checkboxes($input) {
-        $fields = [
+    public static function sanitize_all_options($input) {
+        $bool_fields = [
             'show_thumbnail',
             'show_price',
             'show_rating',
@@ -70,10 +103,23 @@ class SearchUISettingsPage {
             'view_all_link'
         ];
 
+        $style_fields = [
+            'font_size',
+            'title_color',
+            'highlight_color',
+            'background_color',
+            'border_radius',
+            'image_size'
+        ];
+
         $sanitized = [];
 
-        foreach ($fields as $field) {
+        foreach ($bool_fields as $field) {
             $sanitized[$field] = isset($input[$field]) ? 1 : 0;
+        }
+
+        foreach ($style_fields as $field) {
+            $sanitized[$field] = sanitize_text_field($input[$field] ?? '');
         }
 
         return $sanitized;

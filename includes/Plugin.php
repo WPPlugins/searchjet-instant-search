@@ -168,6 +168,10 @@ class Plugin {
             ],
         ];
 
+        $settings['integrations'] = [
+            'ga4' => function_exists('lean_ga4_tracker')
+        ];
+
         // Localize onto the scripts we actually enqueue on the frontend
         wp_localize_script('searchjet-result', 'SearchJetSettings', $settings);
 
@@ -184,6 +188,47 @@ class Plugin {
             // Ensure page script also receives the same settings
             wp_localize_script('searchjet-page', 'SearchJetSettings', $settings);
         }
+
+        add_action('wp_head', [__CLASS__, 'outputInlineStyles']);
+    }
+
+    public static function outputInlineStyles() {
+        $opts = get_option('searchjet_ui_options', []);
+        ?>
+        <style id="searchjet-inline-style">
+            <?php if (!empty($opts['font_size'])): ?>
+            .searchjet-container {
+                font-size: <?= esc_attr($opts['font_size']) ?>px;
+            }
+            <?php endif; ?>
+            <?php if (!empty($opts['title_color'])): ?>
+            .searchjet-container .title {
+                color: <?= esc_attr($opts['title_color']) ?>;
+            }
+            <?php endif; ?>
+            <?php if (!empty($opts['highlight_color'])): ?>
+            .searchjet-highlight {
+                color: <?= esc_attr($opts['highlight_color']) ?>;
+            }
+            <?php endif; ?>
+            <?php if (!empty($opts['background_color'])): ?>
+            .searchjet-container {
+                background-color: <?= esc_attr($opts['background_color']) ?>;
+            }
+            <?php endif; ?>
+            <?php if (!empty($opts['border_radius'])): ?>
+            .searchjet-container {
+                border-radius: <?= esc_attr($opts['border_radius']) ?>px;
+            }
+            <?php endif; ?>
+            <?php if (!empty($opts['image_size'])): ?>
+            .searchjet-hit img {
+                width: <?= esc_attr($opts['image_size']) ?>px;
+                height: auto;
+            }
+            <?php endif; ?>
+        </style>
+        <?php
     }
 
 }

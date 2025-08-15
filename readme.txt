@@ -1,24 +1,31 @@
-=== SearchJet – Instant Search ===
+=== SearchJet – AI-Powered Instant Search for WooCommerce & WordPress ===
 Contributors: maidulcu
-Tags: search, instant search, woocommerce
+Tags: search, instant search, ajax search, woocommerce, product search, live search, smart search, AI search
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered WooCommerce and WordPress search with SKUs, typo correction, blazing-fast results, and real-time analytics tracking.
+AI-powered instant search plugin for WooCommerce and WordPress. Includes SKU matching, smart filters, typo-tolerant results, real-time analytics, and blazing-fast performance.
 
 == Description ==
 
+SearchJet is an AI-powered, blazing-fast instant search plugin for WooCommerce and WordPress.
 
-SearchJet is a blazing-fast, AI-powered instant search plugin for WordPress and WooCommerce. It helps your visitors find content or products quickly—boosting engagement and reducing bounce rates. With features like live search suggestions, typo-tolerant matching, SKU support, and real-time analytics, SearchJet offers a powerful alternative to traditional WordPress search solutions.
+Deliver predictive search results with SKU matching, smart filters, typo correction, and real-time analytics — all with millisecond performance.
 
-Designed for WooCommerce and content-heavy sites, SearchJet supports smart filtering, multilingual search compatibility, and customizable display options. Easily index products, posts, custom post types, and media to deliver faster, more accurate results.
+Perfect for stores, blogs, and content-heavy websites, SearchJet enhances your WordPress site with:
 
-With predictive Ajax search and built-in analytics, you'll understand exactly what your users are searching for—making it easier to optimize content and increase sales. SearchJet is built for performance and flexibility, integrating seamlessly into your theme while giving you full control over rendering and ranking behavior.
+* Lightning-fast, typo-tolerant AJAX search
+* WooCommerce product search with SKU, price, and category matching
+* Live reindexing and real-time sync with your content
+* Smart filters and multilingual support
+* Integrated analytics dashboard with top searches, zero-result queries, and daily usage tracking
+* Developer-friendly REST API and secure authentication
+* Customizable result layout and styling options
 
-Whether you're running a shop, portfolio, blog, or enterprise portal, SearchJet enhances your WordPress search UX with scalable infrastructure and intelligent result prioritization.
+Built for performance, SearchJet uses scalable, AI-enhanced infrastructure to improve relevance, reduce bounce, and increase conversions.
 
 🔎 [Try the Live Demo](https://demo.searchjetengine.com/) | 🌐 [Official Website](https://searchjetengine.com/)
 
@@ -61,8 +68,14 @@ SearchJet only collects the minimum necessary data to operate its search indexin
 = Does this plugin work with WooCommerce? =
 Yes, WooCommerce support is included in the Free plan.
 
-= Does this plugin track search usage? =
+= Can I track what users are searching for? =
 Yes, SearchJet tracks and reports search usage and analytics to help you monitor how your site search is performing. You can view this data through the SearchJet.io dashboard.
+
+= Does this plugin slow down my site? =
+No. SearchJet is built for speed using async AJAX requests and optimized indexing. It runs independently of your main WordPress loop.
+
+= Can I customize the search design? =
+Yes. You can change font size, colors, borders, and more via the plugin settings. Developers can also override templates or apply custom CSS.
 
 = Is this plugin compatible with all themes? =
 Yes, SearchJet is designed to work with any well-coded WordPress theme. You may optionally customize the CSS to better match your design.
@@ -93,10 +106,23 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 
 == Screenshots ==
 
-1. Settings Page – Search API Configuration
-2. Search Results – Instant Ajax Search
+1. Search settings: API key, GA4 integration, and UI controls
+2. Instant Ajax results with thumbnails, prices, SKUs, and category badges
+3. Real-time analytics dashboard showing top and zero-result queries
+4. Settings panel with customizable font size, colors, borders, and image options
+5. WooCommerce product search with support for variants and dynamic tracking
 
 == Changelog ==
+
+= 1.1.3 =
+* Added Lean GA4 Tracker integration with `search_performed` and `search_result_click` events
+* Extended GA4 tracking to include product category, price, currency, and variant SKU
+* Added new styling options (font size, colors, border radius, image size) to settings
+* Inline CSS now generated dynamically based on saved settings for instant styling
+* Centralized admin styles for all SearchJet admin pages
+* Improved layout fallback behavior for hidden UI sections
+* Fixed duplication bug on first search result in some cases
+* Improved JavaScript currency formatting for localized price display
 
 = 1.1.2 =
 * Enhanced Analytics page design with modern card layout, progress bars, and cleaner tables

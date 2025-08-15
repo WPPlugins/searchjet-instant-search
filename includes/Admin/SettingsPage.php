@@ -316,72 +316,7 @@ class SettingsPage {
             echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('Reindexing initiated.', 'searchjet-instant-search') . '</p></div>';
         }
         ?>
-        <style>
-        #searchjet_reindex_wrapper{
-            margin: 20px 0;
-        }
-        #searchjet-progress-container{
-        margin-top: 20px; display: none;
-        }
-        #searchjet-settings .form-table th {
-            padding-top: 15px;
-            font-weight: 600;
-            font-size: 14px;
-            color: #222;
-        }
-
-        #searchjet-settings h2 {
-            border-left: 4px solid #007cba;
-            padding-left: 10px;
-            font-size: 16px;
-            margin-top: 30px;
-            margin-bottom: 10px;
-            color: #0073aa;
-        }
-
-        #searchjet-settings code {
-            background: #f6f7f7;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 13px;
-            color: #333;
-        }
-
-        #searchjet-settings .notice-info {
-            background: #eef9ff;
-            border-left-color: #00a0d2;
-        }
-
-        #searchjet-settings input[type="text"] {
-            max-width: 500px;
-        }
-
-        #searchjet-settings .button-primary {
-            margin-top: 20px;
-        }
-
-        #searchjet-settings .button-secondary {
-            margin-top: 10px;
-        }
-
-        .searchjet-usage-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 20px;
-            margin-top: 10px;
-        }
-
-        .searchjet-usage-grid div {
-            background: #fff;
-            border: 1px solid #ddd;
-            padding: 15px;
-            border-radius: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-        }
-        </style>
+        
         <div id="searchjet-settings">
         <div class="wrap">
             <h1><?php esc_html_e('SearchJet Settings', 'searchjet-instant-search'); ?></h1>
@@ -546,10 +481,6 @@ class SettingsPage {
                 </div>
             </div>
             <p class="description"><?php esc_html_e('Click to reindex all published posts, pages, and products into Meilisearch. This may take a few moments.', 'searchjet-instant-search'); ?></p>
-            <style>
-                .searchjet-tab-content { display: none; }
-                .searchjet-tab-content.active { display: block; }
-            </style>
             <script>
                 document.addEventListener('DOMContentLoaded', function () {
                     const tabs = document.querySelectorAll('.nav-tab');
@@ -601,6 +532,16 @@ class SettingsPage {
     }
 
     public static function enqueueScripts($hook) {
+        // Enqueue admin-style.css for all SearchJet-related admin pages.
+        if (strpos($hook, 'searchjet') !== false) {
+            wp_enqueue_style(
+                'searchjet-admin-style',
+                plugin_dir_url(__FILE__) . '../../assets/css/admin-style.css',
+                [],
+                filemtime(plugin_dir_path(__FILE__) . '../../assets/css/admin-style.css')
+            );
+        }
+
         // For top-level menu the hook suffix is "toplevel_page_{slug}"
         if (
             $hook !== 'toplevel_page_searchjet'
@@ -643,35 +584,6 @@ class SettingsPage {
             <?php if (empty($client_info)) : ?>
                 <div class="notice notice-info"><p><?php esc_html_e('Connect your site to SearchJet to view analytics.', 'searchjet-instant-search'); ?></p></div>
             <?php else : ?>
-                <style>
-                /* Layout */
-                .searchjet-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 12px; }
-                .searchjet-wide { grid-column: 1 / -1; }
-
-                /* Cards */
-                .searchjet-card { background: #fff; border: 1px solid #dcdcde; border-radius: 8px; padding: 14px 16px; }
-                .searchjet-card h3 { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: #1d2327; }
-                .searchjet-kpi { font-size: 22px; font-weight: 700; color: #101517; }
-                .muted { color: #646970; font-size: 12px; }
-
-                /* Badges & lists */
-                .searchjet-list { list-style: none; margin: 0; padding: 0; }
-                .searchjet-list li { display: flex; align-items: center; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #edf0f2; }
-                .searchjet-list li:last-child { border-bottom: 0; }
-                .searchjet-pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #f0f6fc; color: #0a66c2; font-size: 12px; line-height: 18px; }
-                .searchjet-badge { display: inline-block; min-width: 22px; text-align: center; padding: 2px 6px; border-radius: 12px; background: #f6f7f7; color: #2c3338; font-size: 12px; }
-
-                /* Progress */
-                .searchjet-progress { background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 999px; height: 8px; overflow: hidden; }
-                .searchjet-progress > span { display: block; height: 100%; background: #2271b1; width: 0; }
-                .searchjet-pct { font-size: 12px; color: #646970; margin-left: 6px; }
-
-                /* Tables (compact) */
-                .searchjet-table { width: 100%; border-collapse: collapse; }
-                .searchjet-table th, .searchjet-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #f0f0f1; font-size: 13px; }
-                .searchjet-table th { color: #50575e; font-weight: 600; }
-                </style>
-
                 <?php
                     // Limits & progress calculations (safe if missing)
                     $search_limit   = $client_info['usage_limits']['search_queries_per_month'] ?? null;
