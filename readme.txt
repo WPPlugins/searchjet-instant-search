@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, woocommerce
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.0.12
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -87,6 +87,16 @@ Multilingual support is available via integration with compatible plugins like W
 2. Search Results – Instant Ajax Search
 
 == Changelog ==
+
+= 1.1.0 =
+* Added Automations Core framework with Events, Registry, and REST integration
+* Added "Zero-Result Burst" detection automation
+* Added "Daily Health Snapshot" and "Index Summary" automation placeholders
+* New Automations and AI Agents admin submenu pages under SearchJet
+* Integrated webhook support for automation triggers
+* Improved admin UI to support automation management
+* Back-end structure for future integrations with n8n and Zapier
+* General performance improvements and bug fixes
 
 = 1.0.12 =
 * Moved Analytics into its own admin submenu page under SearchJet

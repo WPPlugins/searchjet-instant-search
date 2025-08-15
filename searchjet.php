@@ -39,3 +39,5 @@ add_action('plugins_loaded', 'searchjet_init');
  * Handle plugin activation.
  */
 register_activation_hook(__FILE__, [\SearchJet\Plugin::class, 'activate']);
+
+register_deactivation_hook(__FILE__, [\SearchJet\Plugin::class, 'deactivate']);

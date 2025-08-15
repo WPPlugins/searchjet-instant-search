@@ -53,6 +53,27 @@ document.addEventListener('DOMContentLoaded', function () {
         }
       }, 1000);
     }
+
+  function reportZeroResult(q, total) {
+    try {
+      const url = (window.SearchJetSettings && SearchJetSettings.eventsEndpoint) || '';
+      if (!url) return;
+
+      const headers = { 'Content-Type': 'application/json' };
+      if (SearchJetSettings && SearchJetSettings.requireEventNonce === 1 && SearchJetSettings.restNonce) {
+        headers['X-WP-Nonce'] = SearchJetSettings.restNonce;
+      }
+
+      fetch(url, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ type: 'zero_result', q, total: Number(total) || 0 }),
+        keepalive: true
+      }).catch(() => {});
+    } catch (_) {
+      // no-op
+    }
+  }
   
     // Flush logs every 15 seconds if pending
     setInterval(() => {
@@ -125,6 +146,8 @@ searchClient = async function (query) {
         if (hits.length === 0) {
           container.innerHTML = `<div class="searchjet-no-results"><em>No results found.</em></div>`;
           container.style.display = 'block';
+          // Notify automation endpoint for burst detection
+          reportZeroResult(query, 0);
           return;
         }
     

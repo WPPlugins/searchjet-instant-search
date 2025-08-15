@@ -173,19 +173,21 @@ class SettingsPage {
      * Register the settings page in the WordPress admin menu.
      */
     public static function registerMenu() {
+        // Allow other admin pages to reuse/override the parent slug if needed.
+        $parent = apply_filters('searchjet/admin_parent_slug', 'searchjet');
         // Top-level "SearchJet" menu
         add_menu_page(
             'SearchJet Settings',
             'SearchJet',
             'manage_options',
-            'searchjet',
+            $parent,
             [self::class, 'render'],
             'dashicons-search',
             56
         );
         // Optional: explicit "Settings" submenu pointing to the same screen
         add_submenu_page(
-            'searchjet',
+            $parent,
             'SearchJet Settings',
             'Settings',
             'manage_options',
@@ -194,12 +196,31 @@ class SettingsPage {
         );
         // Analytics submenu
         add_submenu_page(
-            'searchjet',
+            $parent,
             'SearchJet Analytics',
             'Analytics',
             'manage_options',
             'searchjet-analytics',
             [self::class, 'renderAnalytics']
+        );
+        // Automations submenu
+        add_submenu_page(
+            $parent,
+            __('SearchJet Automations', 'searchjet-instant-search'),
+            __('Automations', 'searchjet-instant-search'),
+            'manage_options',
+            'searchjet-automations',
+            [self::class, 'renderAutomationsProxy']
+        );
+
+        // AI Agents submenu
+        add_submenu_page(
+            $parent,
+            __('SearchJet AI Agents', 'searchjet-instant-search'),
+            __('AI Agents', 'searchjet-instant-search'),
+            'manage_options',
+            'searchjet-agents',
+            [self::class, 'renderAgentsProxy']
         );
     }
 
@@ -569,7 +590,12 @@ class SettingsPage {
 
     public static function enqueueScripts($hook) {
         // For top-level menu the hook suffix is "toplevel_page_{slug}"
-        if ($hook !== 'toplevel_page_searchjet' && $hook !== 'searchjet_page_searchjet-analytics') {
+        if (
+            $hook !== 'toplevel_page_searchjet'
+            && $hook !== 'searchjet_page_searchjet-analytics'
+            && $hook !== 'searchjet_page_searchjet-automations'
+            && $hook !== 'searchjet_page_searchjet-agents'
+        ) {
             return;
         }
 
@@ -689,5 +715,28 @@ class SettingsPage {
             <?php endif; ?>
         </div>
         <?php
+    }
+    /**
+     * Proxy renderer for the Automations admin screen.
+     */
+    public static function renderAutomationsProxy() {
+        if (class_exists('\SearchJet\Admin\AutomationPage') && is_callable(['\SearchJet\Admin\AutomationPage', 'render'])) {
+            \SearchJet\Admin\AutomationPage::render();
+            return;
+        }
+        echo '<div class="wrap"><h1>' . esc_html__('SearchJet Automations', 'searchjet-instant-search') . '</h1>';
+        echo '<p>' . esc_html__('The Automations module is not available. Please make sure it is included and initialized.', 'searchjet-instant-search') . '</p></div>';
+    }
+
+    /**
+     * Proxy renderer for the AI Agents admin screen.
+     */
+    public static function renderAgentsProxy() {
+        if (class_exists('\SearchJet\Admin\AgentsPage') && is_callable(['\SearchJet\Admin\AgentsPage', 'render'])) {
+            \SearchJet\Admin\AgentsPage::render();
+            return;
+        }
+        echo '<div class="wrap"><h1>' . esc_html__('SearchJet AI Agents', 'searchjet-instant-search') . '</h1>';
+        echo '<p>' . esc_html__('The AI Agents module is not available. Please make sure it is included and initialized.', 'searchjet-instant-search') . '</p></div>';
     }
 }

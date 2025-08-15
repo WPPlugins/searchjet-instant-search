@@ -4,16 +4,33 @@ namespace SearchJet;
 use SearchJet\Admin\SettingsPage;
 use SearchJet\API\IndexSync;
 use SearchJet\API\AnalyticsEndpoint;
+use SearchJet\Admin\AutomationPage;
+use SearchJet\Admin\AgentsPage;
+use SearchJet\Automations\Manager as AutomationsManager;
+use SearchJet\Automations\Events as AutomationsEvents;
 
 class Plugin {
     public static function init() {
         add_action('init', [SettingsPage::class, 'init']);
+        add_action('init', [AutomationPage::class, 'init']);
+        add_action('init', [AgentsPage::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
         if (!get_option('searchjet_disable_search_mode')) {
             add_action('template_redirect', [\SearchJet\Frontend\SearchOverride::class, 'init']);
         }
         add_action('wp_enqueue_scripts', [self::class, 'enqueueFrontendAssets']);
         add_action('rest_api_init', [AnalyticsEndpoint::class, 'registerRoutes']);
+        // Admin pages: Automations & Agents
+        \SearchJet\Rest\EventsController::init();
+        // Boot automations core (registry, schedules, event helpers)
+        if (!defined('SEARCHJET_DISABLE_AUTOMATIONS') || !SEARCHJET_DISABLE_AUTOMATIONS) {
+            if (class_exists(AutomationsManager::class)) {
+                AutomationsManager::init();
+            }
+            if (class_exists(AutomationsEvents::class)) {
+                AutomationsEvents::init();
+            }
+        }
         // Schedule daily log batch event if not already scheduled
         if (!wp_next_scheduled('searchjet_send_log_batch')) {
             wp_schedule_event(time(), 'daily', 'searchjet_send_log_batch');
@@ -28,6 +45,27 @@ class Plugin {
         }
         if (!get_option('searchjet_project_id')) {
             update_option('searchjet_project_id', '');
+        }
+        // Defaults for automations and event security
+        if (get_option('searchjet_automations_enabled', null) === null) {
+            update_option('searchjet_automations_enabled', 1);
+        }
+        if (get_option('searchjet_zr_threshold', null) === null) {
+            update_option('searchjet_zr_threshold', 5); // 5 zero-result searches
+        }
+        if (get_option('searchjet_zr_window', null) === null) {
+            update_option('searchjet_zr_window', 600); // 10 minutes
+        }
+        if (get_option('searchjet_require_event_nonce', null) === null) {
+            update_option('searchjet_require_event_nonce', 0); // public by default
+        }
+    }
+
+    public static function deactivate() {
+        // Unschedule daily batch if present
+        $timestamp = wp_next_scheduled('searchjet_send_log_batch');
+        if ($timestamp) {
+            wp_unschedule_event($timestamp, 'searchjet_send_log_batch');
         }
     }
 
@@ -90,10 +128,13 @@ class Plugin {
         $attrs_list = array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', (string) $attrs_raw)), function($v){ return $v !== ''; }));
 
         $settings = [
-            'logApiUrl'         => rest_url('searchjet/v1/log'),
-            'searchApiBaseUrl'  => SEARCHJET_API_BASE_URL . '/api/v1/search',
-            'key'               => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
-            'attributes'        => $attrs_list,
+            'logApiUrl'           => rest_url('searchjet/v1/log'),
+            'eventsEndpoint'      => rest_url('searchjet/v1/event'),
+            'restNonce'           => wp_create_nonce('wp_rest'),
+            'requireEventNonce'   => (int) get_option('searchjet_require_event_nonce', 0),
+            'searchApiBaseUrl'    => SEARCHJET_API_BASE_URL . '/api/v1/search',
+            'key'                 => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
+            'attributes'          => $attrs_list,
         ];
 
         // Localize onto the scripts we actually enqueue on the frontend
