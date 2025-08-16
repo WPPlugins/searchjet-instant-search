@@ -107,7 +107,27 @@ function formatCurrency(amount, currency) {
     JPY: '¥',
     CNY: '¥',
     AED: 'د.إ',
-    SAR: '﷼'
+    SAR: '﷼',
+    CHF: 'CHF',
+    SEK: 'kr',
+    NOK: 'kr',
+    DKK: 'kr',
+    PLN: 'zł',
+    RUB: '₽',
+    ZAR: 'R',
+    TRY: '₺',
+    MXN: 'MX$',
+    BRL: 'R$',
+    NZD: 'NZ$',
+    HKD: 'HK$',
+    SGD: 'S$',
+    MYR: 'RM',
+    THB: '฿',
+    KRW: '₩',
+    VND: '₫',
+    NGN: '₦',
+    PKR: '₨',
+    EGP: 'E£'
   };
 
   const symbol = symbols[currency] || currency || '';

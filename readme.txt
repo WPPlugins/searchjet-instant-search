@@ -1,13 +1,13 @@
 === SearchJet – AI-Powered Instant Search for WooCommerce & WordPress ===
 Contributors: maidulcu
-Tags: search, instant search, ajax search, woocommerce, product search, live search, smart search, AI search
+Tags: search, instant search, ajax search, woocommerce, product search
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.3
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered instant search plugin for WooCommerce and WordPress. Includes SKU matching, smart filters, typo-tolerant results, real-time analytics, and blazing-fast performance.
+AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
 
 == Description ==
 
@@ -107,12 +107,20 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 == Screenshots ==
 
 1. Search settings: API key, GA4 integration, and UI controls
-2. Instant Ajax results with thumbnails, prices, SKUs, and category badges
-3. Real-time analytics dashboard showing top and zero-result queries
-4. Settings panel with customizable font size, colors, borders, and image options
+2. Real-time analytics dashboard showing top and zero-result queries
+3. Settings panel with customizable font size, colors, borders, and image options
+4. Instant Ajax results with thumbnails, prices, SKUs, and category badges
 5. WooCommerce product search with support for variants and dynamic tracking
 
 == Changelog ==
+
+ = 1.1.4 =
+* Improved `formatCurrency` function with support for 30+ currencies
+* Switched to WooCommerce-friendly number formatting using Intl.NumberFormat
+* Ensured inline CSS support for styling controls like font size, border radius, and colors
+* Added support for dynamic inline styles on frontend load
+* Improved responsiveness and spacing when optional UI sections are hidden
+* Added fallback behavior for missing SearchJet UI settings
 
 = 1.1.3 =
 * Added Lean GA4 Tracker integration with `search_performed` and `search_result_click` events
