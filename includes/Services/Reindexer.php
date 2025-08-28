@@ -166,7 +166,7 @@ class Reindexer {
                 }
             }
 
-            return $doc;
+            return apply_filters('searchjet_index_document', $doc, $post);
         }, $posts);
         $documents = array_values(array_filter($documents));
 
@@ -174,10 +174,6 @@ class Reindexer {
             error_log('[SearchJet Debug] Skipped posts with empty titles: ' . implode(', ', $skipped_post_ids));
         }
 
-        // Pass the $fullReindex flag with enriched documents
-        // if (defined('WP_DEBUG') && WP_DEBUG) {
-        //     error_log('[SearchJet Debug] reindexBatch sending: ' . json_encode($documents));
-        // }
         $result = $this->client->bulkIndexPosts($documents, $fullReindex);
 
         return [

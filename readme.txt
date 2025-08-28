@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, ajax search, woocommerce, product search
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,13 +106,17 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 
 == Screenshots ==
 
-1. Search settings: API key, GA4 integration, and UI controls
-2. Real-time analytics dashboard showing top and zero-result queries
-3. Settings panel with customizable font size, colors, borders, and image options
-4. Instant Ajax results with thumbnails, prices, SKUs, and category badges
-5. WooCommerce product search with support for variants and dynamic tracking
+1. Instant Ajax results with thumbnails, prices, SKUs, and category badges
+2. Search settings: API key, GA4 integration, and UI controls
+3. Real-time analytics dashboard showing top and zero-result queries
+4. Settings panel with customizable font size, colors, borders, and image options
+5. SearchJet Automations
+6. SearchJet — AI Agents
 
 == Changelog ==
+
+ = 1.1.5 =
+* Added support for indexing JetEngine meta
 
  = 1.1.4 =
 * Improved `formatCurrency` function with support for 30+ currencies
