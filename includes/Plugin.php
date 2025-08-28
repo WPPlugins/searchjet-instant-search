@@ -8,6 +8,8 @@ use SearchJet\Admin\AutomationPage;
 use SearchJet\Admin\AgentsPage;
 use SearchJet\Automations\Manager as AutomationsManager;
 use SearchJet\Automations\Events as AutomationsEvents;
+use SearchJet\Integrations\AstraSupport;
+use SearchJet\Integrations\JetEngineSupport;
 
 class Plugin {
     public static function init() {
@@ -30,6 +32,12 @@ class Plugin {
             if (class_exists(AutomationsEvents::class)) {
                 AutomationsEvents::init();
             }
+        }
+        if (class_exists(AstraSupport::class)) {
+            AstraSupport::init();
+        }
+        if (class_exists(JetEngineSupport::class)) {
+            JetEngineSupport::init();
         }
         // Schedule daily log batch event if not already scheduled
         if (!wp_next_scheduled('searchjet_send_log_batch')) {
