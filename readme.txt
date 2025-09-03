@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, ajax search, woocommerce, product search
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,9 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 6. SearchJet — AI Agents
 
 == Changelog ==
+
+ = 1.1.7 =
+* Added support for indexing ACF meta
 
  = 1.1.6 =
 * Added support for indexing Astra Theme meta
