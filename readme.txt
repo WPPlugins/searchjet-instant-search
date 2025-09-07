@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, instant search, ajax search, woocommerce, product search
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,16 +115,22 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 
 == Changelog ==
 
- = 1.1.7 =
-* Added support for indexing ACF meta
+= 1.1.8 =
+* Added support for indexing Gutenberg
+* Added support for indexing Seo Plugin
+* Added support for indexing WPML
+* Added support for indexing ACF Meta
 
- = 1.1.6 =
+= 1.1.7 =
+* Added support for indexing Elementor meta
+
+= 1.1.6 =
 * Added support for indexing Astra Theme meta
 
- = 1.1.5 =
+= 1.1.5 =
 * Added support for indexing JetEngine meta
 
- = 1.1.4 =
+= 1.1.4 =
 * Improved `formatCurrency` function with support for 30+ currencies
 * Switched to WooCommerce-friendly number formatting using Intl.NumberFormat
 * Ensured inline CSS support for styling controls like font size, border radius, and colors

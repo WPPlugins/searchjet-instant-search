@@ -8,8 +8,12 @@ use SearchJet\Admin\AutomationPage;
 use SearchJet\Admin\AgentsPage;
 use SearchJet\Automations\Manager as AutomationsManager;
 use SearchJet\Automations\Events as AutomationsEvents;
+use SearchJet\Integrations\SeoPluginSupport;
+use SearchJet\Integrations\WPMLSupport;
 use SearchJet\Integrations\AstraSupport;
 use SearchJet\Integrations\JetEngineSupport;
+use SearchJet\Integrations\ElementorSupport;
+use SearchJet\Integrations\GutenbergSupport;
 use SearchJet\Integrations\AcfSupport;
 
 class Plugin {
@@ -34,15 +38,27 @@ class Plugin {
                 AutomationsEvents::init();
             }
         }
-        if (class_exists(AstraSupport::class)) {
+       if (class_exists(SeoPluginSupport::class)) {
+             SeoPluginSupport::init();
+         }
+        if (class_exists(WPMLSupport::class)) {
+            WPMLSupport::init();
+        }
+         if (class_exists(AstraSupport::class)) {
             AstraSupport::init();
         }
         if (class_exists(JetEngineSupport::class)) {
             JetEngineSupport::init();
         }
+        if (class_exists(ElementorSupport::class)) {
+            ElementorSupport::init();
+        }
+        if (class_exists(GutenbergSupport::class)) {
+            GutenbergSupport::init();
+        }
         if (class_exists(AcfSupport::class)) {
             AcfSupport::init();
-        }  
+        }
         // Schedule daily log batch event if not already scheduled
         if (!wp_next_scheduled('searchjet_send_log_batch')) {
             wp_schedule_event(time(), 'daily', 'searchjet_send_log_batch');

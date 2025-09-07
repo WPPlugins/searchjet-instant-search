@@ -360,9 +360,10 @@ class SettingsPage {
                                 <label for="searchjet_hosted_api_key"><?php esc_html_e('SearchJet API Key', 'searchjet-instant-search'); ?></label>
                             </th>
                             <td>
-                                <input type="text" id="searchjet_hosted_api_key" name="searchjet_hosted_api_key" value="<?php echo esc_attr(get_option('searchjet_hosted_api_key')); ?>" class="regular-text" placeholder="<?php esc_attr_e('Enter your SearchJet API key', 'searchjet-instant-search'); ?>">
+                                <input type="password" id="searchjet_hosted_api_key" name="searchjet_hosted_api_key" value="<?php echo esc_attr(get_option('searchjet_hosted_api_key')); ?>" class="regular-text" placeholder="<?php esc_attr_e('Enter your SearchJet API key', 'searchjet-instant-search'); ?>">
                                 <p class="description"><?php esc_html_e('Get your API key from your SearchJet dashboard.', 'searchjet-instant-search'); ?></p>
                                 <p><a href="https://app.searchjetengine.com/dashboard" target="_blank"><?php esc_html_e('Go to SearchJet Dashboard', 'searchjet-instant-search'); ?></a></p>
+                                <?php if (empty($existing_key)) : ?>
                                 <p>
                                     <?php
                                     $site_url = site_url();
@@ -375,6 +376,7 @@ class SettingsPage {
                                         <?php esc_html_e('Connect to SearchJet', 'searchjet-instant-search'); ?>
                                     </a>
                                 </p>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     </table>
