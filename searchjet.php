@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – Instant Search
  * Plugin URI:  https://www.searchjetengine.com
  * Description: Elevate your WordPress search with real-time, AI-enhanced results backed by secure, cloud-powered search infrastructure.
- * Version: 1.1.8
+ * Version: 1.1.9
  * Author: Maidul
  * Author URI: https://dynamicweblab.com
  * License: GPLv2 or later
@@ -12,6 +12,10 @@
 
 
 defined('ABSPATH') || exit;
+
+if ( ! defined( 'SEARCHJET_VERSION' ) ) {
+    define( 'SEARCHJET_VERSION', '1.1.9' );
+}
 
 if ( ! defined( 'SEARCHJET_API_BASE_URL' ) ) {
     define( 'SEARCHJET_API_BASE_URL', 'https://app.searchjetengine.com' );

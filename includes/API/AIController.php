@@ -2,6 +2,7 @@
 
 namespace SearchJet\API;
 
+use WP_Error;
 use WP_REST_Request;
 use WP_REST_Response;
 
@@ -13,37 +14,37 @@ class AIController {
                 [
                     'methods' => 'GET',
                     'callback' => [self::class, 'get_agents'],
-                    'permission_callback' => function () {
-                        return true;
-                    },
+                    'permission_callback' => [self::class, 'can_manage'],
                 ],
                 [
                     'methods' => 'POST',
                     'callback' => [self::class, 'save_agents'],
-                    'permission_callback' => function () {
-                        return current_user_can('manage_options');
-                    },
+                    'permission_callback' => [self::class, 'can_manage'],
                 ],
             ]);
         });
     }
 
-    public static function get_agents() {
+    public static function can_manage(): bool {
+        return current_user_can('manage_options');
+    }
+
+    public static function get_agents(WP_REST_Request $request) {
         $agents = get_option('searchjet_ai_agents', []);
         return rest_ensure_response($agents);
     }
 
     public static function save_agents(WP_REST_Request $request) {
-        if (!current_user_can('manage_options')) {
-            return wp_send_json_error(['message' => 'Unauthorized'], 403);
-        }
-
         $agents = $request->get_param('agents');
         if (!is_array($agents)) {
-            return wp_send_json_error(['message' => 'Invalid agents data'], 400);
+            return new WP_Error(
+                'searchjet_invalid_agents',
+                __('Invalid agents data.', 'searchjet-instant-search'),
+                ['status' => 400]
+            );
         }
 
-        update_option('searchjet_ai_agents', $agents);
+        update_option('searchjet_ai_agents', $agents, false);
 
         return rest_ensure_response(['success' => true]);
     }

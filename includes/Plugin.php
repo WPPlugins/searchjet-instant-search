@@ -146,11 +146,15 @@ class Plugin {
     }
 
     public static function enqueueFrontendAssets() {
+        $assetVersion = (defined('SCRIPT_DEBUG') && SCRIPT_DEBUG)
+            ? time()
+            : (defined('SEARCHJET_VERSION') ? SEARCHJET_VERSION : '1.0.0');
+
         wp_enqueue_script(
             'searchjet-result',
             plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet.js',
             [],
-            time(),
+            $assetVersion,
             true
         );
 
@@ -158,7 +162,7 @@ class Plugin {
             'searchjet-style',
             plugin_dir_url(dirname(__FILE__)) . 'assets/css/searchjet.css',
             [],
-            time()
+            $assetVersion
         );
 
         $clientInfo = get_option('searchjet_client_info', []);
@@ -210,7 +214,7 @@ class Plugin {
                 'searchjet-page',
                 plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet-page.js',
                 [],
-                time(),
+                $assetVersion,
                 true
             );
             // Ensure page script also receives the same settings
