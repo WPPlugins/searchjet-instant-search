@@ -45,15 +45,21 @@ class AnalyticsEndpoint {
             return new WP_REST_Response(['success' => true, 'count' => 0], 200);
         }
 
-        $backlog = get_option('searchjet_log_backlog', []);
-        $backlog = is_array($backlog) ? $backlog : [];
+        // Try to send directly to SearchJet API
+        $sent = \SearchJet\API\SearchJetRemoteClient::recordSearchAnalytics($sanitized);
+        
+        if (!$sent) {
+            // Fallback to local storage if API call fails
+            $backlog = get_option('searchjet_log_backlog', []);
+            $backlog = is_array($backlog) ? $backlog : [];
 
-        $merged = array_merge($backlog, $sanitized);
-        if (count($merged) > self::MAX_BACKLOG_ENTRIES) {
-            $merged = array_slice($merged, -self::MAX_BACKLOG_ENTRIES);
+            $merged = array_merge($backlog, $sanitized);
+            if (count($merged) > self::MAX_BACKLOG_ENTRIES) {
+                $merged = array_slice($merged, -self::MAX_BACKLOG_ENTRIES);
+            }
+
+            update_option('searchjet_log_backlog', $merged, false);
         }
-
-        update_option('searchjet_log_backlog', $merged, false);
 
         return new WP_REST_Response(['success' => true, 'count' => count($sanitized)], 200);
     }

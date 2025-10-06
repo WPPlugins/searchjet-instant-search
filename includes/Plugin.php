@@ -1,11 +1,13 @@
 <?php
 namespace SearchJet;
 
-use SearchJet\Admin\SettingsPage;
+
 use SearchJet\API\IndexSync;
 use SearchJet\API\AnalyticsEndpoint;
 use SearchJet\Admin\AutomationPage;
 use SearchJet\Admin\AgentsPage;
+use SearchJet\Admin\DocumentationPage;
+use SearchJet\Admin\DashboardWidget;
 use SearchJet\Automations\Manager as AutomationsManager;
 use SearchJet\Automations\Events as AutomationsEvents;
 use SearchJet\Integrations\SeoPluginSupport;
@@ -18,9 +20,11 @@ use SearchJet\Integrations\AcfSupport;
 
 class Plugin {
     public static function init() {
-        add_action('init', [SettingsPage::class, 'init']);
+
         add_action('init', [AutomationPage::class, 'init']);
         add_action('init', [AgentsPage::class, 'init']);
+        add_action('init', [DocumentationPage::class, 'init']);
+        add_action('init', [DashboardWidget::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
         if (!get_option('searchjet_disable_search_mode')) {
             add_action('template_redirect', [\SearchJet\Frontend\SearchOverride::class, 'init']);
@@ -114,25 +118,26 @@ class Plugin {
         if (empty($logs)) return;
 
         $clientInfo = get_option('searchjet_client_info', []);
+        $formatted_logs = array_map(function ($log) {
+            return [
+                'query' => $log['query'] ?? '',
+                'results_count' => $log['results'] ?? 0,
+                'filters' => $log['filters'] ?? null,
+                'referer' => $log['referer'] ?? null,
+                'user_agent' => $log['user_agent'] ?? null,
+                'session_id' => $log['session_id'] ?? null,
+                'ip' => $log['ip'] ?? null,
+                'timestamp' => isset($log['ts']) ? date('c', $log['ts']) : date('c'),
+            ];
+        }, $logs);
+
         $response = wp_remote_post(SEARCHJET_API_BASE_URL . '/api/v1/search-analytics', [
             'headers' => [
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
                 'Authorization' => 'Bearer ' . (get_option('searchjet_hosted_api_key', '')),
             ],
-            'body' => wp_json_encode([
-                'logs' => array_map(function ($log) {
-                    return [
-                        'query' => $log['query'] ?? '',
-                        'results_count' => $log['results'] ?? 0,
-                        'filters' => $log['filters'] ?? null,
-                        'referer' => $log['referer'] ?? null,
-                        'user_agent' => $log['user_agent'] ?? null,
-                        'session_id' => $log['session_id'] ?? null,
-                        'ip' => $log['ip'] ?? null,
-                    ];
-                }, $logs)
-            ]),
+            'body' => wp_json_encode(['logs' => $formatted_logs]),
             'timeout' => 30,
         ]);
 
@@ -190,13 +195,17 @@ class Plugin {
             'key'                 => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
             'attributes'          => $attrs_list,
             'ui' => [
-                'showThumbnail'   => (bool) ($opts['show_thumbnail'] ?? true),
-                'showPrice'       => (bool) ($opts['show_price'] ?? true),
+                'showThumbnail'   => (bool) (get_option('searchjet_show_thumbnails', 1)),
+                'showPrice'       => (bool) (get_option('searchjet_show_prices', 1)),
                 'showRating'      => (bool) ($opts['show_rating'] ?? true),
                 'showStock'       => (bool) ($opts['show_stock'] ?? true),
-                'showCategory'    => (bool) ($opts['show_category'] ?? true),
+                'showCategory'    => (bool) (get_option('searchjet_show_categories', 1)),
+                'showExcerpts'    => (bool) (get_option('searchjet_show_excerpts', 1)),
                 'highlightTerms'  => (bool) ($opts['highlight_term'] ?? true),
                 'viewAllLink'     => (bool) ($opts['view_all_link'] ?? true),
+                'theme'           => get_option('searchjet_theme', 'default'),
+                'primaryColor'    => get_option('searchjet_primary_color', '#007aff'),
+                'maxResults'      => (int) get_option('searchjet_max_results', 10),
             ],
         ];
 
@@ -226,15 +235,37 @@ class Plugin {
 
     public static function outputInlineStyles() {
         $opts = get_option('searchjet_ui_options', []);
+        $theme = get_option('searchjet_theme', 'default');
+        $primaryColor = get_option('searchjet_primary_color', '#007aff');
         ?>
         <style id="searchjet-inline-style">
+            :root {
+                --searchjet-primary-color: <?= esc_attr($primaryColor) ?>;
+            }
+            <?php if ($theme && $theme !== 'default'): ?>
+            #searchjet-results {
+                <?php if ($theme === 'dark'): ?>
+                --searchjet-background: #1c1c1e;
+                --searchjet-text-color: #ffffff;
+                --searchjet-text-secondary: #8e8e93;
+                --searchjet-border-color: #38383a;
+                --searchjet-hover-bg: #2c2c2e;
+                <?php elseif ($theme === 'minimal'): ?>
+                --searchjet-border-radius: 0;
+                --searchjet-shadow: 0 1px 3px rgba(0,0,0,0.1);
+                --searchjet-spacing: 12px;
+                <?php elseif ($theme === 'rounded'): ?>
+                --searchjet-border-radius: 16px;
+                <?php endif; ?>
+            }
+            <?php endif; ?>
             <?php if (!empty($opts['font_size'])): ?>
-            .searchjet-container {
+            #searchjet-results {
                 font-size: <?= esc_attr($opts['font_size']) ?>px;
             }
             <?php endif; ?>
             <?php if (!empty($opts['title_color'])): ?>
-            .searchjet-container .title {
+            .searchjet-hit .hit-title {
                 color: <?= esc_attr($opts['title_color']) ?>;
             }
             <?php endif; ?>
@@ -244,19 +275,19 @@ class Plugin {
             }
             <?php endif; ?>
             <?php if (!empty($opts['background_color'])): ?>
-            .searchjet-container {
+            #searchjet-results {
                 background-color: <?= esc_attr($opts['background_color']) ?>;
             }
             <?php endif; ?>
             <?php if (!empty($opts['border_radius'])): ?>
-            .searchjet-container {
+            #searchjet-results {
                 border-radius: <?= esc_attr($opts['border_radius']) ?>px;
             }
             <?php endif; ?>
             <?php if (!empty($opts['image_size'])): ?>
-            .searchjet-hit img {
+            .searchjet-hit .product-image {
                 width: <?= esc_attr($opts['image_size']) ?>px;
-                height: auto;
+                height: <?= esc_attr($opts['image_size']) ?>px;
             }
             <?php endif; ?>
         </style>

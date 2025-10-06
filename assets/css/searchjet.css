@@ -253,29 +253,46 @@ h2.searchjet-page-title {
 }
 
 
+:root {
+  --searchjet-primary-color: #007aff;
+  --searchjet-background: #ffffff;
+  --searchjet-border-color: #e5e5e5;
+  --searchjet-text-color: #1d1d1f;
+  --searchjet-text-secondary: #6e6e73;
+  --searchjet-hover-bg: #f5f5f7;
+  --searchjet-selected-bg: var(--searchjet-primary-color);
+  --searchjet-border-radius: 8px;
+  --searchjet-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  --searchjet-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --searchjet-font-size: 14px;
+  --searchjet-spacing: 16px;
+}
+
 /* Main Results Container */
 #searchjet-results {
-  display: none; /* Hidden by default */
+  display: none;
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  background: white;
-  border: 1px solid #e5e5e5;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  background: var(--searchjet-background);
+  border: 1px solid var(--searchjet-border-color);
+  border-radius: var(--searchjet-border-radius);
+  box-shadow: var(--searchjet-shadow);
   z-index: 1000;
   margin-top: 8px;
   max-height: 70vh;
   overflow-y: auto;
+  font-family: var(--searchjet-font-family);
+  font-size: var(--searchjet-font-size);
 }
 
 /* Group Titles (e.g., "Products", "Pages") */
 .searchjet-group-title {
-  font-size: 14px;
+  font-size: var(--searchjet-font-size);
   font-weight: 600;
-  color: #6e6e73;
-  padding: 16px 16px 8px 16px;
+  color: var(--searchjet-text-secondary);
+  padding: var(--searchjet-spacing) var(--searchjet-spacing) calc(var(--searchjet-spacing) / 2) var(--searchjet-spacing);
   margin: 0;
   text-transform: capitalize;
 }
@@ -284,15 +301,15 @@ h2.searchjet-page-title {
 .searchjet-hit {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
+  gap: calc(var(--searchjet-spacing) * 0.75);
+  padding: calc(var(--searchjet-spacing) * 0.5) var(--searchjet-spacing);
   text-decoration: none;
-  color: inherit;
-  transition: background-color 0.2s;
+  color: var(--searchjet-text-color);
+  transition: background-color 0.2s ease;
 }
 
 .searchjet-hit:hover {
-  background-color: #f5f5f7;
+  background-color: var(--searchjet-hover-bg);
 }
 
 .hit-details {
@@ -376,10 +393,14 @@ h2.searchjet-page-title {
 
 /* Responsive styles for small screens */
 @media (max-width: 480px) {
+  #searchjet-results {
+    max-height: 60vh;
+    margin-top: 4px;
+  }
+
   .searchjet-hit {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 6px;
+    padding: 12px;
+    gap: 8px;
   }
 
   .product-hit .product-image,
@@ -393,8 +414,12 @@ h2.searchjet-page-title {
   }
 
   .hit-price {
-    align-self: flex-end;
     font-size: 14px;
+  }
+
+  .searchjet-group-title {
+    padding: 12px 12px 6px 12px;
+    font-size: 13px;
   }
 }
 /* Sale and Regular Price Styling */
@@ -408,4 +433,116 @@ h2.searchjet-page-title {
   text-decoration: line-through;
   color: #888;
   font-size: 90%;
+}
+
+/* Loading and Error States */
+.searchjet-loading {
+  padding: 16px;
+  text-align: center;
+  color: #6e6e73;
+  font-style: italic;
+}
+
+.searchjet-error {
+  padding: 16px;
+  text-align: center;
+  color: #d10000;
+  background-color: #ffeaea;
+  border-radius: 4px;
+  margin: 8px;
+}
+
+/* Keyboard Navigation */
+.searchjet-hit.selected {
+  background-color: var(--searchjet-selected-bg) !important;
+  color: white;
+}
+
+.searchjet-hit.selected .hit-title,
+.searchjet-hit.selected .hit-description,
+.searchjet-hit.selected .hit-price {
+  color: white;
+}
+
+/* Theme Integration */
+.searchjet-theme-dark {
+  --searchjet-background: #1c1c1e;
+  --searchjet-text-color: #ffffff;
+  --searchjet-text-secondary: #8e8e93;
+  --searchjet-border-color: #38383a;
+  --searchjet-hover-bg: #2c2c2e;
+}
+
+.searchjet-theme-minimal {
+  --searchjet-border-radius: 0;
+  --searchjet-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  --searchjet-spacing: 12px;
+}
+
+.searchjet-theme-rounded {
+  --searchjet-border-radius: 16px;
+}
+
+/* Focus States for Accessibility */
+.searchjet-hit:focus {
+  outline: 2px solid #007aff;
+  outline-offset: -2px;
+}
+
+/* Loading Animation */
+.searchjet-loading::after {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #e5e5e5;
+  border-top: 2px solid #007aff;
+  border-radius: 50%;
+  animation: searchjet-spin 1s linear infinite;
+  margin-left: 8px;
+}
+
+@keyframes searchjet-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Admin UI Styling */
+.searchjet-color-input {
+  width: 60px;
+  height: 40px;
+  border: 1px solid var(--searchjet-border-color);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.searchjet-checkbox-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.searchjet-checkbox-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #e5e5e5;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.searchjet-checkbox-option:hover {
+  background-color: #f5f5f7;
+}
+
+.searchjet-checkbox-option input[type="checkbox"] {
+  margin: 0;
+}
+
+/* Dynamic CSS Injection */
+.searchjet-custom-styles {
+  /* Dynamically generated styles will be injected here */
 }

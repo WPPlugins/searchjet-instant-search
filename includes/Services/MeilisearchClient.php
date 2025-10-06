@@ -34,18 +34,21 @@ class MeilisearchClient {
         }
 
         $payload = [
-            'id'      => $post->ID,
+            'id'      => 'post-' . $post->ID,
             'title'   => $post->post_title,
             'content' => wp_strip_all_tags($post->post_content),
-            'type'    => $post->post_type,
             'url'     => get_permalink($post),
-            'slug'    => $post->post_name,
-            'date'    => get_the_date('c', $post),
-            'modified'=> get_the_modified_date('c', $post),
             'excerpt' => wp_strip_all_tags(get_the_excerpt($post)),
-            'author'  => get_the_author_meta('display_name', $post->post_author),
-            'post_status' => $post->post_status,
+            'type'    => $post->post_type,
+            'categories' => wp_get_post_terms($post->ID, 'category', ['fields' => 'names']),
+            'tags'    => wp_get_post_terms($post->ID, 'post_tag', ['fields' => 'names']),
+            'language' => get_locale(),
         ];
+
+        // Remove empty values
+        $payload = array_filter($payload, function($value) {
+            return !empty($value) || $value === 0;
+        });
 
         if ($post->post_type === 'product' && function_exists('wc_get_product')) {
             $product = wc_get_product($post->ID);
@@ -66,8 +69,8 @@ class MeilisearchClient {
                 'Authorization' => 'Bearer ' . $this->apiKey,
                 'Content-Type'  => 'application/json',
             ],
-            'body' => wp_json_encode(['items' => [$payload]]),
-            'timeout' => 10,
+            'body' => wp_json_encode(['documents' => [$payload]]),
+            'timeout' => 15,
         ]);
 
         //error_log('[SearchJet] indexPost response: ' . print_r($response, true));
@@ -103,10 +106,7 @@ class MeilisearchClient {
                 'Content-Type'  => 'application/json',
             ],
             'body' => wp_json_encode([
-                'items' => [[
-                    'id' => $post_id,
-                    'type' => $post_type,
-                ]],
+                'id' => 'post-' . $post_id
             ]),
             'timeout' => 10,
         ]);

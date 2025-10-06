@@ -14,8 +14,19 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!document.getElementById('searchjet-results')) {
       const resultsDiv = document.createElement('div');
       resultsDiv.id = 'searchjet-results';
+      resultsDiv.setAttribute('role', 'listbox');
+      resultsDiv.setAttribute('aria-label', 'Search results');
       input.parentNode.appendChild(resultsDiv);
     }
+
+    // Add ARIA attributes to input
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', 'searchjet-results');
+
+    // Apply custom styling
+    applyCustomStyles();
   
     const BATCH_LOG_KEY = 'searchjet_log_batch';
     let logQueue = JSON.parse(sessionStorage.getItem(BATCH_LOG_KEY) || '[]');
@@ -134,30 +145,59 @@ function formatCurrency(amount, currency) {
   return symbol + amount;
 }
 
+function applyCustomStyles() {
+  if (!SearchJetSettings?.ui) return;
+  
+  const resultsContainer = document.getElementById('searchjet-results');
+  if (!resultsContainer) return;
+  
+  // Apply theme class
+  if (SearchJetSettings.ui.theme && SearchJetSettings.ui.theme !== 'default') {
+    resultsContainer.classList.add(`searchjet-theme-${SearchJetSettings.ui.theme}`);
+  }
+  
+  // Apply primary color
+  if (SearchJetSettings.ui.primaryColor) {
+    resultsContainer.style.setProperty('--searchjet-primary-color', SearchJetSettings.ui.primaryColor);
+  }
+}
+
+let debounceTimer;
+let isSearching = false;
 searchClient = async function (query) {
-        // Ask server for the richer set of attributes we actually render
-        const attrs = (window.SearchJetSettings && Array.isArray(SearchJetSettings.attributes) && SearchJetSettings.attributes.length)
-          ? SearchJetSettings.attributes
-          : [
-              'id','title','url','type','thumbnail','price','regular_price','sale_price','currency'
-            ];
+  const attrs = (Array.isArray(SearchJetSettings.attributes) && SearchJetSettings.attributes.length)
+    ? SearchJetSettings.attributes
+    : ['id', 'title', 'url', 'type', 'thumbnail', 'price', 'regular_price', 'sale_price', 'currency'];
 
-        // Build URL with attributes[]= only when attrs defined
-        const base = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}&page=1&limit=10`;
-        const url = base + `&` + attrs.map(a => `attributes[]=${encodeURIComponent(a)}`).join('&');
+  const base = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}&page=1&limit=10`;
+  const url = base + `&` + attrs.map(a => `attributes[]=${encodeURIComponent(a)}`).join('&');
 
-        const response = await fetch(url, {
-          headers: {
-            'Authorization': `Bearer ${SearchJetSettings.key}`,
-            'Content-Type': 'application/json',
-          },
-        });
-        if (!response.ok) throw new Error('Proxy search failed');
-        const data = await response.json();
-        return { hits: data.results || [] };
+  try {
+
+
+    const response = await fetch(url, {
+      headers: {
+        'Authorization': `Bearer ${SearchJetSettings.key}`,
+        'Content-Type': 'application/json',
+      },
+    });
+
+    const data = await response.json();
+ 
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    if (!data || !Array.isArray(data.results)) {
+      return { hits: [] };
+    }
+
+    return { hits: data.results };
+  } catch (err) {
+    throw err;
+  }
 };
    
-    let debounceTimer;
     input.addEventListener('input', function () {
       clearTimeout(debounceTimer);
       debounceTimer = setTimeout(() => {
@@ -178,7 +218,7 @@ searchClient = async function (query) {
         const response = await searchClient(query);
         const hits = response.hits || [];
 
-        console.log(hits);
+
     
         container.innerHTML = '';
     
@@ -234,6 +274,7 @@ searchClient = async function (query) {
                 const showThumb = SearchJetSettings?.ui?.showThumbnail ?? true;
                 const showPrice = SearchJetSettings?.ui?.showPrice ?? true;
                 const showCategory = SearchJetSettings?.ui?.showCategory ?? true;
+                const showExcerpts = SearchJetSettings?.ui?.showExcerpts ?? true;
                 const showRating = SearchJetSettings?.ui?.showRating ?? true;
 
                 hitHTML = `
@@ -241,7 +282,7 @@ searchClient = async function (query) {
                     ${showThumb ? `<img src="${hit.thumbnail || ''}" alt="${hit.title || ''}" class="product-image">` : ''}
                     <div class="hit-details">
                       <div class="hit-title">${hit.title || 'Untitled'}</div>
-                      <div class="hit-description">${hit.excerpt || ''}</div>
+                      ${showExcerpts ? `<div class="hit-description">${hit.excerpt || ''}</div>` : ''}
                       ${showCategory && hit.category ? `<div class="hit-meta">${hit.category}</div>` : ''}
                       ${showRating && hit.rating ? `<div class="hit-rating">⭐ ${hit.rating} (${hit.review_count || 0})</div>` : ''}
                     </div>
@@ -249,6 +290,7 @@ searchClient = async function (query) {
                   </a>
                 `;
               } else {
+                const showExcerpts = SearchJetSettings?.ui?.showExcerpts ?? true;
                 hitHTML = `
                   <a href="${hit.url || '#'}" class="searchjet-hit page-hit">
                     <div class="page-icon">
@@ -256,14 +298,17 @@ searchClient = async function (query) {
                     </div>
                     <div class="hit-details">
                       <div class="hit-title">${hit.title || 'Untitled'}</div>
-                      <div class="hit-description">${hit.excerpt || ''}</div>
+                      ${showExcerpts ? `<div class="hit-description">${hit.excerpt || ''}</div>` : ''}
                     </div>
                   </a>
                 `;
               }
               container.insertAdjacentHTML('beforeend', hitHTML);
+              const linkEl = container.lastElementChild;
+              linkEl.setAttribute('role', 'option');
+              linkEl.setAttribute('tabindex', '-1');
+              
               if (SearchJetSettings?.integrations?.ga4 && typeof gtag === 'function') {
-                const linkEl = container.lastElementChild;
                 linkEl.addEventListener('click', function () {
                   gtag('event', 'search_result_click', {
                     item_id: hit.id || '',
@@ -295,8 +340,9 @@ searchClient = async function (query) {
         container.style.display = 'block';
     
       } catch (e) {
-        console.error(e);
-        container.style.display = 'none';
+        isSearching = false;
+        container.innerHTML = '<div class="searchjet-error">Search failed. Please try again.</div>';
+        container.style.display = 'block';
       }
     }
   });

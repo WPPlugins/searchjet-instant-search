@@ -1,61 +1,46 @@
 === SearchJet – AI-Powered Instant Search for WooCommerce & WordPress ===
 Contributors: maidulcu
-Tags: search, instant search, ajax search, woocommerce, product search
+Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.1.9
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
+AI-powered instant search for WordPress & WooCommerce with typo tolerance and real-time analytics.
 
 == Description ==
 
-SearchJet is an AI-powered, blazing-fast instant search plugin for WooCommerce and WordPress.
+SearchJet delivers AI-powered instant search for WordPress and WooCommerce with millisecond performance and intelligent relevance scoring.
 
-Deliver predictive search results with SKU matching, smart filters, typo correction, and real-time analytics — all with millisecond performance.
+**Key Features:**
 
-Perfect for stores, blogs, and content-heavy websites, SearchJet enhances your WordPress site with:
+* **Lightning-Fast Search** - Instant AJAX results with typo tolerance
+* **WooCommerce Ready** - Product search with SKU, price, and category matching
+* **Real-Time Analytics** - Track top searches, zero-result queries, and usage
+* **Customizable UI** - Multiple themes, colors, and display options with live preview
+* **Smart Indexing** - Auto-sync with content updates and exclusion rules
+* **Developer Friendly** - REST API, webhooks, and automation framework
 
-* Lightning-fast, typo-tolerant AJAX search
-* WooCommerce product search with SKU, price, and category matching
-* Live reindexing and real-time sync with your content
-* Smart filters and multilingual support
-* Integrated analytics dashboard with top searches, zero-result queries, and daily usage tracking
-* Developer-friendly REST API and secure authentication
-* Customizable result layout and styling options
+**Perfect For:**
+* E-commerce stores needing fast product search
+* Content sites with large libraries
+* Developers requiring search APIs
+* Sites needing search analytics
 
-Built for performance, SearchJet uses scalable, AI-enhanced infrastructure to improve relevance, reduce bounce, and increase conversions.
+**Advanced Features:**
+* AI-enhanced relevance scoring
+* Multilingual support (WPML/Polylang)
+* Zero-result burst detection
+* Custom post type support
+* Mobile-optimized interface
+* SEO-friendly implementation
 
-🔎 [Try the Live Demo](https://demo.searchjetengine.com/) | 🌐 [Official Website](https://searchjetengine.com/)
-
-
-* Blazing-fast, typo-tolerant search
-* Reindexing & real-time indexing status updates  
-* Secure API key authentication for every request  
-* Track document count, search usage & performance  
-* Instant, predictive Ajax search with analytics tracking  
-* WooCommerce product search support included  
-* All public post types supported by default  
-* AI-enhanced relevance scoring for smarter results  
-* SEO-friendly, mobile-optimized experience  
-* Developer-friendly with clear REST endpoints & docs
-* Content exclusion rules for full control (post types, statuses, MIME types, protected content, and more)
-
-SearchJet runs on lightning-fast, AI-optimized infrastructure—ensuring ultra-low latency, high uptime, and smarter instant search for WordPress and WooCommerce sites.
-
- * Instant, predictive search suggestions
- * AI-enhanced relevance
- * Detailed analytics dashboard (top queries, zero-result queries, daily volume)
- * Mobile-optimized, SEO-friendly search experience
- * Filters/synonyms/boosting (in paid plans)
- * Enterprise-grade performance across platforms
-
-SearchJet introduces an Automations Core framework with built-in events and webhook triggers, enabling advanced workflow automation. AI Agents provide future integration capabilities with platforms like n8n, Zapier, and custom AI workflows. The plugin also includes Zero‑Result Burst detection, Daily Health Snapshot, and Index Summary automations to help monitor and optimize your search performance. Webhook and REST API support allow seamless integration with external automation systems for enhanced flexibility and control.
+🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Documentation](https://searchjetengine.com/docs) | 💼 [Pricing](https://searchjetengine.com/pricing)
 
 == Privacy ==
 
-SearchJet only collects the minimum necessary data to operate its search indexing and analytics services. We do not index or store sensitive or private data such as user passwords or admin content. Your data remains yours—secure, isolated, and encrypted in transit. For more details, please refer to your server's privacy settings and documentation. For more information, visit our [Privacy Policy](https://searchjetengine.com/privacy).
+SearchJet collects only necessary data for search indexing and analytics. No sensitive data like passwords or admin content is stored. All data transmission is encrypted. View our [Privacy Policy](https://searchjetengine.com/privacy) for details.
 
 == Installation ==
 
@@ -100,20 +85,36 @@ Yes, SearchJet supports webhook triggers and REST API endpoints that allow you t
 = What is Zero‑Result Burst detection? =
 Zero‑Result Burst detection is an automation that monitors when multiple zero-result searches occur in a short period. This helps you identify gaps in your content or indexing issues so you can improve search relevance and user experience.
 
-== Demo & Learn More ==
-🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Docs](https://searchjetengine.com/docs) | 💼 [Pricing](https://searchjetengine.com/price/) | 🌐 [More Info](https://searchjetengine.com/)
+
 
 
 == Screenshots ==
 
 1. Instant Ajax results with thumbnails, prices, SKUs, and category badges
-2. Search settings: API key, GA4 integration, and UI controls
-3. Real-time analytics dashboard showing top and zero-result queries
-4. Settings panel with customizable font size, colors, borders, and image options
-5. SearchJet Automations
-6. SearchJet — AI Agents
+2. SearchJet settings: Connection Tab
+3. SearchJet settings: Index Tab
+4. SearchJet settings: Contenct Exclusions
+5. SearchJet settings: Advanced Settings
+6. Search performance insights and usage statistics
+7. Intelligent search optimization and automated improvements
+8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+= 1.2.0 =
+* Added comprehensive Search UI Customization with live preview
+* New theme variants: Default, Dark Mode, Minimal, and Rounded
+* Added primary color picker for custom branding
+* Enhanced display options: toggle thumbnails, prices, categories, and excerpts
+* Implemented live preview that updates in real-time as settings change
+* Added keyboard navigation support (arrow keys, enter, escape)
+* Improved accessibility with ARIA attributes and screen reader support
+* Enhanced loading states with animated indicators
+* Added click-outside-to-close functionality
+* Improved error handling with user-friendly messages
+* Added CSS custom properties for advanced theme customization
+* Enhanced mobile responsiveness for search interface
+* Improved admin interface with tabbed navigation and modern styling
+* Added comprehensive documentation section with troubleshooting guides
 
 = 1.1.9 =
 * Hardened the AI Agents REST endpoints to require admin access and return clearer validation errors.

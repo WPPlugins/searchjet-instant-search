@@ -8,6 +8,21 @@ class AgentsPage
     public static function init(): void
     {
         add_action('admin_init', [self::class, 'registerSettings']);
+        add_action('admin_enqueue_scripts', [self::class, 'enqueueAssets']);
+    }
+
+    public static function enqueueAssets($hook): void
+    {
+        if (strpos($hook, 'searchjet-agents') === false) {
+            return;
+        }
+
+        wp_enqueue_style(
+            'searchjet-admin-enhanced',
+            plugin_dir_url(dirname(__DIR__)) . 'assets/css/admin-style-enhanced.css',
+            [],
+            '1.0.0'
+        );
     }
 
     public static function registerSettings(): void
@@ -50,188 +65,292 @@ class AgentsPage
         $notes   = (string) get_option('searchjet_agents_notes', '');
         $tab     = isset($_GET['tab']) ? sanitize_key((string) $_GET['tab']) : 'overview';
 
-        // Helpers
         $page_url = admin_url('admin.php?page=searchjet-agents');
         $nav = function (string $key) use ($page_url) {
             return esc_url(add_query_arg(['tab' => $key], $page_url));
         };
 
-        // Data for Agents tab
-        $agents  = AgentRegistry::all();
-        // Option-driven enabled list; if empty and registry exposes enabledIds(), use that as a fallback.
+        $agents = [];
+        if (class_exists(AgentRegistry::class)) {
+            $agents = AgentRegistry::all();
+        }
         $enabledIds = (array) get_option('searchjet_agents_enabled_ids', []);
-        if (empty($enabledIds) && method_exists(AgentRegistry::class, 'enabledIds')) {
+        if (empty($enabledIds) && class_exists(AgentRegistry::class) && method_exists(AgentRegistry::class, 'enabledIds')) {
             $enabledIds = (array) AgentRegistry::enabledIds();
         }
         $restUrl = esc_url_raw( rest_url('searchjet/v1/ai/dispatch') );
         $restNonce = wp_create_nonce('wp_rest');
 
         ?>
-        <div class="wrap">
-            <h1><?php echo esc_html__('SearchJet — AI Agents (Preview)', 'searchjet-instant-search'); ?></h1>
-            <h2 class="nav-tab-wrapper" style="margin-top:10px;">
-                <a href="<?php echo $nav('overview'); ?>" class="nav-tab <?php echo $tab === 'overview' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Overview', 'searchjet-instant-search'); ?></a>
-                <a href="<?php echo $nav('agents'); ?>" class="nav-tab <?php echo $tab === 'agents' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Agents', 'searchjet-instant-search'); ?></a>
-                <a href="<?php echo $nav('settings'); ?>" class="nav-tab <?php echo $tab === 'settings' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Settings', 'searchjet-instant-search'); ?></a>
-                <a href="<?php echo $nav('debug'); ?>" class="nav-tab <?php echo $tab === 'debug' ? 'nav-tab-active' : ''; ?>"><?php esc_html_e('Debug', 'searchjet-instant-search'); ?></a>
-            </h2>
+        <div class="searchjet-admin-wrap">
+            <div class="searchjet-header">
+                <h1><?php _e('AI Agents', 'searchjet'); ?></h1>
+                <div class="subtitle"><?php _e('Intelligent search optimization powered by AI agents', 'searchjet'); ?></div>
+            </div>
 
-            <?php if ($tab === 'overview') : ?>
-                <div class="card" style="max-width:840px;">
-                    <p class="description">
-                        <?php esc_html_e('Agents will watch your search analytics and index state to suggest improvements (synonyms, filters, content gaps) and optionally trigger automations you approve. This is a preview UI — no external calls are made unless you enable them in Automations/Webhooks.', 'searchjet-instant-search'); ?>
-                    </p>
-                    <p>
-                        <a class="button button-primary" href="<?php echo esc_url(admin_url('admin.php?page=searchjet-automations')); ?>"><?php esc_html_e('Open Automations', 'searchjet-instant-search'); ?></a>
-                        <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=searchjet-analytics')); ?>" style="margin-left:6px;"><?php esc_html_e('View Analytics', 'searchjet-instant-search'); ?></a>
-                    </p>
-                    <?php if (!$enabled): ?>
-                        <div class="notice notice-warning" style="margin:1em 0;">
-                            <p><?php esc_html_e('Agents are currently disabled. Enable them in the Settings tab below.', 'searchjet-instant-search'); ?></p>
-                        </div>
-                    <?php else: ?>
-                        <div class="notice notice-info" style="margin:1em 0;">
-                            <p><?php esc_html_e('Agents are enabled. They will prepare suggestions based on search activity once available.', 'searchjet-instant-search'); ?></p>
-                        </div>
-                    <?php endif; ?>
+            <div class="searchjet-content">
+                <div class="searchjet-nav">
+                    <div class="nav-tab-wrapper">
+                        <a href="<?php echo $nav('overview'); ?>" class="nav-tab <?php echo $tab === 'overview' ? 'nav-tab-active' : ''; ?>"><?php _e('Overview', 'searchjet'); ?></a>
+                        <a href="<?php echo $nav('agents'); ?>" class="nav-tab <?php echo $tab === 'agents' ? 'nav-tab-active' : ''; ?>"><?php _e('Agents', 'searchjet'); ?></a>
+                        <a href="<?php echo $nav('settings'); ?>" class="nav-tab <?php echo $tab === 'settings' ? 'nav-tab-active' : ''; ?>"><?php _e('Settings', 'searchjet'); ?></a>
+                        <a href="<?php echo $nav('debug'); ?>" class="nav-tab <?php echo $tab === 'debug' ? 'nav-tab-active' : ''; ?>"><?php _e('Debug', 'searchjet'); ?></a>
+                    </div>
                 </div>
 
-            <?php elseif ($tab === 'agents') : ?>
-                <div class="card" style="max-width:980px;">
-                    <h2><?php esc_html_e('Available Agents', 'searchjet-instant-search'); ?></h2>
-                    <p class="description"><?php esc_html_e('These local agents run inside WordPress (no external AI). Use Automations to connect to external workflows if needed.', 'searchjet-instant-search'); ?></p>
-
-                    <form action="options.php" method="post" style="margin-top:8px;">
-                        <?php settings_fields('searchjet_agents'); ?>
-                        <table class="widefat striped">
-                            <thead>
-                                <tr>
-                                    <th style="width:48px;">ID</th>
-                                    <th><?php esc_html_e('Name', 'searchjet-instant-search'); ?></th>
-                                    <th><?php esc_html_e('Description', 'searchjet-instant-search'); ?></th>
-                                    <th style="width:160px; text-align:center;"><?php esc_html_e('Enabled', 'searchjet-instant-search'); ?></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                            <?php if (empty($agents)) : ?>
-                                <tr><td colspan="4"><?php esc_html_e('No agents registered.', 'searchjet-instant-search'); ?></td></tr>
-                            <?php else: ?>
-                                <?php foreach ($agents as $id => $a): ?>
-                                    <tr>
-                                        <td><code><?php echo esc_html($id); ?></code></td>
-                                        <td><strong><?php echo esc_html($a['name'] ?? $id); ?></strong></td>
-                                        <td><?php echo esc_html($a['description'] ?? ''); ?></td>
-                                        <td style="text-align:center;">
-                                            <label>
-                                                <input type="checkbox" name="searchjet_agents_enabled_ids[]" value="<?php echo esc_attr($id); ?>" <?php checked(in_array($id, (array)$enabledIds, true)); ?> />
-                                                <?php esc_html_e('Enable', 'searchjet-instant-search'); ?>
-                                            </label>
-                                        </td>
-                                    </tr>
-                                <?php endforeach; ?>
-                            <?php endif; ?>
-                            </tbody>
-                        </table>
-                        <p style="margin-top:10px;">
-                            <?php submit_button(__('Save Enabled Agents', 'searchjet-instant-search'), 'primary', 'submit', false); ?>
-                        </p>
-                    </form>
-
-                    <h3 style="margin-top:20px;">
-                        <?php esc_html_e('Quick Tester', 'searchjet-instant-search'); ?>
-                    </h3>
-                    <p class="description"><?php esc_html_e('Select an agent and send a small JSON payload to test its output. Only enabled agents will execute.', 'searchjet-instant-search'); ?></p>
-
-                    <div id="searchjet-agent-tester" style="max-width:820px;">
-                        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
-                            <select id="sj-agent-id">
-                                <?php foreach ($agents as $id => $a): ?>
-                                    <option value="<?php echo esc_attr($id); ?>" <?php selected(in_array($id, (array)$enabledIds, true)); ?>><?php echo esc_html($a['name'] ?? $id); ?></option>
-                                <?php endforeach; ?>
-                            </select>
-                            <button class="button" id="sj-agent-run"><?php esc_html_e('Run', 'searchjet-instant-search'); ?></button>
+                <?php if ($tab === 'overview') : ?>
+                    <div class="searchjet-alert searchjet-alert-info">
+                        <div>
+                            <strong><?php _e('AI Agents Preview', 'searchjet'); ?></strong><br>
+                            <?php _e('Agents analyze search patterns to suggest improvements like synonyms, filters, and content gaps.', 'searchjet'); ?>
                         </div>
-                        <textarea id="sj-agent-payload" rows="4" style="width:100%;" placeholder='{"text":"Paste text here"}'></textarea>
-                        <pre id="sj-agent-result" style="background:#f6f7f7; padding:12px; margin-top:8px; overflow:auto;"></pre>
                     </div>
 
-                    <script>
-                    (function(){
-                        const runBtn = document.getElementById('sj-agent-run');
-                        const sel    = document.getElementById('sj-agent-id');
-                        const ta     = document.getElementById('sj-agent-payload');
-                        const out    = document.getElementById('sj-agent-result');
-                        const nonce  = <?php echo wp_json_encode($restNonce); ?>;
-                        const url    = <?php echo wp_json_encode($restUrl); ?>;
+                    <div class="searchjet-grid searchjet-grid-2">
+                        <div class="searchjet-card">
+                            <h2><?php _e('Smart Analysis', 'searchjet'); ?></h2>
+                            <p><?php _e('AI agents continuously monitor search analytics and index state to identify optimization opportunities.', 'searchjet'); ?></p>
+                            <div class="searchjet-feature-list">
+                                <div class="searchjet-feature-item">
+                                    <span class="searchjet-feature-icon">🧠</span>
+                                    <span><?php _e('Pattern recognition', 'searchjet'); ?></span>
+                                </div>
+                                <div class="searchjet-feature-item">
+                                    <span class="searchjet-feature-icon">📝</span>
+                                    <span><?php _e('Content gap analysis', 'searchjet'); ?></span>
+                                </div>
+                                <div class="searchjet-feature-item">
+                                    <span class="searchjet-feature-icon">🔗</span>
+                                    <span><?php _e('Synonym suggestions', 'searchjet'); ?></span>
+                                </div>
+                            </div>
+                        </div>
 
-                        function parseJSONSafe(txt){
-                            try { return txt ? JSON.parse(txt) : {}; } catch(e){ return {}; }
-                        }
-                        function show(obj){ out.textContent = JSON.stringify(obj, null, 2); }
+                        <div class="searchjet-card">
+                            <h2><?php _e('Automated Improvements', 'searchjet'); ?></h2>
+                            <p><?php _e('Agents can trigger automations you approve to continuously improve search performance.', 'searchjet'); ?></p>
+                            <div class="searchjet-feature-list">
+                                <div class="searchjet-feature-item">
+                                    <span class="searchjet-feature-icon">⚡</span>
+                                    <span><?php _e('Real-time optimization', 'searchjet'); ?></span>
+                                </div>
+                                <div class="searchjet-feature-item">
+                                    <span class="searchjet-feature-icon">🎯</span>
+                                    <span><?php _e('Targeted improvements', 'searchjet'); ?></span>
+                                </div>
+                                <div class="searchjet-feature-item">
+                                    <span class="searchjet-feature-icon">📊</span>
+                                    <span><?php _e('Performance tracking', 'searchjet'); ?></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
 
-                        runBtn.addEventListener('click', function(e){
-                            e.preventDefault();
-                            const action  = sel.value;
-                            const payload = parseJSONSafe(ta.value);
-                            fetch(url, {
-                                method: 'POST',
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'X-WP-Nonce': nonce
-                                },
-                                body: JSON.stringify({ action, payload })
-                            })
-                            .then(r => r.json().catch(() => ({})))
-                            .then(show)
-                            .catch(err => show({ ok:false, error: String(err) }));
-                        });
-                    })();
-                    </script>
-                </div>
+                    <div class="searchjet-card">
+                        <h2><?php _e('Status', 'searchjet'); ?></h2>
+                        <?php if (!$enabled): ?>
+                            <div class="searchjet-alert searchjet-alert-warning">
+                                <div>
+                                    <strong><?php _e('Agents Disabled', 'searchjet'); ?></strong><br>
+                                    <?php _e('Enable AI agents in the Settings tab to start receiving intelligent optimization suggestions.', 'searchjet'); ?>
+                                </div>
+                            </div>
+                        <?php else: ?>
+                            <div class="searchjet-alert searchjet-alert-success">
+                                <div>
+                                    <strong><?php _e('Agents Active', 'searchjet'); ?></strong><br>
+                                    <?php _e('AI agents are monitoring your search patterns and will provide suggestions based on user behavior.', 'searchjet'); ?>
+                                </div>
+                            </div>
+                        <?php endif; ?>
+                        
+                        <div style="margin-top: 20px;">
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-automations')); ?>" class="searchjet-btn searchjet-btn-primary">
+                                <?php _e('Configure Automations', 'searchjet'); ?>
+                            </a>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-analytics')); ?>" class="searchjet-btn searchjet-btn-secondary" style="margin-left: 12px;">
+                                <?php _e('View Analytics', 'searchjet'); ?>
+                            </a>
+                        </div>
+                    </div>
 
-            <?php elseif ($tab === 'settings') : ?>
-                <form action="options.php" method="post" style="max-width:900px;">
-                    <?php settings_fields('searchjet_agents'); ?>
-                    <table class="form-table" role="presentation">
-                        <tbody>
-                            <tr>
-                                <th scope="row"><?php esc_html_e('Enable AI Agents (Preview)', 'searchjet-instant-search'); ?></th>
-                                <td>
-                                    <label>
-                                        <input type="checkbox" name="searchjet_agents_enabled" value="1" <?php checked($enabled, 1); ?> />
-                                        <?php esc_html_e('Turn on agent framework (no external calls until configured).', 'searchjet-instant-search'); ?>
-                                    </label>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th scope="row"><label for="searchjet_agents_notes"><?php esc_html_e('Notes', 'searchjet-instant-search'); ?></label></th>
-                                <td>
-                                    <textarea id="searchjet_agents_notes" name="searchjet_agents_notes" rows="5" class="large-text" placeholder="<?php echo esc_attr__('e.g., Suggest synonyms for product search; avoid auto-changes on weekends', 'searchjet-instant-search'); ?>"><?php echo esc_textarea($notes); ?></textarea>
-                                    <p class="description"><?php esc_html_e('Internal notes about how you want agents to behave for this site.', 'searchjet-instant-search'); ?></p>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <?php submit_button(); ?>
-                </form>
-            <?php else : /* debug */ ?>
-                <div class="card" style="max-width:900px;">
-                    <h2><?php esc_html_e('Environment', 'searchjet-instant-search'); ?></h2>
-                    <table class="widefat striped" style="margin-top:10px;">
-                        <tbody>
-                            <tr><td><?php esc_html_e('Site URL', 'searchjet-instant-search'); ?></td><td><?php echo esc_html(home_url('/')); ?></td></tr>
-                            <tr><td><?php esc_html_e('WP Version', 'searchjet-instant-search'); ?></td><td><?php echo esc_html(get_bloginfo('version')); ?></td></tr>
-                            <tr><td><?php esc_html_e('PHP Version', 'searchjet-instant-search'); ?></td><td><?php echo esc_html(PHP_VERSION); ?></td></tr>
-                            <tr><td><?php esc_html_e('Agents Enabled', 'searchjet-instant-search'); ?></td><td><?php echo $enabled ? esc_html__('Yes', 'searchjet-instant-search') : esc_html__('No', 'searchjet-instant-search'); ?></td></tr>
-                            <tr><td><?php esc_html_e('Automations Enabled', 'searchjet-instant-search'); ?></td><td><?php echo get_option('searchjet_automations_enabled') ? esc_html__('Yes', 'searchjet-instant-search') : esc_html__('No', 'searchjet-instant-search'); ?></td></tr>
-                        </tbody>
-                    </table>
-                    <p style="margin-top:10px;">
-                        <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=searchjet-automations')); ?>"><?php esc_html_e('Go to Automations', 'searchjet-instant-search'); ?></a>
-                    </p>
-                </div>
-            <?php endif; ?>
+                <?php elseif ($tab === 'agents') : ?>
+                    <div class="searchjet-card">
+                        <h2><?php _e('Available Agents', 'searchjet'); ?></h2>
+                        <p><?php _e('Local agents run inside WordPress without external AI calls. Connect to external workflows via Automations if needed.', 'searchjet'); ?></p>
+
+                        <form action="options.php" method="post">
+                            <?php settings_fields('searchjet_agents'); ?>
+                            
+                            <?php if (empty($agents)) : ?>
+                                <div class="searchjet-empty-state">
+                                    <h3><?php _e('No Agents Available', 'searchjet'); ?></h3>
+                                    <p><?php _e('No AI agents are currently registered in the system.', 'searchjet'); ?></p>
+                                </div>
+                            <?php else: ?>
+                                <div class="searchjet-agents-list">
+                                    <?php foreach ($agents as $id => $a): ?>
+                                        <div class="searchjet-agent-item">
+                                            <div class="searchjet-agent-header">
+                                                <div class="searchjet-agent-info">
+                                                    <strong><?php echo esc_html($a['name'] ?? $id); ?></strong>
+                                                    <code><?php echo esc_html($id); ?></code>
+                                                </div>
+                                                <label class="searchjet-agent-toggle">
+                                                    <input type="checkbox" name="searchjet_agents_enabled_ids[]" value="<?php echo esc_attr($id); ?>" <?php checked(in_array($id, (array)$enabledIds, true)); ?>>
+                                                    <?php _e('Enable', 'searchjet'); ?>
+                                                </label>
+                                            </div>
+                                            <div class="searchjet-agent-description">
+                                                <?php echo esc_html($a['description'] ?? 'No description available.'); ?>
+                                            </div>
+                                        </div>
+                                    <?php endforeach; ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <div style="margin-top: 24px;">
+                                <button type="submit" class="searchjet-btn searchjet-btn-primary">
+                                    <?php _e('Save Agent Settings', 'searchjet'); ?>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <?php if (!empty($agents)): ?>
+                    <div class="searchjet-card">
+                        <h2><?php _e('Agent Tester', 'searchjet'); ?></h2>
+                        <p><?php _e('Test agents with custom JSON payloads. Only enabled agents will execute.', 'searchjet'); ?></p>
+                        
+                        <div class="searchjet-agent-tester">
+                            <div class="searchjet-form-group">
+                                <label for="sj-agent-id"><?php _e('Select Agent', 'searchjet'); ?></label>
+                                <select id="sj-agent-id" class="searchjet-select">
+                                    <?php foreach ($agents as $id => $a): ?>
+                                        <option value="<?php echo esc_attr($id); ?>"><?php echo esc_html($a['name'] ?? $id); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                            
+                            <div class="searchjet-form-group">
+                                <label for="sj-agent-payload"><?php _e('Test Payload (JSON)', 'searchjet'); ?></label>
+                                <textarea id="sj-agent-payload" class="searchjet-textarea" rows="4" placeholder='{"text":"Enter test data here"}'></textarea>
+                            </div>
+                            
+                            <button class="searchjet-btn searchjet-btn-secondary" id="sj-agent-run">
+                                <?php _e('Run Test', 'searchjet'); ?>
+                            </button>
+                            
+                            <div class="searchjet-form-group" style="margin-top: 20px;">
+                                <label><?php _e('Result', 'searchjet'); ?></label>
+                                <pre id="sj-agent-result" class="searchjet-code-output"></pre>
+                            </div>
+                        </div>
+                    </div>
+                    <?php endif; ?>
+
+                <?php elseif ($tab === 'settings') : ?>
+                    <form action="options.php" method="post">
+                        <?php settings_fields('searchjet_agents'); ?>
+                        
+                        <div class="searchjet-card">
+                            <h2><?php _e('General Settings', 'searchjet'); ?></h2>
+                            
+                            <div class="searchjet-form-group">
+                                <label>
+                                    <input type="checkbox" name="searchjet_agents_enabled" value="1" <?php checked($enabled, 1); ?>>
+                                    <?php _e('Enable AI Agents (Preview)', 'searchjet'); ?>
+                                </label>
+                                <div class="description"><?php _e('Turn on the agent framework. No external calls are made until configured in Automations.', 'searchjet'); ?></div>
+                            </div>
+                            
+                            <div class="searchjet-form-group">
+                                <label for="searchjet_agents_notes"><?php _e('Agent Instructions', 'searchjet'); ?></label>
+                                <textarea id="searchjet_agents_notes" name="searchjet_agents_notes" class="searchjet-textarea" rows="5" placeholder="<?php echo esc_attr__('e.g., Focus on product search improvements; avoid changes during peak hours', 'searchjet'); ?>"><?php echo esc_textarea($notes); ?></textarea>
+                                <div class="description"><?php _e('Provide guidance on how agents should behave for your specific site and requirements.', 'searchjet'); ?></div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 32px;">
+                            <button type="submit" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg">
+                                <?php _e('Save Settings', 'searchjet'); ?>
+                            </button>
+                        </div>
+                    </form>
+
+                <?php else : /* debug */ ?>
+                    <div class="searchjet-card">
+                        <h2><?php _e('System Information', 'searchjet'); ?></h2>
+                        
+                        <div class="searchjet-table-container">
+                            <table class="searchjet-table">
+                                <tbody>
+                                    <tr><td><?php _e('Site URL', 'searchjet'); ?></td><td><?php echo esc_html(home_url('/')); ?></td></tr>
+                                    <tr><td><?php _e('WordPress Version', 'searchjet'); ?></td><td><?php echo esc_html(get_bloginfo('version')); ?></td></tr>
+                                    <tr><td><?php _e('PHP Version', 'searchjet'); ?></td><td><?php echo esc_html(PHP_VERSION); ?></td></tr>
+                                    <tr><td><?php _e('AI Agents Status', 'searchjet'); ?></td><td><span class="searchjet-status <?php echo $enabled ? 'searchjet-status-connected' : 'searchjet-status-disconnected'; ?>"><?php echo $enabled ? __('Enabled', 'searchjet') : __('Disabled', 'searchjet'); ?></span></td></tr>
+                                    <tr><td><?php _e('Automations Status', 'searchjet'); ?></td><td><span class="searchjet-status <?php echo get_option('searchjet_automations_enabled') ? 'searchjet-status-connected' : 'searchjet-status-disconnected'; ?>"><?php echo get_option('searchjet_automations_enabled') ? __('Enabled', 'searchjet') : __('Disabled', 'searchjet'); ?></span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div style="margin-top: 24px;">
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-automations')); ?>" class="searchjet-btn searchjet-btn-primary">
+                                <?php _e('Configure Automations', 'searchjet'); ?>
+                            </a>
+                        </div>
+                    </div>
+                <?php endif; ?>
+            </div>
         </div>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const runBtn = document.getElementById('sj-agent-run');
+            const sel = document.getElementById('sj-agent-id');
+            const ta = document.getElementById('sj-agent-payload');
+            const out = document.getElementById('sj-agent-result');
+            
+            if (!runBtn || !sel || !ta || !out) return;
+            
+            const nonce = <?php echo wp_json_encode($restNonce); ?>;
+            const url = <?php echo wp_json_encode($restUrl); ?>;
+
+            function parseJSONSafe(txt) {
+                try { return txt ? JSON.parse(txt) : {}; } catch(e) { return {}; }
+            }
+            
+            function show(obj) { 
+                out.textContent = JSON.stringify(obj, null, 2); 
+            }
+
+            runBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                runBtn.disabled = true;
+                const originalText = runBtn.textContent;
+                runBtn.innerHTML = '<span class="searchjet-loading"></span> Testing...';
+                
+                const action = sel.value;
+                const payload = parseJSONSafe(ta.value);
+                
+                fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-WP-Nonce': nonce
+                    },
+                    body: JSON.stringify({ action, payload })
+                })
+                .then(r => r.json().catch(() => ({})))
+                .then(show)
+                .catch(err => show({ ok: false, error: String(err) }))
+                .finally(() => {
+                    runBtn.disabled = false;
+                    runBtn.textContent = originalText;
+                });
+            });
+        });
+        </script>
         <?php
     }
 }

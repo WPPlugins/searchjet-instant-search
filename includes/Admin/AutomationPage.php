@@ -147,136 +147,162 @@ class AutomationPage
         $provider       = (string) get_option('searchjet_webhook_provider', 'custom');
         $url_n8n        = (string) get_option('searchjet_webhook_url_n8n', '');
         $url_zapier     = (string) get_option('searchjet_webhook_url_zapier', '');
-        // Read raw option to distinguish "not set" vs "saved empty"
         $filters_raw = get_option('searchjet_automation_filters', null);
         $filters     = is_array($filters_raw) ? $filters_raw : [];
-        $all_by_default = is_null($filters_raw); // only true if never saved before
+        $all_by_default = is_null($filters_raw);
 
-        // Ensure built-ins are registered before we attempt to list them
         if (class_exists(AutomationsRegistry::class)) {
             AutomationsRegistry::init();
         }
         $builtin = class_exists(AutomationsRegistry::class) ? AutomationsRegistry::all() : [];
         ?>
-        <div class="wrap">
-            <h1><?php echo esc_html__('SearchJet Automations', 'searchjet-instant-search'); ?></h1>
-            <p class="description">
-                <?php esc_html_e('Automations allow SearchJet to trigger actions (via webhooks) when certain events occur. For example, "Zero‑Result Burst" will fire when a specified number of zero‑result searches happen within a short time. You can manage which built‑ins are active and where events are sent below.', 'searchjet-instant-search'); ?>
-            </p>
+        <div class="searchjet-admin-wrap">
+            <div class="searchjet-header">
+                <h1><?php _e('Automations', 'searchjet'); ?></h1>
+                <div class="subtitle"><?php _e('Intelligent search optimization and automated improvements', 'searchjet'); ?></div>
+            </div>
 
-            <form action="options.php" method="post">
-                <?php settings_fields('searchjet_automations'); ?>
-                <table class="form-table" role="presentation">
-                    <tbody>
-                        <tr>
-                            <th scope="row"><?php esc_html_e('Enable Automations', 'searchjet-instant-search'); ?></th>
-                            <td>
+            <div class="searchjet-content">
+                <div class="searchjet-alert searchjet-alert-info">
+                    <div>
+                        <strong><?php _e('Smart Automations', 'searchjet'); ?></strong><br>
+                        <?php _e('Trigger actions via webhooks when specific search events occur, such as zero-result query bursts.', 'searchjet'); ?>
+                    </div>
+                </div>
+
+                <form action="options.php" method="post">
+                    <?php settings_fields('searchjet_automations'); ?>
+                    
+                    <div class="searchjet-card">
+                        <h2><?php _e('General Settings', 'searchjet'); ?></h2>
+                        <div class="searchjet-form-group">
+                            <label>
+                                <input type="checkbox" name="searchjet_automations_enabled" value="1" <?php checked($enabled, 1); ?>>
+                                <?php _e('Enable Automations', 'searchjet'); ?>
+                            </label>
+                            <div class="description"><?php _e('Turn on background triggers and webhook dispatch.', 'searchjet'); ?></div>
+                        </div>
+                    </div>
+
+                    <div class="searchjet-card">
+                        <h2><?php _e('Webhook Configuration', 'searchjet'); ?></h2>
+                        
+                        <div class="searchjet-form-group">
+                            <label><?php _e('Provider', 'searchjet'); ?></label>
+                            <div class="searchjet-radio-group">
                                 <label>
-                                    <input type="checkbox" name="searchjet_automations_enabled" value="1" <?php checked($enabled, 1); ?> />
-                                    <?php esc_html_e('Turn on background triggers and webhook dispatch', 'searchjet-instant-search'); ?>
+                                    <input type="radio" name="searchjet_webhook_provider" value="custom" <?php checked($provider, 'custom'); ?>>
+                                    <?php _e('Custom Webhook', 'searchjet'); ?>
                                 </label>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row"><?php esc_html_e('Provider', 'searchjet-instant-search'); ?></th>
-                            <td>
-                                <fieldset>
-                                    <label style="margin-right:12px;">
-                                        <input type="radio" name="searchjet_webhook_provider" value="custom" <?php checked($provider, 'custom'); ?> />
-                                        <?php esc_html_e('Custom Webhook', 'searchjet-instant-search'); ?>
-                                    </label>
-                                    <label style="margin-right:12px;">
-                                        <input type="radio" name="searchjet_webhook_provider" value="n8n" <?php checked($provider, 'n8n'); ?> />
-                                        <?php esc_html_e('n8n', 'searchjet-instant-search'); ?>
-                                    </label>
+                                <label>
+                                    <input type="radio" name="searchjet_webhook_provider" value="n8n" <?php checked($provider, 'n8n'); ?>>
+                                    <?php _e('n8n', 'searchjet'); ?>
+                                </label>
+                                <label>
+                                    <input type="radio" name="searchjet_webhook_provider" value="zapier" <?php checked($provider, 'zapier'); ?>>
+                                    <?php _e('Zapier', 'searchjet'); ?>
+                                </label>
+                            </div>
+                            <div class="description"><?php _e('Choose your automation provider.', 'searchjet'); ?></div>
+                        </div>
+
+                        <div class="sj-provider sj-provider-custom searchjet-form-group">
+                            <label for="searchjet_webhook_url"><?php _e('Custom Webhook URL', 'searchjet'); ?></label>
+                            <input type="url" class="searchjet-input" id="searchjet_webhook_url" name="searchjet_webhook_url" value="<?php echo esc_attr($webhook_url); ?>" placeholder="https://hooks.example.com/...">
+                        </div>
+
+                        <div class="sj-provider sj-provider-n8n searchjet-form-group">
+                            <label for="searchjet_webhook_url_n8n"><?php _e('n8n Webhook URL', 'searchjet'); ?></label>
+                            <input type="url" class="searchjet-input" id="searchjet_webhook_url_n8n" name="searchjet_webhook_url_n8n" value="<?php echo esc_attr($url_n8n); ?>" placeholder="https://n8n.example.com/webhook/...">
+                        </div>
+
+                        <div class="sj-provider sj-provider-zapier searchjet-form-group">
+                            <label for="searchjet_webhook_url_zapier"><?php _e('Zapier Webhook URL', 'searchjet'); ?></label>
+                            <input type="url" class="searchjet-input" id="searchjet_webhook_url_zapier" name="searchjet_webhook_url_zapier" value="<?php echo esc_attr($url_zapier); ?>" placeholder="https://hooks.zapier.com/hooks/catch/...">
+                        </div>
+
+                        <div class="searchjet-form-group">
+                            <label for="searchjet_webhook_secret"><?php _e('Webhook Secret (HMAC)', 'searchjet'); ?></label>
+                            <input type="text" class="searchjet-input" id="searchjet_webhook_secret" name="searchjet_webhook_secret" value="<?php echo esc_attr($webhook_secret); ?>">
+                            <div class="description"><?php _e('If set, requests include X-SearchJet-Signature for verification.', 'searchjet'); ?></div>
+                        </div>
+                    </div>
+
+                    <?php if (!empty($builtin)) : ?>
+                    <div class="searchjet-card">
+                        <h2><?php _e('Available Automations', 'searchjet'); ?></h2>
+                        <input type="hidden" name="searchjet_automation_filters[]" value="__none__">
+                        <div class="searchjet-automation-list">
+                            <?php foreach ($builtin as $arrKey => $def) :
+                                $defId = isset($def['id']) ? sanitize_key($def['id']) : sanitize_key(is_string($arrKey) ? $arrKey : (string) $arrKey);
+                                $checked = $all_by_default ? true : in_array($defId, $filters, true); ?>
+                                <div class="searchjet-automation-item">
                                     <label>
-                                        <input type="radio" name="searchjet_webhook_provider" value="zapier" <?php checked($provider, 'zapier'); ?> />
-                                        <?php esc_html_e('Zapier', 'searchjet-instant-search'); ?>
-                                    </label>
-                                </fieldset>
-                                <p class="description"><?php esc_html_e('Choose your automation provider. Each provider can have its own webhook URL.', 'searchjet-instant-search'); ?></p>
-                            </td>
-                        </tr>
-                        <tr class="sj-provider sj-provider-custom">
-                            <th scope="row"><label for="searchjet_webhook_url"><?php esc_html_e('Custom Webhook URL', 'searchjet-instant-search'); ?></label></th>
-                            <td>
-                                <input type="url" class="regular-text" id="searchjet_webhook_url" name="searchjet_webhook_url" value="<?php echo esc_attr($webhook_url); ?>" placeholder="https://hooks.example.com/..." />
-                            </td>
-                        </tr>
-                        <tr class="sj-provider sj-provider-n8n">
-                            <th scope="row"><label for="searchjet_webhook_url_n8n"><?php esc_html_e('n8n Webhook URL', 'searchjet-instant-search'); ?></label></th>
-                            <td>
-                                <input type="url" class="regular-text" id="searchjet_webhook_url_n8n" name="searchjet_webhook_url_n8n" value="<?php echo esc_attr($url_n8n); ?>" placeholder="https://n8n.example.com/webhook/..." />
-                            </td>
-                        </tr>
-                        <tr class="sj-provider sj-provider-zapier">
-                            <th scope="row"><label for="searchjet_webhook_url_zapier"><?php esc_html_e('Zapier Webhook URL', 'searchjet-instant-search'); ?></label></th>
-                            <td>
-                                <input type="url" class="regular-text" id="searchjet_webhook_url_zapier" name="searchjet_webhook_url_zapier" value="<?php echo esc_attr($url_zapier); ?>" placeholder="https://hooks.zapier.com/hooks/catch/..." />
-                            </td>
-                        </tr>
-                        <tr>
-                            <th scope="row"><label for="searchjet_webhook_secret"><?php esc_html_e('Webhook Secret (HMAC)', 'searchjet-instant-search'); ?></label></th>
-                            <td>
-                                <input type="text" class="regular-text" id="searchjet_webhook_secret" name="searchjet_webhook_secret" value="<?php echo esc_attr($webhook_secret); ?>" />
-                                <p class="description"><?php esc_html_e('If set, requests include X-SearchJet-Signature.', 'searchjet-instant-search'); ?></p>
-                            </td>
-                        </tr>
-
-                        <?php if (!empty($builtin)) : ?>
-                        <tr>
-                            <th scope="row"><?php esc_html_e('Available Automations', 'searchjet-instant-search'); ?></th>
-                            <td>
-                                <input type="hidden" name="searchjet_automation_filters[]" value="__none__" />
-                                <?php foreach ($builtin as $arrKey => $def) :
-                                    $defId = isset($def['id']) ? sanitize_key($def['id']) : sanitize_key(is_string($arrKey) ? $arrKey : (string) $arrKey);
-                                    $checked = $all_by_default ? true : in_array($defId, $filters, true); ?>
-                                    <label style="display:block;margin:4px 0;">
-                                        <input type="checkbox" name="searchjet_automation_filters[]" value="<?php echo esc_attr($defId); ?>" <?php checked($checked); ?> />
+                                        <input type="checkbox" name="searchjet_automation_filters[]" value="<?php echo esc_attr($defId); ?>" <?php checked($checked); ?>>
                                         <strong><?php echo esc_html($def['label'] ?? $defId); ?></strong>
-                                        <span class="description" style="margin-left:6px;">— <?php echo esc_html($def['description'] ?? ''); ?></span>
                                     </label>
-                                <?php endforeach; ?>
-                                <p class="description"><?php esc_html_e('Uncheck to disable a specific built-in automation.', 'searchjet-instant-search'); ?></p>
-                            </td>
-                        </tr>
-                        <?php endif; ?>
-                    </tbody>
-                </table>
-                <?php submit_button(); ?>
-            </form>
+                                    <div class="description"><?php echo esc_html($def['description'] ?? ''); ?></div>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="description"><?php _e('Uncheck to disable specific automations.', 'searchjet'); ?></div>
+                    </div>
+                    <?php endif; ?>
 
-            <hr />
-            <h2><?php esc_html_e('Connection Test', 'searchjet-instant-search'); ?></h2>
-            <p><button class="button button-secondary" id="searchjet-automation-test"><?php esc_html_e('Send test event', 'searchjet-instant-search'); ?></button></p>
+                    <div style="margin-top: 32px;">
+                        <button type="submit" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg">
+                            <?php _e('Save Settings', 'searchjet'); ?>
+                        </button>
+                    </div>
+                </form>
 
-            <script>
-            (function(){
-                const btn = document.getElementById('searchjet-automation-test');
-                if(!btn) return;
-                function toggleProviderRows(){
-                    const val = document.querySelector('input[name="searchjet_webhook_provider"]:checked')?.value || 'custom';
-                    document.querySelectorAll('.sj-provider').forEach(el => el.style.display = 'none');
-                    const rows = document.querySelectorAll('.sj-provider-' + val);
-                    rows.forEach(el => el.style.display = 'table-row');
-                }
-                document.querySelectorAll('input[name="searchjet_webhook_provider"]').forEach(r => r.addEventListener('change', toggleProviderRows));
-                toggleProviderRows();
-                btn.addEventListener('click', function(e){
-                    e.preventDefault();
-                    btn.disabled = true;
-                    const txt = btn.textContent;
-                    btn.textContent = '...';
-                    jQuery.post(ajaxurl, {
-                        action: 'searchjet_automation_test_webhook',
-                        _ajax_nonce: SearchJetAutomations.nonce
-                    }).done(function(resp){
-                        alert(resp && resp.success ? ('OK ' + (resp.data && resp.data.code ? resp.data.code : '')) : (resp.data && resp.data.message ? resp.data.message : 'Error'));
-                    }).always(function(){ btn.disabled = false; btn.textContent = txt; });
-                });
-            })();
-            </script>
+                <div class="searchjet-card" style="margin-top: 32px;">
+                    <h2><?php _e('Connection Test', 'searchjet'); ?></h2>
+                    <p><?php _e('Test your webhook configuration by sending a test event.', 'searchjet'); ?></p>
+                    <button class="searchjet-btn searchjet-btn-secondary" id="searchjet-automation-test">
+                        <?php _e('Send Test Event', 'searchjet'); ?>
+                    </button>
+                </div>
+            </div>
         </div>
+
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const btn = document.getElementById('searchjet-automation-test');
+            if (!btn) return;
+            
+            function toggleProviderRows() {
+                const val = document.querySelector('input[name="searchjet_webhook_provider"]:checked')?.value || 'custom';
+                document.querySelectorAll('.sj-provider').forEach(el => el.style.display = 'none');
+                document.querySelectorAll('.sj-provider-' + val).forEach(el => el.style.display = 'block');
+            }
+            
+            document.querySelectorAll('input[name="searchjet_webhook_provider"]').forEach(r => {
+                r.addEventListener('change', toggleProviderRows);
+            });
+            toggleProviderRows();
+            
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                btn.disabled = true;
+                const originalText = btn.textContent;
+                btn.innerHTML = '<span class="searchjet-loading"></span> Testing...';
+                
+                jQuery.post(ajaxurl, {
+                    action: 'searchjet_automation_test_webhook',
+                    _ajax_nonce: SearchJetAutomations.nonce
+                }).done(function(resp) {
+                    const message = resp && resp.success 
+                        ? 'Test successful! Response code: ' + (resp.data?.code || 'Unknown')
+                        : 'Test failed: ' + (resp.data?.message || 'Unknown error');
+                    alert(message);
+                }).always(function() {
+                    btn.disabled = false;
+                    btn.textContent = originalText;
+                });
+            });
+        });
+        </script>
         <?php
     }
 }
