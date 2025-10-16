@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,20 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+= 1.3.0 =
+* **NEW: SearchJet Connect Integration** - Modern JavaScript SDK for enhanced search performance and reliability
+* **NEW: Advanced Search UI Customization** - Complete control over search interface appearance with live preview
+* **NEW: Updated Search Results Page** - Enhanced full-page search experience with improved pagination and styling
+* Improved autocomplete performance with instant first search (0ms delay) and smart caching
+* Updated search form shortcode with modern HTML structure and customizable attributes
+* Enhanced search form styling with clean, responsive design
+* Added proper accessibility features and ARIA labels to search forms
+* Fixed search result rendering to use URL field from API responses
+* Improved CSS for search result links with proper hover states and focus indicators
+* Enhanced JavaScript architecture with modular helper functions and shared utilities
+* Added support for custom CSS variables for advanced theme customization
+* Improved mobile responsiveness across all search interfaces
+
 = 1.2.0 =
 * Added comprehensive Search UI Customization with live preview
 * New theme variants: Default, Dark Mode, Minimal, and Rounded

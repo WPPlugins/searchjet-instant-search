@@ -76,6 +76,9 @@ class EnhancedSettingsPage {
             'searchjet_show_prices' => ['type' => 'boolean', 'sanitize_callback' => 'absint'],
             'searchjet_show_categories' => ['type' => 'boolean', 'sanitize_callback' => 'absint'],
             'searchjet_show_excerpts' => ['type' => 'boolean', 'sanitize_callback' => 'absint'],
+            'searchjet_show_rating' => ['type' => 'boolean', 'sanitize_callback' => 'absint'],
+            'searchjet_show_stock' => ['type' => 'boolean', 'sanitize_callback' => 'absint'],
+            'searchjet_ui_options' => ['type' => 'array', 'sanitize_callback' => [self::class, 'sanitizeUiOptions']],
         ];
 
         foreach ($settings as $option => $args) {
@@ -88,6 +91,30 @@ class EnhancedSettingsPage {
         $parts = preg_split('/[\n,]+/', $value);
         $parts = array_values(array_filter(array_map('trim', (array)$parts), function($v){ return $v !== ''; }));
         return implode(', ', $parts);
+    }
+
+    public static function sanitizeUiOptions($value) {
+        if (!is_array($value)) {
+            return [];
+        }
+        
+        $defaults = [
+            'show_thumbnail' => 1,
+            'show_price' => 1,
+            'show_rating' => 1,
+            'show_stock' => 1,
+            'show_category' => 1,
+            'show_excerpts' => 1,
+            'highlight_term' => 1,
+            'view_all_link' => 1,
+        ];
+        
+        $sanitized = [];
+        foreach ($defaults as $key => $default) {
+            $sanitized[$key] = isset($value[$key]) ? (int) $value[$key] : $default;
+        }
+        
+        return $sanitized;
     }
 
     public static function enqueueAssets($hook) {
@@ -733,6 +760,14 @@ class EnhancedSettingsPage {
                                             <input type="checkbox" name="searchjet_show_excerpts" value="1" <?php checked(get_option('searchjet_show_excerpts', 1)); ?>>
                                             <span><?php _e('Show Content Excerpts', 'searchjet'); ?></span>
                                         </label>
+                                        <label class="searchjet-checkbox-option">
+                                            <input type="checkbox" name="searchjet_show_rating" value="1" <?php checked(get_option('searchjet_show_rating', 1)); ?>>
+                                            <span><?php _e('Show Product Ratings', 'searchjet'); ?></span>
+                                        </label>
+                                        <label class="searchjet-checkbox-option">
+                                            <input type="checkbox" name="searchjet_show_stock" value="1" <?php checked(get_option('searchjet_show_stock', 1)); ?>>
+                                            <span><?php _e('Show Stock Status', 'searchjet'); ?></span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -752,6 +787,8 @@ class EnhancedSettingsPage {
                                                 <div class="hit-title"><?php _e('Sample Product', 'searchjet'); ?></div>
                                                 <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('This is a sample product description', 'searchjet'); ?></div>
                                                 <div class="hit-meta" style="display: <?php echo get_option('searchjet_show_categories', 1) ? 'block' : 'none'; ?>"><?php _e('Electronics', 'searchjet'); ?></div>
+                                                <div class="hit-rating" style="display: <?php echo get_option('searchjet_show_rating', 1) ? 'block' : 'none'; ?>">★★★★☆ (4.2)</div>
+                                                <div class="hit-stock" style="display: <?php echo get_option('searchjet_show_stock', 1) ? 'block' : 'none'; ?>"><?php _e('In Stock', 'searchjet'); ?></div>
                                             </div>
                                             <div class="hit-price" style="display: <?php echo get_option('searchjet_show_prices', 1) ? 'block' : 'none'; ?>">$29.99</div>
                                         </a>
@@ -789,22 +826,7 @@ class EnhancedSettingsPage {
                                 </div>
                             </div>
 
-                            <?php if (!get_option('searchjet_disable_search_mode')): ?>
-                                <div class="searchjet-form-group">
-                                    <label for="searchjet_search_mode"><?php _e('Search Rendering Mode', 'searchjet'); ?></label>
-                                    <select name="searchjet_search_mode" id="searchjet_search_mode" class="searchjet-select">
-                                        <option value="js" <?php selected(get_option('searchjet_search_mode'), 'js'); ?>>
-                                            <?php _e('JavaScript (Instant)', 'searchjet'); ?>
-                                        </option>
-                                        <option value="template" <?php selected(get_option('searchjet_search_mode'), 'template'); ?>>
-                                            <?php _e('Template Override (PHP)', 'searchjet'); ?>
-                                        </option>
-                                    </select>
-                                    <div class="description">
-                                        <?php _e('Choose how search results are rendered on your site.', 'searchjet'); ?>
-                                    </div>
-                                </div>
-                            <?php endif; ?>
+
                         </div>
                     </div>
 
@@ -1868,13 +1890,17 @@ class EnhancedSettingsPage {
             const showPrices = document.querySelector('input[name="searchjet_show_prices"]')?.checked ?? true;
             const showCategories = document.querySelector('input[name="searchjet_show_categories"]')?.checked ?? true;
             const showExcerpts = document.querySelector('input[name="searchjet_show_excerpts"]')?.checked ?? true;
+            const showRating = document.querySelector('input[name="searchjet_show_rating"]')?.checked ?? true;
+            const showStock = document.querySelector('input[name="searchjet_show_stock"]')?.checked ?? true;
             
             // Update all elements
             const elements = {
                 '.product-image': showThumbnails,
                 '.hit-price': showPrices,
                 '.hit-meta': showCategories,
-                '.hit-description': showExcerpts
+                '.hit-description': showExcerpts,
+                '.hit-rating': showRating,
+                '.hit-stock': showStock
             };
             
             Object.entries(elements).forEach(([selector, show]) => {

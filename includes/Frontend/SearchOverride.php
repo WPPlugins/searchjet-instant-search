@@ -3,129 +3,71 @@ namespace SearchJet\Frontend;
 
 class SearchOverride {
     public static function init() {
-        $mode = self::getSearchMode();
-        if ($mode === 'template') {
-            add_action('pre_get_posts', [__CLASS__, 'interceptMainSearch']);
-            add_filter('template_include', [__CLASS__, 'forceSearchTemplate']);
-        }
-
-        if ($mode === 'js') {
-            if (is_search()) {
-                    add_action('wp_footer', [__CLASS__, 'renderResultsContainer']);
-            }
-        }
+        $disabled = get_option('searchjet_disable_search_mode', 0);
+        if ($disabled) return;
+        
+        add_action('wp_enqueue_scripts', [__CLASS__, 'enqueueSearchAssets']);
+        add_action('wp_head', [__CLASS__, 'hideDefaultSearch']);
         add_filter('body_class', [__CLASS__, 'addBodyClass']);
     }
 
-    protected static function getSearchMode() {
-        static $cachedMode = null;
+    public static function enqueueSearchAssets() {
+        $api_key = get_option('searchjet_hosted_api_key', '');
+        if (empty($api_key)) return;
 
-        if ($cachedMode === null) {
-            $cachedMode = get_option('searchjet_search_mode', 'js') ?: 'js';
-        }
-
-        return $cachedMode;
-    }
-
-    protected static function getApiBaseUrl() {
-       return rtrim(SEARCHJET_API_BASE_URL, '/') . '/api';
-    }
-
-    public static function interceptMainSearch($query) {
-        if ($query->is_main_query() && !is_admin() && $query->is_search()) {
-            add_filter('the_posts', [__CLASS__, 'overrideSearchResults']);
-        }
-        $query->is_search = true;
-        $query->is_home = false;
-        $query->is_archive = true;
-        $query->is_singular = false;
-    }
-
-
-    public static function overrideSearchResults($posts) {
-        $term = get_search_query();
-        $results = self::querySearchJetAPI($term);
-
-        $fake_posts = [];
-        foreach ($results as $item) {
-            $post = new \stdClass();
-            $post->ID = $item['id'] ?? 0;
-            $post->post_title = $item['title'] ?? 'No title';
-            $post->post_content = $item['excerpt'] ?? '';
-            $post->post_type = $item['post_type'] ?? 'post';
-            $post->post_date = $item['date'] ?? current_time('mysql');
-            $post->post_author = $item['author_id'] ?? 1;
-            $post->guid = $item['url'] ?? '';
-            $post->post_name = sanitize_title($item['title'] ?? '');
-            $post->filter = 'raw';
-            $fake_posts[] = new \WP_Post((object) $post);
-        }
-
-        global $wp_query;
-
-        $wp_query->posts = $fake_posts;
-        $wp_query->post_count = count($fake_posts);
-        $wp_query->found_posts = count($fake_posts);
-        $wp_query->max_num_pages = 1;
-
-        return $fake_posts;
-    }
-
-    public static function querySearchJetAPI($term) {
-
-        $clientInfo = get_option('searchjet_client_info', []);
-
-        $url = self::getApiBaseUrl() . '/v1/search';
-
-
-        $limit = get_option('posts_per_page', 10);
-        $response = wp_remote_get($url . '?q=' . urlencode($term) . '&limit=' . $limit, [
-            'headers' => [
-                'Authorization' => 'Bearer ' . ($clientInfo['public_key'] ?? ''),
-                'Accept'        => 'application/json',
-                'Content-Type'  => 'application/json',
-            ]
-        ]);
-
-
-        if (is_wp_error($response)) return [];
-
-        $body = wp_remote_retrieve_body($response);
-        $data = json_decode($body, true);
-
-        return $data['results'] ?? [];
-    }
-
-    public static function forceSearchTemplate($template) {
-        $mode = self::getSearchMode();
+        // Enqueue page search script for search results pages
         if (is_search()) {
-            if ($mode === 'js') {
-                $page_template = locate_template('page.php');
-                return $page_template ?: $template;
-            }
-
+            wp_enqueue_script(
+                'searchjet-fullsearch',
+                SEARCHJET_PLUGIN_URL . 'assets/js/searchjet-fullsearch.js',
+                ['searchjet-connect','searchjet-helpers'], // Depend on the script that has SearchJetSettings
+                SEARCHJET_VERSION,
+                true
+            );
         }
-        return $template;
+        
+        // Settings are handled by Plugin.php to avoid conflicts
     }
 
-    public static function renderResultsContainer() {
-        ob_start(function ($content) {
-            if (is_search() && self::getSearchMode() === 'js') {
-                return preg_replace(
-                    '#<div class="wp-block-query[^>]*>.*?</div>#is',
-                    '<div id="searchjet-page-results"></div>',
-                    $content
-                );
-            }
-            return $content;
+    public static function hideDefaultSearch() {
+        if (!is_search()) return;
+        ?>
+        <style>
+        .searchjet-search-page .site-main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        .searchjet-search-page .content-area > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        .searchjet-search-page main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        .searchjet-search-page .wp-block-query,
+        .searchjet-search-page .wp-block-post-template,
+        .searchjet-search-page .search-results,
+        .searchjet-search-page .search-no-results {
+            display: none !important;
+        }
+        /* Ensure SearchJet containers are visible */
+        #searchjet-page-results,
+        #searchjet-wrapper,
+        #searchjet-search-results {
+            display: block !important;
+        }
+        </style>
+        <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Remove specific WordPress search elements
+            const elementsToRemove = document.querySelectorAll('.hfeed:not(#searchjet-page-results), .posts:not(#searchjet-page-results), article.search-result');
+            elementsToRemove.forEach(el => {
+                // Only remove if it's not a SearchJet container
+                if (!el.id.includes('searchjet')) {
+                    el.remove();
+                }
+            });
         });
+        </script>
+        <?php
     }
 
     public static function addBodyClass($classes) {
-        if (is_search() && self::getSearchMode() === 'js') {
-            $classes[] = 'searchjet-js-mode';
+        if (is_search()) {
+            $classes[] = 'searchjet-search-page';
         }
         return $classes;
     }
-
 }

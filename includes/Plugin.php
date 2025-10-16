@@ -99,6 +99,7 @@ class Plugin {
                 'show_rating' => 1,
                 'show_stock' => 1,
                 'show_category' => 1,
+                'show_excerpts' => 1,
                 'highlight_term' => 1,
                 'view_all_link' => 1,
             ]);
@@ -155,10 +156,27 @@ class Plugin {
             ? time()
             : (defined('SEARCHJET_VERSION') ? SEARCHJET_VERSION : '1.0.0');
 
+        // Always use SearchJet Connect with fallback to original implementation
         wp_enqueue_script(
-            'searchjet-result',
-            plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet.js',
+            'searchjet-connect',
+             plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet-connect.min.js',
             [],
+            null,
+            true
+        );
+
+        wp_enqueue_script(
+            'searchjet-helpers',
+            plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet-helpers.js',
+            [],
+            $assetVersion,
+            true
+        );
+
+        wp_enqueue_script(
+            'searchjet-autocomplete',
+            plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet-autocomplete.js',
+            ['searchjet-connect', 'searchjet-helpers'],
             $assetVersion,
             true
         );
@@ -185,7 +203,6 @@ class Plugin {
             'highlight_term' => 1,
             'view_all_link' => 1,
         ], get_option('searchjet_ui_options', []));
-
         $settings = [
             'logApiUrl'           => rest_url('searchjet/v1/log'),
             'eventsEndpoint'      => rest_url('searchjet/v1/event'),
@@ -195,40 +212,27 @@ class Plugin {
             'key'                 => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
             'attributes'          => $attrs_list,
             'ui' => [
-                'showThumbnail'   => (bool) (get_option('searchjet_show_thumbnails', 1)),
-                'showPrice'       => (bool) (get_option('searchjet_show_prices', 1)),
-                'showRating'      => (bool) ($opts['show_rating'] ?? true),
-                'showStock'       => (bool) ($opts['show_stock'] ?? true),
-                'showCategory'    => (bool) (get_option('searchjet_show_categories', 1)),
-                'showExcerpts'    => (bool) (get_option('searchjet_show_excerpts', 1)),
+                'showThumbnail'   => (bool) get_option('searchjet_show_thumbnails', 1),
+                'showPrice'       => (bool) get_option('searchjet_show_prices', 1),
+                'showRating'      => (bool) get_option('searchjet_show_rating', 1),
+                'showStock'       => (bool) get_option('searchjet_show_stock', 1),
+                'showCategory'    => (bool) get_option('searchjet_show_categories', 1),
+                'showExcerpts'    => (bool) get_option('searchjet_show_excerpts', 1),
                 'highlightTerms'  => (bool) ($opts['highlight_term'] ?? true),
                 'viewAllLink'     => (bool) ($opts['view_all_link'] ?? true),
                 'theme'           => get_option('searchjet_theme', 'default'),
                 'primaryColor'    => get_option('searchjet_primary_color', '#007aff'),
                 'maxResults'      => (int) get_option('searchjet_max_results', 10),
             ],
-        ];
-
-        $settings['integrations'] = [
-            'ga4' => function_exists('lean_ga4_tracker')
+            'integrations' => [
+                'ga4' => function_exists('lean_ga4_tracker')
+            ]
         ];
 
         // Localize onto the scripts we actually enqueue on the frontend
-        wp_localize_script('searchjet-result', 'SearchJetSettings', $settings);
+        wp_localize_script('searchjet-autocomplete', 'SearchJetSettings', $settings);
 
-        $mode = get_option('searchjet_search_mode', 'js') ?: 'js';
-
-        if (is_search() && $mode === 'js') {
-            wp_enqueue_script(
-                'searchjet-page',
-                plugin_dir_url(dirname(__FILE__)) . 'assets/js/searchjet-page.js',
-                [],
-                $assetVersion,
-                true
-            );
-            // Ensure page script also receives the same settings
-            wp_localize_script('searchjet-page', 'SearchJetSettings', $settings);
-        }
+        // SearchOverride.php will handle search page scripts and use same settings
 
         add_action('wp_head', [__CLASS__, 'outputInlineStyles']);
     }
