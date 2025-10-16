@@ -1,5 +1,35 @@
 document.addEventListener('DOMContentLoaded', function () {
-    const input = document.querySelector('input.search-field, input[type="search"][name="s"]');
+    const input = document.querySelector(`
+        input.search-field, 
+        input[type="search"][name="s"],
+        .elementor-search-form__input,
+        .elementor-widget-search-form input[type="search"],
+        .astra-search-box input[type="search"],
+        .ast-search-box input[type="search"],
+        .oceanwp-mobile-search input[type="search"],
+        .site-search input[type="search"],
+        .header-search input[type="search"],
+        .search-form input[type="search"],
+        .wp-block-search__input,
+        .kadence-search input[type="search"],
+        .generatepress-search input[type="search"],
+        .neve-search input[type="search"],
+        .hestia-search input[type="search"],
+        .storefront-search input[type="search"],
+        .divi-search input[type="search"],
+        .avada-search input[type="search"],
+        .enfold-search input[type="search"],
+        .betheme-search input[type="search"],
+        .flatsome-search input[type="search"],
+        .woodmart-search input[type="search"],
+        .porto-search input[type="search"],
+        .the7-search input[type="search"],
+        .salient-search input[type="search"],
+        .bridge-search input[type="search"],
+        .jupiter-search input[type="search"],
+        .uncode-search input[type="search"],
+        .total-search input[type="search"]
+    `.replace(/\s+/g, ' ').trim());
 
     if (!input || typeof SearchJetSettings === 'undefined' || typeof SearchJet === 'undefined') {
         return;

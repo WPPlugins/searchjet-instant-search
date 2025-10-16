@@ -28,28 +28,38 @@ class SearchJetRemoteClient {
      * @return array|null The client information or null if the request fails.
      */
 
-    public static function fetchClientInfo($apiKey = null) {
-
+    public static function fetchClientInfo($apiKey = null, $forceRefresh = false) {
         $apiKey = $apiKey ?? self::getApiKey();
-
-        $url = self::getApiBaseUrl() . '/v1/client-info';
-
-        if (empty($url) || empty($apiKey)) {
+        
+        if (empty($apiKey)) {
             return null;
         }
+        
+        // Check cache first unless force refresh
+        $cache_key = 'searchjet_client_info_' . md5($apiKey);
+        if (!$forceRefresh) {
+            $cached = get_transient($cache_key);
+            if ($cached !== false) {
+                return $cached;
+            }
+        }
 
+        $url = self::getApiBaseUrl() . '/v1/client-info';
+        
         $response = wp_remote_get($url, [
             'headers' => [
                 'Authorization' => 'Bearer ' . $apiKey,
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
+                'Cache-Control' => 'no-cache',
             ],
             'timeout' => 20,
         ]);
 
-        //var_dump($response);die();
-
         if (is_wp_error($response)) {
+            // Clear cache on error
+            delete_transient($cache_key);
+            delete_option('searchjet_client_info');
             return null;
         }
 
@@ -57,16 +67,22 @@ class SearchJetRemoteClient {
         $body = wp_remote_retrieve_body($response);
 
         if ($code !== 200) {
+            // Clear cache on API error
+            delete_transient($cache_key);
+            delete_option('searchjet_client_info');
             return null;
         }
 
         $data = json_decode($body, true);
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            // Clear cache on invalid data
+            delete_transient($cache_key);
+            delete_option('searchjet_client_info');
             return null;
         }
 
-        
- 
+        // Cache for 1 minute
+        set_transient($cache_key, $data, 60);
         return $data;
     }
 

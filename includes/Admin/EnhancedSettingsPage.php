@@ -273,9 +273,13 @@ class EnhancedSettingsPage {
 
     private static function fetchAndPersistClientInfo($api_key, $fallback_site_id = 0) {
         if (empty($api_key)) { return; }
-        $client_info = SearchJetRemoteClient::fetchClientInfo($api_key);
+        // Force refresh to get latest data
+        $client_info = SearchJetRemoteClient::fetchClientInfo($api_key, true);
         if (is_array($client_info)) {
             self::persistClientInfo($client_info, $fallback_site_id);
+        } else {
+            // Clear stale data if fetch fails
+            self::clearClientState();
         }
     }
 

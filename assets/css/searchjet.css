@@ -725,6 +725,53 @@ h2.searchjet-page-title {
   color: var(--searchjet-primary-color);
 }
 
+.searchjet-pagination {
+  display: flex;
+  justify-content: center;
+  margin: 2rem 0;
+}
+
+.searchjet-pagination-list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 4px;
+}
+
+.searchjet-pagination-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 6px;
+  background: white;
+  color: #1d1d1f;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 14px;
+}
+
+.searchjet-pagination-item:hover {
+  background: var(--searchjet-primary-color, #007aff);
+  color: white;
+  border-color: var(--searchjet-primary-color, #007aff);
+}
+
+.searchjet-pagination-item--active {
+  background: var(--searchjet-primary-color, #007aff);
+  color: white;
+  border-color: var(--searchjet-primary-color, #007aff);
+}
+
+.searchjet-pagination-item:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 .searchjet-pagination-link {
   display: inline-flex;
   align-items: center;
@@ -742,6 +789,15 @@ h2.searchjet-page-title {
 .searchjet-pagination-link.current {
   background: var(--searchjet-primary-color);
   color: white;
+}
+
+#searchjet-results .searchjet-group-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1d1d1f;
+    margin: 0;
+    padding: 0 0 0.5rem 0.5rem;
+    border-bottom: none;
 }
 
 /* Search Results Page Section Titles */

@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -100,6 +100,16 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+= 1.3.1 =
+* Enhanced search input detection for popular WordPress themes (Astra, OceanWP, Kadence, GeneratePress, Neve, Hestia, Storefront)
+* Added support for premium themes (Divi, Avada, Enfold, BeTheme, Flatsome, WoodMart, Porto, The7, Salient, Bridge, Jupiter, Uncode, Total)
+* Improved Elementor page builder compatibility with search widget detection
+* Enhanced hideDefaultSearch functionality to properly hide theme-specific search results
+* Added comprehensive :not() selectors to prevent hiding SearchJet containers
+* Improved fetchClientInfo caching with 1-minute cache duration and automatic error recovery
+* Fixed cache busting issues that could cause stale client data
+* Better theme compatibility across popular WordPress themes and page builders
+
 = 1.3.0 =
 * **NEW: SearchJet Connect Integration** - Modern JavaScript SDK for enhanced search performance and reliability
 * **NEW: Advanced Search UI Customization** - Complete control over search interface appearance with live preview
