@@ -41,23 +41,24 @@
 .searchjet-nav {
     background: white;
     border-radius: 12px;
-    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
     margin-bottom: 32px;
     overflow: hidden;
+    border-width: 1px; 
 }
 
 .searchjet-nav .nav-tab-wrapper {
     border: none;
     margin: 0;
-    padding: 0;
+    padding: 5px;
     display: flex;
-    background: #f8f9fa;
+    /* background: #f8f9fa; */
 }
 
 .searchjet-nav .nav-tab {
     flex: 1;
     text-align: center;
-    padding: 16px 24px;
+    padding: 10px;
     border: none;
     background: transparent;
     color: #6c757d;
@@ -73,20 +74,13 @@
 }
 
 .searchjet-nav .nav-tab.nav-tab-active {
-    background: white;
-    color: #667eea;
+    /* background: white; */
+    color: #ffffff;
     font-weight: 600;
+    background-color: #2563eb;
+    border-radius: 0.75rem; 
 }
 
-.searchjet-nav .nav-tab.nav-tab-active::after {
-    content: '';
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, #667eea, #764ba2);
-}
 
 /* === Cards & Sections === */
 .searchjet-card {

@@ -129,13 +129,14 @@ window.SearchJetHelpers = (function() {
                 <div class="hit-content">
                     <div class="hit-title">${escapeHtml(hit.title || 'Untitled')}</div>
                     ${showExcerpts && hit.excerpt ? `<div class="hit-description">${escapeHtml(hit.excerpt)}</div>` : ''}
-                    ${showCategory && hit.categories && hit.categories.length ? `<div class="hit-category">${hit.categories.join(', ')}</div>` : ''}
-                    ${showRating && hit.rating ? `<div class="hit-rating">★ ${hit.rating}</div>` : ''}
-                    ${showStock && hit.stock_status ? `<div class="hit-stock ${hit.stock_status}">${hit.stock_status}</div>` : ''}
+                    <div class="hit-meta">
+                        ${showCategory && hit.categories && hit.categories.length ? `<div class="hit-category">${hit.categories.join(', ')}</div>` : ''}
+                        ${showRating && hit.rating ? `<div class="hit-rating">★ ${hit.rating}</div>` : ''}
+                        ${showStock && hit.stock_status ? `<div class="hit-stock ${hit.stock_status}">${hit.stock_status}</div>` : ''}
+                        ${showPrice && price ? `<div class="hit-price">${hasSale ? `<span class="sale-price">${formatCurrency(price, currency)}</span> <span class="regular-price">${formatCurrency(hit.regular_price || '', currency)}</span>` : `${formatCurrency(price, currency)}`}</div>` : ''}
+                    </div>
                 </div>
-                ${showPrice && price ? `<div class="hit-price">
-                    ${hasSale ? `<span class="sale-price">${formatCurrency(price, currency)}</span> <span class="regular-price">${formatCurrency(hit.regular_price || '', currency)}</span>` : `${formatCurrency(price, currency)}`}
-                </div>` : ''}
+                
             </a>
         `;
     }

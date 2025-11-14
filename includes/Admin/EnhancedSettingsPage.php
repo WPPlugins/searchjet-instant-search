@@ -127,8 +127,8 @@ class EnhancedSettingsPage {
         if (!in_array($hook, $searchjet_pages)) return;
 
         wp_enqueue_style(
-            'searchjet-admin-enhanced',
-            SEARCHJET_PLUGIN_URL . 'assets/css/admin-style-enhanced.css',
+            'searchjet-admin-tailwind',
+            SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
             [],
             '1.0.0'
         );
@@ -184,73 +184,8 @@ class EnhancedSettingsPage {
     }
 
     private static function handleTokenConnect() {
-        if (!is_admin() || !isset($_GET['searchjet_token'])) { return; }
-        if (!current_user_can('manage_options')) {
-            add_action('admin_notices', function () {
-                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('You do not have permission to connect SearchJet.', 'searchjet-instant-search') . '</p></div>';
-            });
-            return;
-        }
-
-        $token = sanitize_text_field(wp_unslash($_GET['searchjet_token']));
-        if ($token === '') {
-            add_action('admin_notices', function () {
-                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Invalid connection token.', 'searchjet-instant-search') . '</p></div>';
-            });
-            return;
-        }
-
-        $url = SEARCHJET_API_BASE_URL . '/api/v1/site/key-info?token=' . rawurlencode($token);
-        $response = wp_safe_remote_get($url, [
-            'timeout' => 12,
-            'headers' => [
-                'Accept' => 'application/json',
-                'User-Agent' => 'SearchJetWP/' . (defined('SEARCHJET_VERSION') ? SEARCHJET_VERSION : 'dev'),
-            ],
-        ]);
-
-        if (is_wp_error($response) || wp_remote_retrieve_response_code($response) !== 200) {
-            add_action('admin_notices', function () {
-                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet. Please try again.', 'searchjet-instant-search') . '</p></div>';
-            });
-            return;
-        }
-
-        $data = json_decode(wp_remote_retrieve_body($response), true);
-        if (!is_array($data)) {
-            add_action('admin_notices', function () {
-                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet: invalid response.', 'searchjet-instant-search') . '</p></div>';
-            });
-            return;
-        }
-
-        $api_key = isset($data['api_key']) ? sanitize_text_field($data['api_key']) : '';
-        $site_id = isset($data['site_id']) ? (int) $data['site_id'] : (isset($data['id']) ? (int) $data['id'] : 0);
-
-        if ($api_key === '') {
-            add_action('admin_notices', function () {
-                echo '<div class="notice notice-error is-dismissible"><p>' . esc_html__('Failed to connect to SearchJet: missing API key.', 'searchjet-instant-search') . '</p></div>';
-            });
-            return;
-        }
-
-        // If key changed, update and clear stale state
-        $old_key = trim((string) get_option('searchjet_hosted_api_key', ''));
-        if ($old_key !== $api_key) {
-            update_option('searchjet_hosted_api_key', $api_key);
-            self::clearClientState();
-        }
-
-        self::fetchAndPersistClientInfo($api_key, $site_id);
-
-        add_action('admin_notices', function () {
-            echo '<div class="notice notice-success is-dismissible"><p>' . esc_html__('SearchJet is now connected successfully.', 'searchjet-instant-search') . '</p></div>';
-        });
-
-        // Redirect to the SearchJet admin page
-        $redirect = admin_url('admin.php?page=searchjet');
-        wp_safe_redirect($redirect);
-        exit;
+        // Token connect feature disabled
+        return;
     }
 
     private static function clearClientState() {
@@ -339,10 +274,27 @@ class EnhancedSettingsPage {
         $indexed_count = SearchJetRemoteClient::fetchDocumentCount() ?: 0;
         
         ?>
-        <div class="searchjet-admin-wrap">
-            <div class="searchjet-header">
-                <h1><?php _e('SearchJet', 'searchjet'); ?></h1>
-                <div class="subtitle"><?php _e('AI-Powered Instant Search for WordPress & WooCommerce', 'searchjet'); ?></div>
+        <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+            <!-- Header with gradient background -->
+            <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
+                <div class="max-w-6xl mx-auto flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl text-white mb-1"><?php _e('SearchJet', 'searchjet'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php _e('AI-Powered Instant Search for WordPress & WooCommerce', 'searchjet'); ?></p>
+                    </div>
+                    <!-- Connection Status -->
+                    <div class="searchjet-connection-status flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg border-2 border-yellow-400">
+                        <div class="searchjet-connection-indicator w-2 h-2 bg-green-500 rounded-full animate-pulse <?php echo $is_connected ? 'connected' : ''; ?>"></div>
+                        <div>
+                            <strong class="text-sm text-[#152A53]"><?php echo $is_connected ? __('Connected', 'searchjet') : __('Not Connected', 'searchjet'); ?></strong>
+                            <?php if ($is_connected): ?>
+                                <div class="text-xs text-slate-500">
+                                    <?php printf(__('Plan: %s', 'searchjet'), esc_html($client_info['plan'] ?? 'Free')); ?>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <div class="searchjet-content">
@@ -358,55 +310,46 @@ class EnhancedSettingsPage {
                     </div>
                 <?php endif; ?>
 
-                <!-- Connection Status -->
-                <div class="searchjet-connection-status">
-                    <div class="searchjet-connection-indicator <?php echo $is_connected ? 'connected' : ''; ?>"></div>
-                    <div>
-                        <strong><?php echo $is_connected ? __('Connected', 'searchjet') : __('Not Connected', 'searchjet'); ?></strong>
-                        <?php if ($is_connected): ?>
-                            <div style="font-size: 12px; color: #6c757d;">
-                                <?php printf(__('Plan: %s', 'searchjet'), esc_html($client_info['plan'] ?? 'Free')); ?>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-                </div>
-
                 <?php if ($is_connected): ?>
                     <!-- Post-Connection Checklist -->
                     <?php if ($indexed_count === 0): ?>
-                        <div class="searchjet-checklist-banner">
-                            <h3>🎉 <?php _e('Great! You\'re connected to SearchJet', 'searchjet'); ?></h3>
-                            <p><?php _e('Complete these steps to activate your search:', 'searchjet'); ?></p>
-                            <div class="searchjet-checklist">
-                                <div class="searchjet-checklist-item completed">
-                                    <span class="searchjet-checklist-icon">✓</span>
-                                    <span><?php _e('Connected to SearchJet', 'searchjet'); ?></span>
+                        <div class="bg-gradient-to-r from-blue-900 to-blue-600 rounded-xl p-6 mb-8 text-white">
+                            <h3 class="text-xl text-white font-bold mb-4">🎉 <?php _e('Great! You\'re connected to SearchJet', 'searchjet'); ?></h3>
+                            <p class="text-blue-100 mb-6"><?php _e('Complete these steps to activate your search:', 'searchjet'); ?></p>
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-4 bg-white/20 rounded-lg p-4">
+                                    <span class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center text-white font-bold">✓</span>
+                                    <span class="text-white/90"><?php _e('Connected to SearchJet', 'searchjet'); ?></span>
                                 </div>
-                                <div class="searchjet-checklist-item pending" id="checklist-index">
-                                    <span class="searchjet-checklist-icon">⏳</span>
-                                    <span><?php _e('Index your content', 'searchjet'); ?></span>
-                                    <a href="#indexing" class="searchjet-btn searchjet-btn-sm searchjet-btn-primary" onclick="document.querySelector('a[href=\"#indexing\"]').click()">
+                                <div class="flex items-center justify-between bg-white/10 rounded-lg p-4" id="checklist-index">
+                                    <div class="flex items-center space-x-4">
+                                        <span class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center text-white">⏳</span>
+                                        <span class="text-white/90"><?php _e('Index your content', 'searchjet'); ?></span>
+                                    </div>
+                                    <a href="#indexing" class="bg-white text-blue-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-50 transition-colors" onclick="document.querySelector('a[href=\"#indexing\"]').click()">
                                         <?php _e('Index Now', 'searchjet'); ?>
                                     </a>
                                 </div>
-                                <div class="searchjet-checklist-item pending">
-                                    <span class="searchjet-checklist-icon">⏳</span>
-                                    <span><?php _e('Test search functionality', 'searchjet'); ?></span>
+                                <div class="flex items-center space-x-4 bg-white/10 rounded-lg p-4">
+                                    <span class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center text-white">⏳</span>
+                                    <span class="text-white/90"><?php _e('Test search functionality', 'searchjet'); ?></span>
                                 </div>
                             </div>
                         </div>
                     <?php endif; ?>
                     
                     <!-- Statistics Grid -->
-                    <div class="searchjet-grid searchjet-grid-3">
-                        <div class="searchjet-stat-card">
-                            <div class="searchjet-stat-number"><?php echo number_format($limits['used_search_queries'] ?? 0); ?></div>
-                            <div class="searchjet-stat-label"><?php _e('Searches This Month', 'searchjet'); ?></div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-white rounded-xl p-6 text-center border border-blue-200 shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="text-5xl font-bold mb-2 bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent">
+                                <?php echo number_format($limits['used_search_queries'] ?? 0); ?>
+                            </div>
+                            <div class="text-gray-600 text-sm mb-4"><?php _e('Searches This Month', 'searchjet'); ?></div>
                             <?php if (isset($limits['search_queries_per_month'])): ?>
-                                <div class="searchjet-progress">
-                                    <div class="searchjet-progress-bar" style="width: <?php echo min(100, ($limits['used_search_queries'] / $limits['search_queries_per_month']) * 100); ?>%"></div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                    <div class="bg-gradient-to-r from-blue-900 to-blue-600 h-2 rounded-full" style="width: <?php echo min(100, ($limits['used_search_queries'] / $limits['search_queries_per_month']) * 100); ?>%"></div>
                                 </div>
-                                <div class="searchjet-progress-text">
+                                <div class="text-xs text-gray-500">
                                     <?php printf(__('%s of %s', 'searchjet'), 
                                         number_format($limits['used_search_queries']), 
                                         number_format($limits['search_queries_per_month'])); ?>
@@ -414,20 +357,20 @@ class EnhancedSettingsPage {
                             <?php endif; ?>
                         </div>
 
-                        <div class="searchjet-stat-card <?php echo $indexed_count > 0 ? 'searchjet-stat-success' : 'searchjet-stat-warning'; ?>">
-                            <div class="searchjet-stat-number"><?php echo number_format($indexed_count); ?></div>
-                            <div class="searchjet-stat-label"><?php _e('Indexed Documents', 'searchjet'); ?></div>
+                        <div class="bg-white rounded-xl p-6 text-center border border-blue-200 shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="text-5xl font-bold mb-2 bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent">
+                                <?php echo number_format($indexed_count); ?>
+                            </div>
+                            <div class="text-gray-600 text-sm mb-4"><?php _e('Indexed Documents', 'searchjet'); ?></div>
                             <?php if ($indexed_count === 0): ?>
-                                <div class="searchjet-stat-action">
-                                    <a href="#indexing" class="searchjet-btn searchjet-btn-sm searchjet-btn-primary" onclick="document.querySelector('a[href=\"#indexing\"]').click()">
-                                        <?php _e('Start Indexing', 'searchjet'); ?>
-                                    </a>
-                                </div>
+                                <a href="#indexing" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 hover:text-white transition-colors" onclick="document.querySelector('a[href=\"#indexing\"]').click()">
+                                    <?php _e('Start Indexing', 'searchjet'); ?>
+                                </a>
                             <?php elseif (isset($limits['max_indexed_pages'])): ?>
-                                <div class="searchjet-progress">
-                                    <div class="searchjet-progress-bar" style="width: <?php echo min(100, ($indexed_count / $limits['max_indexed_pages']) * 100); ?>%"></div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mb-2">
+                                    <div class="bg-gradient-to-r from-blue-900 to-blue-600 h-2 rounded-full" style="width: <?php echo min(100, ($indexed_count / $limits['max_indexed_pages']) * 100); ?>%"></div>
                                 </div>
-                                <div class="searchjet-progress-text">
+                                <div class="text-xs text-gray-500">
                                     <?php printf(__('%s of %s', 'searchjet'), 
                                         number_format($indexed_count), 
                                         number_format($limits['max_indexed_pages'])); ?>
@@ -435,11 +378,13 @@ class EnhancedSettingsPage {
                             <?php endif; ?>
                         </div>
 
-                        <div class="searchjet-stat-card">
-                            <div class="searchjet-stat-number"><?php echo $limits['reindexes_today'] ?? 0; ?></div>
-                            <div class="searchjet-stat-label"><?php _e('Reindexes Today', 'searchjet'); ?></div>
+                        <div class="bg-white rounded-xl p-6 text-center border border-blue-200 shadow-lg hover:shadow-xl transition-shadow">
+                            <div class="text-5xl font-bold mb-2 bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent">
+                                <?php echo $limits['reindexes_today'] ?? 0; ?>
+                            </div>
+                            <div class="text-gray-600 text-sm mb-4"><?php _e('Reindexes Today', 'searchjet'); ?></div>
                             <?php if (isset($limits['reindexing_per_day'])): ?>
-                                <div class="searchjet-progress-text">
+                                <div class="text-xs text-gray-500">
                                     <?php printf(__('Limit: %s/day', 'searchjet'), $limits['reindexing_per_day']); ?>
                                 </div>
                             <?php endif; ?>
@@ -453,10 +398,10 @@ class EnhancedSettingsPage {
                 <?php
                 // Show plan notice for free tier
                 if (!empty($client_info) && ($client_info['plan'] ?? 'free') === 'free') {
-                    echo '<div class="searchjet-alert searchjet-alert-info">';
-                    echo '<div><strong>' . esc_html__('Using Free Tier:', 'searchjet-instant-search') . '</strong><br>';
-                    echo esc_html__('You are limited to 1,000 search queries and 200 indexed pages per month. For more features, upgrade at ', 'searchjet-instant-search');
-                    echo '<a href="https://searchjetengine.com/pricing" target="_blank">SearchJet Pricing</a>.</div>';
+                    echo '<div class="searchjet-alert searchjet-alert-info bg-gradient-to-r from-blue-50 to-cyan-50 border border-[#2563eb]/30 rounded-lg p-4 mb-6 shadow-sm">';
+                    echo '<div class="flex"><strong class="text-blue-900">' . esc_html__('Using Free Tier:', 'searchjet-instant-search') . '</strong><br>';
+                    echo '<span class="text-blue-700">' . esc_html__('You are limited to 1,000 search queries and 200 indexed pages per month. For more features, upgrade at ', 'searchjet-instant-search');
+                    echo '<a href="https://searchjetengine.com/pricing" target="_blank" class="text-blue-600 hover:text-blue-800 underline">SearchJet Pricing</a>.</span></div>';
                     echo '</div>';
                 }
                 ?>
@@ -464,7 +409,7 @@ class EnhancedSettingsPage {
 
                 <!-- Navigation -->
                 <div class="searchjet-nav">
-                    <div class="nav-tab-wrapper">
+                    <div class="nav-tab-wrapper ">
                         <a href="#connection" class="nav-tab nav-tab-active"><?php _e('Connection', 'searchjet'); ?></a>
                         <a href="#indexing" class="nav-tab"><?php _e('Indexing', 'searchjet'); ?></a>
                         <a href="#exclusions" class="nav-tab"><?php _e('Exclusions', 'searchjet'); ?></a>
@@ -483,29 +428,27 @@ class EnhancedSettingsPage {
                             <h2><?php _e('API Connection', 'searchjet'); ?></h2>
                             
                             <div class="searchjet-form-group">
-                                <label for="searchjet_hosted_api_key"><?php _e('SearchJet API Key', 'searchjet'); ?></label>
+                                <label for="searchjet_hosted_api_key"><?php _e('SearchJet Private Key', 'searchjet'); ?></label>
                                 <div class="searchjet-api-key-group">
                                     <input type="password" 
                                            id="searchjet_hosted_api_key" 
                                            name="searchjet_hosted_api_key" 
                                            value="<?php echo esc_attr($api_key); ?>" 
                                            class="searchjet-input"
-                                           placeholder="<?php _e('Enter your API key', 'searchjet'); ?>">
+                                           placeholder="<?php _e('Enter your private key', 'searchjet'); ?>">
                                     <button type="button" class="searchjet-api-key-toggle" data-show="👁️" data-hide="🙈">
                                         👁️
                                     </button>
                                 </div>
                                 <div class="description">
-                                    <?php _e('Get your API key from the SearchJet dashboard.', 'searchjet'); ?>
+                                    <?php _e('Enter your private key from the SearchJet dashboard.', 'searchjet'); ?>
                                 </div>
                             </div>
 
                             <?php if (!$api_key): ?>
                                 <div style="margin-top: 20px;">
                                     <?php
-                                    $connect_url = str_replace('/api', '', SEARCHJET_API_BASE_URL) . '/link?site=' . urlencode(site_url()) .
-                                                  '&redirect=' . urlencode(admin_url('admin.php?page=searchjet')) .
-                                                  '&label=' . urlencode(get_bloginfo('name'));
+                                    $connect_url = 'https://app.searchjetengine.com/register';
                                     ?>
                                     <a href="<?php echo esc_url($connect_url); ?>" class="searchjet-btn searchjet-btn-primary">
                                         <?php _e('Connect to SearchJet', 'searchjet'); ?>
@@ -2332,11 +2275,11 @@ class EnhancedSettingsPage {
                         <div class="searchjet-guidance-card searchjet-guidance-<?php echo esc_attr($item['type']); ?>">
                             <div class="searchjet-guidance-icon"><?php echo $item['icon']; ?></div>
                             <div class="searchjet-guidance-content">
-                                <h4><?php echo esc_html($item['title']); ?></h4>
-                                <p><?php echo esc_html($item['message']); ?></p>
+                                <h4 class="mb-1 text-[#152A53]"><?php echo esc_html($item['title']); ?></h4>
+                                <p class="text-sm text-slate-600 mb-3"><?php echo esc_html($item['message']); ?></p>
                                 <?php if (isset($item['action'])): ?>
                                     <a href="<?php echo esc_url($item['action']['url']); ?>" 
-                                       class="searchjet-btn searchjet-btn-sm searchjet-btn-secondary"
+                                       class="searchjet-btn searchjet-btn-sm searchjet-btn-secondary border-[#2563eb] text-[#2563eb] hover:bg-[#2563eb] hover:text-white"
                                        <?php if (isset($item['action']['onclick'])): ?>onclick="<?php echo esc_attr($item['action']['onclick']); ?>; return false;"<?php endif; ?>
                                        <?php if (strpos($item['action']['url'], 'http') === 0): ?>target="_blank"<?php endif; ?>>
                                         <?php echo esc_html($item['action']['text']); ?>

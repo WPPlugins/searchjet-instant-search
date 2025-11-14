@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -13,6 +13,9 @@ AI-powered instant search for WordPress & WooCommerce with typo tolerance and re
 
 SearchJet delivers AI-powered instant search for WordPress and WooCommerce with millisecond performance and intelligent relevance scoring.
 
+**🎉 Forever Free Plan Available!**
+Get started with SearchJet's generous free tier that includes 1,000 monthly searches and 200 indexed pages - perfect for most WordPress sites!
+
 **Key Features:**
 
 * **Lightning-Fast Search** - Instant AJAX results with typo tolerance
@@ -21,12 +24,14 @@ SearchJet delivers AI-powered instant search for WordPress and WooCommerce with 
 * **Customizable UI** - Multiple themes, colors, and display options with live preview
 * **Smart Indexing** - Auto-sync with content updates and exclusion rules
 * **Developer Friendly** - REST API, webhooks, and automation framework
+* **Forever Free** - No time limits, no credit card required
 
 **Perfect For:**
 * E-commerce stores needing fast product search
 * Content sites with large libraries
 * Developers requiring search APIs
 * Sites needing search analytics
+* Anyone wanting better search without monthly fees
 
 **Advanced Features:**
 * AI-enhanced relevance scoring
@@ -36,7 +41,7 @@ SearchJet delivers AI-powered instant search for WordPress and WooCommerce with 
 * Mobile-optimized interface
 * SEO-friendly implementation
 
-🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Documentation](https://searchjetengine.com/docs) | 💼 [Pricing](https://searchjetengine.com/pricing)
+🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Documentation](https://searchjetengine.com/docs)
 
 == Privacy ==
 
@@ -100,6 +105,12 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.3.2 =
+* New search-results dropdown with improved design
+* Added product Category, Stock, On-backorder and Price on Dropdown with vibrant UI
+* Compatible with Dark background
+
 = 1.3.1 =
 * Enhanced search input detection for popular WordPress themes (Astra, OceanWP, Kadence, GeneratePress, Neve, Hestia, Storefront)
 * Added support for premium themes (Divi, Avada, Enfold, BeTheme, Flatsome, WoodMart, Porto, The7, Salient, Bridge, Jupiter, Uncode, Total)
