@@ -8,29 +8,6 @@
     min-height: calc(100vh - 32px);
 }
 
-.searchjet-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 24px 32px;
-    margin: 0;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-
-.searchjet-header h1 {
-    margin: 0;
-    font-size: 28px;
-    font-weight: 600;
-    color: white;
-}
-
-.searchjet-header .subtitle {
-    margin: 15px 0 0;
-    opacity: 0.9;
-    font-size: 16px;
-    font-weight: 400;
-    color: #111;
-}
-
 .searchjet-content {
     padding: 32px;
     max-width: 1200px;
@@ -1735,7 +1712,7 @@
 
 /* === Setup Wizard Styles === */
 .searchjet-setup-banner {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #152A53 0%, #764ba2 100%);
     color: white;
     border-radius: 12px;
     padding: 32px;

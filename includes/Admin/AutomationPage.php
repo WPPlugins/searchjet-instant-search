@@ -76,7 +76,12 @@ class AutomationPage
         if (strpos((string) $hook, 'searchjet-automations') === false && (empty($_GET['page']) || $_GET['page'] !== 'searchjet-automations')) {
             return;
         }
-
+        wp_enqueue_style(
+            'searchjet-admin-tailwind',
+            SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
+            [],
+            '1.0.0'
+        );
         wp_enqueue_style(
             'searchjet-admin-automations',
             plugin_dir_url(dirname(__DIR__)) . 'assets/css/automations.css',
@@ -157,9 +162,11 @@ class AutomationPage
         $builtin = class_exists(AutomationsRegistry::class) ? AutomationsRegistry::all() : [];
         ?>
         <div class="searchjet-admin-wrap">
-            <div class="searchjet-header">
-                <h1><?php _e('Automations', 'searchjet'); ?></h1>
-                <div class="subtitle"><?php _e('Intelligent search optimization and automated improvements', 'searchjet'); ?></div>
+            <div class="searchjet-header bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
+            <div class="max-w-6xl mx-auto flex items-center justify-between">    
+            <h1 class="text-3xl text-white mb-1"><?php _e('Automations', 'searchjet'); ?></h1>
+                <div class="subtitle text-blue-100 text-xl"><?php _e('Intelligent search optimization and automated improvements', 'searchjet'); ?></div>
+            </div>
             </div>
 
             <div class="searchjet-content">

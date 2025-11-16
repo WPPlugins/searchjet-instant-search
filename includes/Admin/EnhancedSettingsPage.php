@@ -428,21 +428,24 @@ class EnhancedSettingsPage {
                             <h2><?php _e('API Connection', 'searchjet'); ?></h2>
                             
                             <div class="searchjet-form-group">
-                                <label for="searchjet_hosted_api_key"><?php _e('SearchJet Private Key', 'searchjet'); ?></label>
+                                <label for="searchjet_hosted_api_key"><?php _e('SearchJet API Key', 'searchjet'); ?></label>
                                 <div class="searchjet-api-key-group">
                                     <input type="password" 
                                            id="searchjet_hosted_api_key" 
                                            name="searchjet_hosted_api_key" 
                                            value="<?php echo esc_attr($api_key); ?>" 
                                            class="searchjet-input"
-                                           placeholder="<?php _e('Enter your private key', 'searchjet'); ?>">
+                                           placeholder="<?php _e('Enter your API key from SearchJet dashboard', 'searchjet'); ?>">
                                     <button type="button" class="searchjet-api-key-toggle" data-show="👁️" data-hide="🙈">
                                         👁️
                                     </button>
                                 </div>
-                                <div class="description">
-                                    <?php _e('Enter your private key from the SearchJet dashboard.', 'searchjet'); ?>
-                                </div>
+                                <?php if (empty($api_key)): ?>
+                                    <div class="description">
+                                        <?php _e('Get your API key from your SearchJet dashboard. This connects your WordPress site to SearchJet\'s search engine.', 'searchjet'); ?>
+                                        <a href="https://app.searchjetengine.com/dashboard" target="_blank" style="margin-left: 8px;"><?php _e('Get API Key →', 'searchjet'); ?></a>
+                                    </div>
+                                <?php endif; ?>
                             </div>
 
                             <?php if (!$api_key): ?>
@@ -794,38 +797,52 @@ class EnhancedSettingsPage {
                             <div class="searchjet-docs-content">
                                 <!-- Overview Tab -->
                                 <div id="docs-overview" class="searchjet-docs-section active">
-                                    <h3><?php _e('What is SearchJet?', 'searchjet'); ?></h3>
-                                    <p><?php _e('SearchJet is an AI-powered instant search plugin for WordPress and WooCommerce that provides blazing-fast, typo-tolerant search functionality with real-time analytics, automation capabilities, and AI agents.', 'searchjet'); ?></p>
+                                    <h3><?php _e('How SearchJet Works', 'searchjet'); ?></h3>
+                                    <p><?php _e('SearchJet transforms your content into a fast, intelligent search experience in three simple steps.', 'searchjet'); ?></p>
                                     
-                                    <h4><?php _e('Key Features', 'searchjet'); ?></h4>
-                                    <div class="searchjet-feature-grid">
-                                        <div class="searchjet-feature-card">
-                                            <div class="searchjet-feature-icon">⚡</div>
-                                            <h5><?php _e('Instant Search', 'searchjet'); ?></h5>
-                                            <p><?php _e('Lightning-fast search results as users type', 'searchjet'); ?></p>
+                                    <div class="searchjet-how-it-works">
+                                        <div class="searchjet-step-card">
+                                            <div class="searchjet-step-icon">🔍</div>
+                                            <h4><?php _e('1. Indexing Your Content', 'searchjet'); ?></h4>
+                                            <p><?php _e('When you install SearchJet, we automatically:', 'searchjet'); ?></p>
+                                            <ul>
+                                                <li><?php _e('Crawl your WordPress content (posts, pages, products)', 'searchjet'); ?></li>
+                                                <li><?php _e('Extract and structure your data', 'searchjet'); ?></li>
+                                                <li><?php _e('Build a search-optimized index', 'searchjet'); ?></li>
+                                                <li><?php _e('Keep everything updated in real-time', 'searchjet'); ?></li>
+                                            </ul>
                                         </div>
-                                        <div class="searchjet-feature-card">
-                                            <div class="searchjet-feature-icon">🧠</div>
-                                            <h5><?php _e('AI-Powered', 'searchjet'); ?></h5>
-                                            <p><?php _e('Intelligent search with typo tolerance and semantic understanding', 'searchjet'); ?></p>
+                                        
+                                        <div class="searchjet-step-card">
+                                            <div class="searchjet-step-icon">🤖</div>
+                                            <h4><?php _e('2. Processing Searches', 'searchjet'); ?></h4>
+                                            <p><?php _e('When a user searches, SearchJet:', 'searchjet'); ?></p>
+                                            <ul>
+                                                <li><?php _e('Understands the meaning behind queries', 'searchjet'); ?></li>
+                                                <li><?php _e('Corrects spelling mistakes automatically', 'searchjet'); ?></li>
+                                                <li><?php _e('Ranks results by relevance using AI', 'searchjet'); ?></li>
+                                                <li><?php _e('Returns results in milliseconds', 'searchjet'); ?></li>
+                                            </ul>
                                         </div>
-                                        <div class="searchjet-feature-card">
-                                            <div class="searchjet-feature-icon">📊</div>
-                                            <h5><?php _e('Analytics', 'searchjet'); ?></h5>
-                                            <p><?php _e('Detailed search analytics and performance insights', 'searchjet'); ?></p>
-                                        </div>
-                                        <div class="searchjet-feature-card">
-                                            <div class="searchjet-feature-icon">🔧</div>
-                                            <h5><?php _e('Automations', 'searchjet'); ?></h5>
-                                            <p><?php _e('Automated optimization and intelligent improvements', 'searchjet'); ?></p>
+                                        
+                                        <div class="searchjet-step-card">
+                                            <div class="searchjet-step-icon">🎯</div>
+                                            <h4><?php _e('3. Displaying Results', 'searchjet'); ?></h4>
+                                            <p><?php _e('Results appear instantly with:', 'searchjet'); ?></p>
+                                            <ul>
+                                                <li><?php _e('Typo-tolerant matching', 'searchjet'); ?></li>
+                                                <li><?php _e('Relevant highlighted text', 'searchjet'); ?></li>
+                                                <li><?php _e('Smart filtering options', 'searchjet'); ?></li>
+                                                <li><?php _e('Mobile-optimized interface', 'searchjet'); ?></li>
+                                            </ul>
                                         </div>
                                     </div>
 
                                     <h4><?php _e('Getting Started', 'searchjet'); ?></h4>
                                     <ol class="searchjet-steps">
-                                        <li><?php _e('Connect your site to SearchJet using the API key', 'searchjet'); ?></li>
-                                        <li><?php _e('Configure your search settings and exclusions', 'searchjet'); ?></li>
+                                        <li><?php _e('Connect your site to SearchJet using your private key', 'searchjet'); ?></li>
                                         <li><?php _e('Run the initial content indexing', 'searchjet'); ?></li>
+                                        <li><?php _e('Configure your search settings and exclusions', 'searchjet'); ?></li>
                                         <li><?php _e('Customize the search UI to match your theme', 'searchjet'); ?></li>
                                         <li><?php _e('Monitor performance through the analytics dashboard', 'searchjet'); ?></li>
                                     </ol>
@@ -1889,9 +1906,11 @@ class EnhancedSettingsPage {
         
         ?>
         <div class="searchjet-admin-wrap">
-            <div class="searchjet-header">
-                <h1><?php _e('Analytics', 'searchjet'); ?></h1>
-                <div class="subtitle"><?php _e('Search performance insights and usage statistics', 'searchjet'); ?></div>
+            <div class="searchjet-header bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
+            <div class="max-w-6xl mx-auto flex items-center justify-between">    
+            <h1 class="text-3xl text-white mb-1"><?php _e('Analytics', 'searchjet'); ?></h1>
+                <div class="subtitle text-blue-100 text-xl"><?php _e('Search performance insights and usage statistics', 'searchjet'); ?></div>
+            </div>
             </div>
 
             <div class="searchjet-content">

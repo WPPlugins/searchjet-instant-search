@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.3.2
+Stable tag: 1.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,10 +11,27 @@ AI-powered instant search for WordPress & WooCommerce with typo tolerance and re
 
 == Description ==
 
-SearchJet delivers AI-powered instant search for WordPress and WooCommerce with millisecond performance and intelligent relevance scoring.
+🔎 [SearchJet Engine](https://searchjetengine.com/) transforms your WordPress content into a fast, intelligent search experience that your visitors will love.
 
 **🎉 Forever Free Plan Available!**
-Get started with SearchJet's generous free tier that includes 1,000 monthly searches and 200 indexed pages - perfect for most WordPress sites!
+Get started with SearchJet's generous free tier that includes 10,000 monthly searches and up to 1,000 indexed pages - perfect for most WordPress sites!
+
+**How SearchJet Works:**
+
+🔍 **1. Indexing Your Content**
+* Automatically crawls your WordPress content (posts, pages, products)
+* Extracts and structures your data for optimal search performance
+* Builds a search-optimized index that updates in real-time
+
+🤖 **2. Processing Searches**
+* Understands the meaning behind user queries with AI
+* Corrects spelling mistakes automatically
+* Ranks results by relevance and returns them in milliseconds
+
+🎯 **3. Displaying Results**
+* Shows typo-tolerant matching with highlighted text
+* Provides smart filtering and mobile-optimized interface
+* Delivers instant results as users type
 
 **Key Features:**
 
@@ -24,7 +41,7 @@ Get started with SearchJet's generous free tier that includes 1,000 monthly sear
 * **Customizable UI** - Multiple themes, colors, and display options with live preview
 * **Smart Indexing** - Auto-sync with content updates and exclusion rules
 * **Developer Friendly** - REST API, webhooks, and automation framework
-* **Forever Free** - No time limits, no credit card required
+* **Forever Free** - 10,000 searches/month, 1,000 pages, no credit card required
 
 **Perfect For:**
 * E-commerce stores needing fast product search
@@ -41,7 +58,7 @@ Get started with SearchJet's generous free tier that includes 1,000 monthly sear
 * Mobile-optimized interface
 * SEO-friendly implementation
 
-🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Documentation](https://searchjetengine.com/docs)
+🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Documentation](https://searchjetengine.com/docs/guides/get-started/what-is-searchjet/)
 
 == Privacy ==
 
@@ -105,6 +122,11 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.3.3 =
+* Improved API Key card to show description only when API key is empty
+* Enhanced "Get Started with SearchJet" card with modern emerald-to-blue gradient design
+* Better visual hierarchy and styling for setup experience
 
 = 1.3.2 =
 * New search-results dropdown with improved design
