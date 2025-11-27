@@ -42,7 +42,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // Use shared helpers
-    const { handleSearchAnalytics, renderProductHit, renderPageHit, groupItems, escapeHtml, formatCurrency } = SearchJetHelpers;
+    const { handleSearchAnalytics, renderProductHit, renderPageHit, groupItems, escapeHtml, formatCurrency, attachClickTracking } = SearchJetHelpers;
 
     // Create SearchJet Connect instance
     const searchJet = new SearchJet({
@@ -105,7 +105,8 @@ document.addEventListener('DOMContentLoaded', function () {
             templates: {
                 item: (hit) => {
                     const isProduct = hit.type === 'product' || (hit.url && hit.url.includes('/product/'));
-                    return isProduct ? renderProductHit(hit) : renderPageHit(hit);
+                    const position = hit._position || 0;
+                    return isProduct ? renderProductHit(hit, position) : renderPageHit(hit, position);
                 },
                 empty: () => `<div class="searchjet-no-results"><em>No results found.</em></div>`,
                 footer: (results) => {
@@ -120,7 +121,14 @@ document.addEventListener('DOMContentLoaded', function () {
             transformItems: (items) => {
                 const query = search.helper.state.query;
                 handleSearchAnalytics(query, items);
-                return groupItems(items);
+                const grouped = groupItems(items);
+
+                // Attach click tracking after render
+                setTimeout(() => {
+                    attachClickTracking(resultsContainer, query);
+                }, 100);
+
+                return grouped;
             }
         })
     );

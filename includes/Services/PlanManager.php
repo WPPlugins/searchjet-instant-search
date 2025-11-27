@@ -1,0 +1,406 @@
+<?php
+namespace SearchJet\Services;
+
+use SearchJet\API\SearchJetRemoteClient;
+
+/**
+ * Plan Manager - Single Source of Truth from SearchJet Backend
+ *
+ * All plan limits and features come from the client-info endpoint.
+ * This prevents tampering and ensures consistency with the backend.
+ */
+class PlanManager {
+
+    /**
+     * Cache duration for plan info (5 minutes)
+     */
+    private const CACHE_DURATION = 300; // 5 minutes
+
+    /**
+     * Get current client info from SearchJet backend
+     *
+     * @param bool $force_refresh Force refresh from API
+     * @return array|null Client info or null if unavailable
+     */
+    public static function getClientInfo($force_refresh = false) {
+        return SearchJetRemoteClient::fetchClientInfo(null, $force_refresh);
+    }
+
+    /**
+     * Get current plan name
+     *
+     * @return string Plan name (free, pro, growth, enterprise)
+     */
+    public static function getCurrentPlan() {
+        $client_info = self::getClientInfo();
+        return $client_info['plan'] ?? 'free';
+    }
+
+    /**
+     * Get plan limits from backend (cached)
+     *
+     * @return array Plan limits
+     */
+    public static function getPlanLimits() {
+        $client_info = self::getClientInfo();
+
+        if (!$client_info || !isset($client_info['plan_limits'])) {
+            // Fallback to free plan defaults if backend unavailable
+            return self::getFreePlanDefaults();
+        }
+
+        return $client_info['plan_limits'];
+    }
+
+    /**
+     * Check if a feature is available in current plan
+     *
+     * @param string $feature Feature key
+     * @return bool
+     */
+    public static function hasFeature($feature) {
+        $limits = self::getPlanLimits();
+
+        switch ($feature) {
+            case 'ai_answers':
+                return isset($limits['ai_answers_per_month']) && $limits['ai_answers_per_month'] > 0;
+
+            case 'semantic_search':
+                return !empty($limits['semantic_search']);
+
+            case 'priority_support':
+                return !empty($limits['priority_support']);
+
+            case 'multisite':
+                $multisite_limit = $limits['multisite_support'] ?? 0;
+                return $multisite_limit === -1 || $multisite_limit > 0;
+
+            default:
+                return isset($limits[$feature]);
+        }
+    }
+
+    /**
+     * Get limit value for a feature
+     *
+     * @param string $feature Feature key with _per_month or _per_day suffix
+     * @return int Limit (-1 = unlimited, 0 = none)
+     */
+    public static function getLimit($feature) {
+        $limits = self::getPlanLimits();
+        return $limits[$feature] ?? 0;
+    }
+
+    /**
+     * Get current usage for a feature
+     *
+     * @param string $feature Feature key (ai_answers, search_queries, etc.)
+     * @return int Current usage
+     */
+    public static function getUsage($feature) {
+        $period = date('Y-m'); // Monthly period
+
+        switch ($feature) {
+            case 'ai_answers':
+                return (int) get_option("searchjet_usage_{$feature}_{$period}", 0);
+
+            case 'search_queries':
+                return (int) get_option("searchjet_usage_{$feature}_{$period}", 0);
+
+            case 'indexed_pages':
+                return SearchJetRemoteClient::fetchDocumentCount() ?? 0;
+
+            default:
+                return 0;
+        }
+    }
+
+    /**
+     * Increment usage counter for a feature
+     *
+     * @param string $feature Feature key
+     * @param int $amount Amount to increment (default: 1)
+     * @return int New usage value
+     */
+    public static function incrementUsage($feature, $amount = 1) {
+        $period = date('Y-m');
+        $key = "searchjet_usage_{$feature}_{$period}";
+        $current = (int) get_option($key, 0);
+        $new_value = $current + $amount;
+
+        update_option($key, $new_value, false); // Don't autoload usage counters
+
+        return $new_value;
+    }
+
+    /**
+     * Check if quota is exceeded for a feature
+     *
+     * @param string $feature Feature key
+     * @return bool True if quota exceeded
+     */
+    public static function quotaExceeded($feature) {
+        $feature_key = $feature . '_per_month';
+        $limit = self::getLimit($feature_key);
+
+        // -1 means unlimited
+        if ($limit === -1) {
+            return false;
+        }
+
+        // 0 means feature not available
+        if ($limit === 0) {
+            return true;
+        }
+
+        $usage = self::getUsage($feature);
+        return $usage >= $limit;
+    }
+
+    /**
+     * Get remaining quota for a feature
+     *
+     * @param string $feature Feature key
+     * @return int Remaining (-1 = unlimited)
+     */
+    public static function getRemaining($feature) {
+        $feature_key = $feature . '_per_month';
+        $limit = self::getLimit($feature_key);
+
+        if ($limit === -1) {
+            return -1; // Unlimited
+        }
+
+        $usage = self::getUsage($feature);
+        return max(0, $limit - $usage);
+    }
+
+    /**
+     * Get usage percentage for a feature
+     *
+     * @param string $feature Feature key
+     * @return float Percentage (0-100), or -1 if unlimited
+     */
+    public static function getUsagePercentage($feature) {
+        $feature_key = $feature . '_per_month';
+        $limit = self::getLimit($feature_key);
+
+        if ($limit === -1 || $limit === 0) {
+            return -1;
+        }
+
+        $usage = self::getUsage($feature);
+        return min(100, ($usage / $limit) * 100);
+    }
+
+    /**
+     * Get all features with their status
+     *
+     * @return array Features array with usage and limits
+     */
+    public static function getAllFeatures() {
+        $limits = self::getPlanLimits();
+        $plan = self::getCurrentPlan();
+
+        $features = [];
+
+        // Search Queries
+        if (isset($limits['search_queries_per_month'])) {
+            $features['search_queries'] = [
+                'name' => 'Search Queries',
+                'key' => 'search_queries',
+                'limit' => $limits['search_queries_per_month'],
+                'used' => self::getUsage('search_queries'),
+                'remaining' => self::getRemaining('search_queries'),
+                'percentage' => self::getUsagePercentage('search_queries'),
+                'unlimited' => $limits['search_queries_per_month'] === -1,
+                'available' => true,
+            ];
+        }
+
+        // Indexed Pages
+        if (isset($limits['max_indexed_pages'])) {
+            $features['indexed_pages'] = [
+                'name' => 'Indexed Pages',
+                'key' => 'indexed_pages',
+                'limit' => $limits['max_indexed_pages'],
+                'used' => self::getUsage('indexed_pages'),
+                'remaining' => self::getRemaining('indexed_pages'),
+                'percentage' => self::getUsagePercentage('indexed_pages'),
+                'unlimited' => $limits['max_indexed_pages'] === -1,
+                'available' => true,
+            ];
+        }
+
+        // AI Answers
+        if (isset($limits['ai_answers_per_month'])) {
+            $features['ai_answers'] = [
+                'name' => 'AI Answers',
+                'key' => 'ai_answers',
+                'limit' => $limits['ai_answers_per_month'],
+                'used' => self::getUsage('ai_answers'),
+                'remaining' => self::getRemaining('ai_answers'),
+                'percentage' => self::getUsagePercentage('ai_answers'),
+                'unlimited' => $limits['ai_answers_per_month'] === -1,
+                'available' => true,
+                'quota_exceeded' => self::quotaExceeded('ai_answers'),
+            ];
+        } else {
+            // Feature not available in plan
+            $features['ai_answers'] = [
+                'name' => 'AI Answers',
+                'key' => 'ai_answers',
+                'available' => false,
+                'required_plan' => 'pro',
+            ];
+        }
+
+        // Semantic Search
+        $features['semantic_search'] = [
+            'name' => 'Semantic Search',
+            'key' => 'semantic_search',
+            'available' => !empty($limits['semantic_search']),
+            'required_plan' => empty($limits['semantic_search']) ? 'pro' : null,
+        ];
+
+        // Priority Support
+        $features['priority_support'] = [
+            'name' => 'Priority Support',
+            'key' => 'priority_support',
+            'available' => !empty($limits['priority_support']),
+            'sla_hours' => $limits['support_sla_hours'] ?? 48,
+            'required_plan' => empty($limits['priority_support']) ? 'pro' : null,
+        ];
+
+        // Analytics Retention
+        if (isset($limits['analytics_retention_days'])) {
+            $features['analytics_retention'] = [
+                'name' => 'Analytics Retention',
+                'key' => 'analytics_retention',
+                'limit' => $limits['analytics_retention_days'],
+                'display' => self::formatDays($limits['analytics_retention_days']),
+                'unlimited' => $limits['analytics_retention_days'] === -1,
+                'available' => true,
+            ];
+        }
+
+        return $features;
+    }
+
+    /**
+     * Get minimum required plan for a feature
+     *
+     * @param string $feature Feature key
+     * @return string|null Plan name or null if available in current plan
+     */
+    public static function getRequiredPlan($feature) {
+        if (self::hasFeature($feature)) {
+            return null;
+        }
+
+        // Map features to minimum required plan
+        $feature_plans = [
+            'semantic_search' => 'pro',
+            'ai_answers' => 'free', // Available from free tier
+            'priority_support' => 'pro',
+        ];
+
+        return $feature_plans[$feature] ?? 'pro';
+    }
+
+    /**
+     * Get upgrade URL for plan comparison
+     *
+     * @return string URL to pricing page
+     */
+    public static function getUpgradeUrl() {
+        $client_info = self::getClientInfo();
+        $site_id = $client_info['site_id'] ?? '';
+
+        // Link to SearchJet dashboard pricing with site context
+        return 'https://app.searchjetengine.com/pricing?site=' . urlencode($site_id);
+    }
+
+    /**
+     * Format days (-1 = unlimited)
+     *
+     * @param int $days Number of days
+     * @return string Formatted string
+     */
+    private static function formatDays($days) {
+        if ($days === -1) {
+            return 'Unlimited';
+        }
+        return $days . ' ' . _n('day', 'days', $days, 'searchjet');
+    }
+
+    /**
+     * Fallback free plan defaults (used when backend unavailable)
+     *
+     * @return array Default free plan limits
+     */
+    private static function getFreePlanDefaults() {
+        return [
+            'search_queries_per_month' => 10000,
+            'max_indexed_pages' => 1000,
+            'max_api_keys_per_site' => 1, // One API key per site
+            'analytics_retention_days' => 7,
+            'reindexing_per_day' => 1,
+            'api_access' => 'shared',
+            'support' => 'community',
+            'support_sla_hours' => 48,
+            'multisite_support' => 1,
+            'priority_support' => false,
+            'semantic_search' => false,
+            'ai_answers_per_month' => 50,
+        ];
+    }
+
+    /**
+     * Clear cached plan info
+     */
+    public static function clearCache() {
+        $api_key = get_option('searchjet_hosted_api_key', '');
+        if ($api_key) {
+            $cache_key = 'searchjet_client_info_' . md5($api_key);
+            delete_transient($cache_key);
+        }
+        delete_option('searchjet_client_info');
+    }
+
+    /**
+     * Get plan display name
+     *
+     * @param string|null $plan Plan key (null = current plan)
+     * @return string Display name
+     */
+    public static function getPlanDisplayName($plan = null) {
+        $plan = $plan ?? self::getCurrentPlan();
+
+        $names = [
+            'free' => __('Free', 'searchjet'),
+            'pro' => __('Pro', 'searchjet'),
+            'growth' => __('Growth', 'searchjet'),
+            'enterprise' => __('Enterprise', 'searchjet'),
+        ];
+
+        return $names[$plan] ?? ucfirst($plan);
+    }
+
+    /**
+     * Check if current plan can upgrade to target plan
+     *
+     * @param string $target_plan Target plan
+     * @return bool
+     */
+    public static function canUpgradeTo($target_plan) {
+        $current = self::getCurrentPlan();
+
+        $hierarchy = ['free' => 0, 'pro' => 1, 'growth' => 2, 'enterprise' => 3];
+
+        $current_level = $hierarchy[$current] ?? 0;
+        $target_level = $hierarchy[$target_plan] ?? 0;
+
+        return $target_level > $current_level;
+    }
+}

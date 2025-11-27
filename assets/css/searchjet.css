@@ -891,3 +891,128 @@ h2.searchjet-page-title {
 #searchjet-results .searchjet-group-title {
 	padding: 0.5rem !important;
 }
+
+/* AI Answer Styles */
+.searchjet-ai-answer {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.25);
+}
+
+.searchjet-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.searchjet-ai-badge svg {
+  width: 14px;
+  height: 14px;
+  animation: sparkle 2s ease-in-out infinite;
+}
+
+@keyframes sparkle {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+.searchjet-ai-content {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  font-weight: 400;
+}
+
+.searchjet-ai-disclaimer {
+  font-size: 11px;
+  opacity: 0.8;
+  font-style: italic;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+/* AI Loading State */
+.searchjet-ai-loading {
+  background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ee 100%);
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.searchjet-ai-loading .searchjet-ai-badge {
+  background: rgba(0, 0, 0, 0.05);
+  color: #333;
+}
+
+.searchjet-ai-skeleton {
+  margin-top: 12px;
+}
+
+.searchjet-skeleton-line {
+  height: 12px;
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+  margin-bottom: 8px;
+}
+
+.searchjet-skeleton-line.short {
+  width: 70%;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+/* AI Upgrade Message */
+.searchjet-ai-upgrade {
+  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  border: 2px dashed #667eea;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+.searchjet-ai-upgrade .searchjet-ai-badge {
+  background: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+}
+
+.searchjet-ai-upgrade .searchjet-ai-content {
+  color: #333;
+  margin: 12px 0 16px 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.searchjet-upgrade-button {
+  display: inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.searchjet-upgrade-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  color: white;
+  text-decoration: none;
+}

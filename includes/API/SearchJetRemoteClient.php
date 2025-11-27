@@ -271,4 +271,527 @@ class SearchJetRemoteClient {
         $code = wp_remote_retrieve_response_code($response);
         return $code === 200;
     }
+
+    /**
+     * Records click analytics to the SearchJet API.
+     *
+     * @param array $click_data Click event data
+     * @return bool True on success, false on failure
+     */
+    public static function recordClickAnalytics($click_data) {
+        $url = self::getApiBaseUrl() . '/v1/analytics/click';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return false;
+        }
+
+        $response = wp_remote_post($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'body'    => json_encode($click_data),
+            'timeout' => 10,
+        ]);
+
+        if (is_wp_error($response)) {
+            return false;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        return $code === 200;
+    }
+
+    /**
+     * Performs a search with optional AI answer generation.
+     *
+     * @param string $query Search query
+     * @param array $params Additional parameters (limit, page, ai_answer, etc.)
+     * @return array|null Search results or null on failure
+     */
+    public static function search($query, $params = []) {
+        $url = self::getApiBaseUrl() . '/v1/search';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        // Build query parameters
+        $query_params = [
+            'q' => $query,
+            'limit' => $params['limit'] ?? 20,
+            'page' => $params['page'] ?? 1,
+        ];
+
+        // Add AI answer parameter if requested
+        if (isset($params['ai_answer']) && $params['ai_answer']) {
+            $query_params['ai_answer'] = 'true';
+        }
+
+        // Add attributes if specified
+        if (isset($params['attributes']) && is_array($params['attributes'])) {
+            foreach ($params['attributes'] as $attr) {
+                $query_params['attributes'][] = $attr;
+            }
+        }
+
+        $url_with_params = add_query_arg($query_params, $url);
+
+        $response = wp_remote_get($url_with_params, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 30, // Longer timeout for AI processing
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get available subscription plans from the backend.
+     * Used to dynamically display pricing in the plugin UI.
+     *
+     * @return array|null Array of plans or null on failure
+     */
+    public static function getPlans() {
+        $url = self::getApiBaseUrl() . '/v1/plans';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 15,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get subscription status for the current site.
+     *
+     * @return array|null Subscription status or null on failure
+     */
+    public static function getSubscriptionStatus() {
+        $url = self::getApiBaseUrl() . '/v1/subscription/status';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 15,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get system status.
+     *
+     * @return array|null System status or null on failure
+     */
+    public static function getSystemStatus() {
+        $url = self::getApiBaseUrl() . '/v1/status';
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 10,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get API key information (debug endpoint).
+     *
+     * @return array|null Key info or null on failure
+     */
+    public static function getKeyInfo() {
+        $url = self::getApiBaseUrl() . '/v1/site/key-info';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 10,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Generate AI answer or summary.
+     *
+     * @param string $prompt The prompt/question for AI
+     * @param array $context Optional context documents
+     * @return array|null Response with answer or generation ID
+     */
+    public static function generateAI($prompt, $context = []) {
+        $url = self::getApiBaseUrl() . '/v1/ai/generate';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $payload = ['prompt' => $prompt];
+        if (!empty($context)) {
+            $payload['context'] = $context;
+        }
+
+        $response = wp_remote_post($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'body'    => json_encode($payload),
+            'timeout' => 30,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200 && $code !== 202) {
+            return [
+                'success' => false,
+                'message' => 'AI generation failed',
+                'code' => $code,
+            ];
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get AI generation status.
+     *
+     * @param string $generation_id The generation ID
+     * @return array|null Status information or null on failure
+     */
+    public static function getAIStatus($generation_id) {
+        $url = self::getApiBaseUrl() . '/v1/ai/status/' . $generation_id;
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 10,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Trigger web scraping for a URL.
+     *
+     * @param string $url URL to scrape
+     * @param array $options Scraping options
+     * @return array|null Response or null on failure
+     */
+    public static function triggerScrape($url, $options = []) {
+        $endpoint = self::getApiBaseUrl() . '/v1/scrape/trigger';
+
+        if (empty($endpoint) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $payload = array_merge(['url' => $url], $options);
+
+        $response = wp_remote_post($endpoint, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'body'    => json_encode($payload),
+            'timeout' => 30,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200 && $code !== 202) {
+            return [
+                'success' => false,
+                'message' => 'Scraping trigger failed',
+                'code' => $code,
+            ];
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get web scraping status.
+     *
+     * @return array|null Scraping status or null on failure
+     */
+    public static function getScrapeStatus() {
+        $url = self::getApiBaseUrl() . '/v1/scrape/status';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 10,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get scraped pages.
+     *
+     * @param array $params Query parameters (limit, offset, etc.)
+     * @return array|null Pages data or null on failure
+     */
+    public static function getScrapePages($params = []) {
+        $url = self::getApiBaseUrl() . '/v1/scrape/pages';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        if (!empty($params)) {
+            $url = add_query_arg($params, $url);
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 15,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Update scraper settings.
+     *
+     * @param array $settings Scraper settings
+     * @return array|null Response or null on failure
+     */
+    public static function updateScrapeSettings($settings) {
+        $url = self::getApiBaseUrl() . '/v1/scrape/settings';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_post($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'body'    => json_encode($settings),
+            'timeout' => 15,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return [
+                'success' => false,
+                'message' => 'Settings update failed',
+                'code' => $code,
+            ];
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
 }

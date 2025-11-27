@@ -13,7 +13,6 @@ namespace SearchJet\Services;
 class MeilisearchClient {
     private $apiKey;
     private $hostUrl;
-    private $indexName;
 
     /**
      * Initialize the SaaSClient with API credentials from WordPress options.
@@ -73,7 +72,6 @@ class MeilisearchClient {
             'timeout' => 15,
         ]);
 
-        //error_log('[SearchJet] indexPost response: ' . print_r($response, true));
         if (is_wp_error($response)) {
             error_log('[SearchJet] wp_remote_post error during indexPost: ' . $response->get_error_message());
         } else {
@@ -94,11 +92,6 @@ class MeilisearchClient {
     public function deletePost($post_id, $post_type) {
         $url = $this->hostUrl . '/v1/index/delete';
 
-        if (!$this->indexName) {
-            // error_log('[SearchJet] No index name set, skipping delete.');
-            return;
-        }
-
         $response = wp_remote_request($url, [
             'method'  => 'DELETE',
             'headers' => [
@@ -112,11 +105,11 @@ class MeilisearchClient {
         ]);
 
         if (is_wp_error($response)) {
-            // error_log('[SearchJet] wp_remote_request error during deletePost: ' . $response->get_error_message());
+            error_log('[SearchJet] wp_remote_request error during deletePost: ' . $response->get_error_message());
         } else {
             $http_code = wp_remote_retrieve_response_code($response);
             if ($http_code < 200 || $http_code >= 300) {
-                // error_log('[SearchJet] Unexpected HTTP code ' . $http_code . ' during deletePost: ' . wp_remote_retrieve_body($response));
+                error_log('[SearchJet] Unexpected HTTP code ' . $http_code . ' during deletePost: ' . wp_remote_retrieve_body($response));
             }
         }
     }
@@ -150,7 +143,7 @@ class MeilisearchClient {
             }
 
             $item = [
-                'id'          => $post->ID,
+                'id'          => 'post-' . $post->ID,
                 'title'       => $post->post_title,
                 'content'     => wp_strip_all_tags($post->post_content),
                 'type'        => $post->post_type,
@@ -213,8 +206,6 @@ class MeilisearchClient {
         $response_body = wp_remote_retrieve_body($response);
         $data = json_decode($response_body, true);
 
-        //error_log('[SearchJet bulkIndexPosts] API Response: ' . print_r($response, true));
-
         if (is_wp_error($response)) {
             return [
                 'count' => 0,
@@ -223,6 +214,32 @@ class MeilisearchClient {
         }
 
         $http_code = wp_remote_retrieve_response_code($response);
+
+        // Handle quota exceeded error (429)
+        if ($http_code === 429) {
+            $error_message = $data['message'] ?? 'Document limit exceeded.';
+            $quota_info = '';
+
+            if (isset($data['quota'])) {
+                $quota = $data['quota'];
+                $quota_info = sprintf(
+                    ' Your plan allows %d documents. Current: %d, Requested: %d, Available: %d.',
+                    $quota['limit'] ?? 0,
+                    $quota['current'] ?? 0,
+                    $quota['requested'] ?? 0,
+                    $quota['available'] ?? 0
+                );
+            }
+
+            return [
+                'count' => 0,
+                'message' => $error_message . $quota_info,
+                'error' => 'quota_exceeded',
+                'quota' => $data['quota'] ?? null,
+                'upgrade_url' => $data['upgrade_url'] ?? null,
+            ];
+        }
+
         if ($http_code < 200 || $http_code >= 300) {
             return [
                 'count' => 0,
@@ -234,6 +251,47 @@ class MeilisearchClient {
             'count' => count($payload),
             'message' => $data['message'] ?? 'Indexed ' . count($payload) . ' documents.',
             'was_cleared' => $data['was_cleared'] ?? false,
+        ];
+    }
+
+    /**
+     * Get the count of documents in the index.
+     *
+     * @return array Response with document count or error message.
+     */
+    public function countDocuments() {
+        $url = $this->hostUrl . '/v1/index/count';
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . $this->apiKey,
+                'Content-Type'  => 'application/json',
+            ],
+            'timeout' => 10,
+        ]);
+
+        if (is_wp_error($response)) {
+            return [
+                'success' => false,
+                'message' => 'Request failed: ' . $response->get_error_message(),
+            ];
+        }
+
+        $http_code = wp_remote_retrieve_response_code($response);
+        $response_body = wp_remote_retrieve_body($response);
+        $data = json_decode($response_body, true);
+
+        if ($http_code < 200 || $http_code >= 300) {
+            return [
+                'success' => false,
+                'message' => 'Error: ' . ($data['message'] ?? $response_body),
+            ];
+        }
+
+        return [
+            'success' => true,
+            'count' => $data['count'] ?? 0,
+            'message' => $data['message'] ?? 'Document count retrieved successfully.',
         ];
     }
 

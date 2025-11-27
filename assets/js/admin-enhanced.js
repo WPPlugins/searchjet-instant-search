@@ -96,13 +96,17 @@
         toggleApiKeyVisibility: function() {
             const $input = $('#searchjet_hosted_api_key');
             const $toggle = $(this);
+            const $eyeOpen = $toggle.find('.searchjet-eye-open');
+            const $eyeClosed = $toggle.find('.searchjet-eye-closed');
             
             if ($input.attr('type') === 'password') {
                 $input.attr('type', 'text');
-                $toggle.html('🙈');
+                $eyeOpen.hide();
+                $eyeClosed.show();
             } else {
                 $input.attr('type', 'password');
-                $toggle.html('👁️');
+                $eyeOpen.show();
+                $eyeClosed.hide();
             }
         },
 
@@ -310,16 +314,22 @@
         
         // Fallback for API key toggle if jQuery binding fails
         document.addEventListener('click', function(e) {
-            if (e.target.classList.contains('searchjet-api-key-toggle')) {
+            const button = e.target.closest('.searchjet-api-key-toggle');
+            if (button) {
                 const input = document.getElementById('searchjet_hosted_api_key');
-                const button = e.target;
+                const eyeOpen = button.querySelector('.searchjet-eye-open');
+                const eyeClosed = button.querySelector('.searchjet-eye-closed');
                 
-                if (input.type === 'password') {
-                    input.type = 'text';
-                    button.innerHTML = '🙈';
-                } else {
-                    input.type = 'password';
-                    button.innerHTML = '👁️';
+                if (input && eyeOpen && eyeClosed) {
+                    if (input.type === 'password') {
+                        input.type = 'text';
+                        eyeOpen.style.display = 'none';
+                        eyeClosed.style.display = 'block';
+                    } else {
+                        input.type = 'password';
+                        eyeOpen.style.display = 'block';
+                        eyeClosed.style.display = 'none';
+                    }
                 }
             }
         });

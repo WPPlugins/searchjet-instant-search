@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.3.3
+Stable tag: 1.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -122,6 +122,21 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.3.5 =
+* **Backend API Integration** - Complete alignment with SearchJet backend API documentation
+* **Enhanced Indexing** - Fixed document ID format consistency across all indexing methods
+* **Quota Management** - Added HTTP 429 quota error handling with detailed user feedback
+* **Analytics Improvements** - Added click analytics batch sending via daily cron job
+* **New API Methods** - Added AI generation, web scraping, subscription, and utility endpoints
+* **Code Quality** - Removed unused properties and cleaned up error logging
+* **Performance** - Optimized error propagation throughout the indexing pipeline
+* **Developer Experience** - Full API coverage for all SearchJet backend features
+
+= 1.3.4 =
+* Bug fixes and performance improvements
+* Enhanced error handling for API requests
+* Improved admin UI stability
 
 = 1.3.3 =
 * Improved API Key card to show description only when API key is empty

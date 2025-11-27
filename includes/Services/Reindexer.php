@@ -102,7 +102,7 @@ class Reindexer {
             $excerpt = $raw_excerpt ? wp_strip_all_tags($raw_excerpt) : wp_trim_words($post->post_content, 30);
 
             $doc = [
-                'id'       => (int) $post->ID,
+                'id'       => 'post-' . $post->ID,
                 'type'     => $type,
                 'title'    => $post->post_title,
                 'content'  => $post->post_content,
@@ -176,10 +176,23 @@ class Reindexer {
 
         $result = $this->client->bulkIndexPosts($documents, $fullReindex);
 
-        return [
+        $return = [
             'count' => $result['count'] ?? count($documents),
             'message' => $result['message'] ?? null,
         ];
+
+        // Pass through quota error information if present
+        if (isset($result['error'])) {
+            $return['error'] = $result['error'];
+        }
+        if (isset($result['quota'])) {
+            $return['quota'] = $result['quota'];
+        }
+        if (isset($result['upgrade_url'])) {
+            $return['upgrade_url'] = $result['upgrade_url'];
+        }
+
+        return $return;
     }
 
     public function reindexAll() {

@@ -4,6 +4,8 @@ namespace SearchJet;
 
 use SearchJet\API\IndexSync;
 use SearchJet\API\AnalyticsEndpoint;
+use SearchJet\API\ClickAnalyticsEndpoint;
+use SearchJet\API\AIAnswerEndpoint;
 use SearchJet\Admin\AutomationPage;
 use SearchJet\Admin\AgentsPage;
 use SearchJet\Admin\DocumentationPage;
@@ -31,6 +33,8 @@ class Plugin {
         }
         add_action('wp_enqueue_scripts', [self::class, 'enqueueFrontendAssets']);
         add_action('rest_api_init', [AnalyticsEndpoint::class, 'registerRoutes']);
+        add_action('rest_api_init', [ClickAnalyticsEndpoint::class, 'registerRoutes']);
+        add_action('rest_api_init', [AIAnswerEndpoint::class, 'registerRoutes']);
         // Admin pages: Automations & Agents
         \SearchJet\Rest\EventsController::init();
         // Boot automations core (registry, schedules, event helpers)
@@ -68,7 +72,13 @@ class Plugin {
             wp_schedule_event(time(), 'daily', 'searchjet_send_log_batch');
         }
 
+        // Schedule daily click analytics batch event if not already scheduled
+        if (!wp_next_scheduled('searchjet_send_click_batch')) {
+            wp_schedule_event(time(), 'daily', 'searchjet_send_click_batch');
+        }
+
         add_action('searchjet_send_log_batch', [self::class, 'sendLogBatch']);
+        add_action('searchjet_send_click_batch', [self::class, 'sendClickBatch']);
     }
 
     public static function activate() {
@@ -112,6 +122,12 @@ class Plugin {
         if ($timestamp) {
             wp_unschedule_event($timestamp, 'searchjet_send_log_batch');
         }
+
+        // Unschedule click analytics batch if present
+        $timestamp = wp_next_scheduled('searchjet_send_click_batch');
+        if ($timestamp) {
+            wp_unschedule_event($timestamp, 'searchjet_send_click_batch');
+        }
     }
 
     public static function sendLogBatch() {
@@ -148,6 +164,33 @@ class Plugin {
             delete_option('searchjet_log_backlog');
         } else {
             error_log('[SearchJet] Failed to send log batch: ' . $response->get_error_message());
+        }
+    }
+
+    public static function sendClickBatch() {
+        $clicks = get_option('searchjet_click_backlog', []);
+        if (empty($clicks)) return;
+
+        // Send clicks in batches of 50
+        $batch_size = 50;
+        $batches = array_chunk($clicks, $batch_size);
+        $failed_clicks = [];
+
+        foreach ($batches as $batch) {
+            foreach ($batch as $click_data) {
+                $sent = \SearchJet\API\SearchJetRemoteClient::recordClickAnalytics($click_data);
+                if (!$sent) {
+                    $failed_clicks[] = $click_data;
+                }
+            }
+        }
+
+        // Keep only failed clicks in backlog
+        if (empty($failed_clicks)) {
+            delete_option('searchjet_click_backlog');
+        } else {
+            update_option('searchjet_click_backlog', $failed_clicks, false);
+            error_log('[SearchJet] Failed to send ' . count($failed_clicks) . ' click analytics entries');
         }
     }
 
@@ -206,11 +249,16 @@ class Plugin {
         $settings = [
             'logApiUrl'           => rest_url('searchjet/v1/log'),
             'eventsEndpoint'      => rest_url('searchjet/v1/event'),
+            'clickAnalyticsEndpoint' => rest_url('searchjet/v1/analytics/click'),
+            'aiAnswerEndpoint'    => rest_url('searchjet/v1/ai/answer'),
+            'aiUsageEndpoint'     => rest_url('searchjet/v1/ai/usage'),
             'restNonce'           => wp_create_nonce('wp_rest'),
             'requireEventNonce'   => (int) get_option('searchjet_require_event_nonce', 0),
             'searchApiBaseUrl'    => SEARCHJET_API_BASE_URL . '/api/v1/search',
             'key'                 => isset($clientInfo['public_key']) ? $clientInfo['public_key'] : '',
             'attributes'          => $attrs_list,
+            'session_id'          => session_id() ?: wp_generate_uuid4(),
+            'aiAnswersEnabled'    => (bool) get_option('searchjet_ai_answers_enabled', false),
             'ui' => [
                 'showThumbnail'   => (bool) get_option('searchjet_show_thumbnails', 1),
                 'showPrice'       => (bool) get_option('searchjet_show_prices', 1),
