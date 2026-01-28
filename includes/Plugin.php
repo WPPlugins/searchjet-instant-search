@@ -1,6 +1,8 @@
 <?php
 namespace SearchJet;
 
+use SearchJet\Shortcodes\FederatedSearch;
+
 
 use SearchJet\API\IndexSync;
 use SearchJet\API\AnalyticsEndpoint;
@@ -28,6 +30,7 @@ class Plugin {
         add_action('init', [DocumentationPage::class, 'init']);
         add_action('init', [DashboardWidget::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
+        FederatedSearch::init();
         if (!get_option('searchjet_disable_search_mode')) {
             add_action('template_redirect', [\SearchJet\Frontend\SearchOverride::class, 'init']);
         }

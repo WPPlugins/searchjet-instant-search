@@ -1,6 +1,12 @@
 <?php
-namespace SearchJet\Services;
+/**
+ * MeilisearchClient class for SearchJet plugin.
+ *
+ * @package SearchJet
+ * @since 1.3.3
+ */
 
+namespace SearchJet\Services;
 
 /**
  * NOTE: This class now supports user-defined Meilisearch host URLs.
@@ -11,288 +17,407 @@ namespace SearchJet\Services;
  * Index creation is managed exclusively by the SearchJet SaaS backend.
  */
 class MeilisearchClient {
-    private $apiKey;
-    private $hostUrl;
+	/**
+	 * API key for authentication.
+	 *
+	 * @var string
+	 */
+	private $api_key;
 
-    /**
-     * Initialize the SaaSClient with API credentials from WordPress options.
-     */
-    public function __construct() {
-        $this->apiKey = get_option('searchjet_hosted_api_key');
-        $this->hostUrl = rtrim(SEARCHJET_API_BASE_URL, '/') . '/api';
-    }
+	/**
+	 * Host URL for API requests.
+	 *
+	 * @var string
+	 */
+	private $host_url;
 
-    /**
-     * Send a single post to the SearchJet indexing API.
-     *
-     * @param \WP_Post $post The WordPress post object to index.
-     */
-    public function indexPost($post) {
-        if (empty($post->post_title)) {
-            return;
-        }
+	/**
+	 * Initialize the SaaSClient with API credentials from WordPress options.
+	 */
+	public function __construct() {
+		$this->api_key  = get_option( 'searchjet_hosted_api_key' );
+		$this->host_url = rtrim( SEARCHJET_API_BASE_URL, '/' ) . '/api';
 
-        $payload = [
-            'id'      => 'post-' . $post->ID,
-            'title'   => $post->post_title,
-            'content' => wp_strip_all_tags($post->post_content),
-            'url'     => get_permalink($post),
-            'excerpt' => wp_strip_all_tags(get_the_excerpt($post)),
-            'type'    => $post->post_type,
-            'categories' => wp_get_post_terms($post->ID, 'category', ['fields' => 'names']),
-            'tags'    => wp_get_post_terms($post->ID, 'post_tag', ['fields' => 'names']),
-            'language' => get_locale(),
-        ];
+		// Validate API key on construction.
+		if ( empty( $this->api_key ) ) {
+			error_log( '[SearchJet] Warning: API key is not configured. All API operations will fail.' );
+		}
+	}
 
-        // Remove empty values
-        $payload = array_filter($payload, function($value) {
-            return !empty($value) || $value === 0;
-        });
+	/**
+	 * Check if the client is properly configured.
+	 *
+	 * @return bool True if configured, false otherwise.
+	 */
+	private function is_configured() {
+		return ! empty( $this->api_key );
+	}
 
-        if ($post->post_type === 'product' && function_exists('wc_get_product')) {
-            $product = wc_get_product($post->ID);
-            if ($product) {
-                $payload['price']      = $product->get_price();
-                $payload['sku']        = $product->get_sku();
-                $payload['categories'] = wp_get_post_terms($post->ID, 'product_cat', ['fields' => 'names']);
-                $payload['tags']       = wp_get_post_terms($post->ID, 'product_tag', ['fields' => 'names']);
-                $payload['stock']      = $product->get_stock_status();
-                $payload['image']      = get_the_post_thumbnail_url($post->ID, 'medium');
-            }
-        }
+	/**
+	 * Send a single post to the SearchJet indexing API.
+	 *
+	 * @param \WP_Post $post The WordPress post object to index.
+	 * @return array Response array with success status and message.
+	 */
+	public function index_post( $post ) {
+		if ( ! $this->is_configured() ) {
+			return array(
+				'success' => false,
+				'message' => 'API key not configured',
+			);
+		}
 
-        $url = $this->hostUrl . '/v1/index/bulk';
+		if ( empty( $post->post_title ) ) {
+			return array(
+				'success' => false,
+				'message' => 'Post title is empty',
+			);
+		}
 
-        $response = wp_remote_post($url, [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $this->apiKey,
-                'Content-Type'  => 'application/json',
-            ],
-            'body' => wp_json_encode(['documents' => [$payload]]),
-            'timeout' => 15,
-        ]);
+		$payload = array(
+			'id'         => 'post-' . $post->ID,
+			'title'      => $post->post_title,
+			'content'    => wp_strip_all_tags( $post->post_content ),
+			'url'        => get_permalink( $post ),
+			'excerpt'    => wp_strip_all_tags( get_the_excerpt( $post ) ),
+			'type'       => $post->post_type,
+			'categories' => wp_get_post_terms( $post->ID, 'category', array( 'fields' => 'names' ) ),
+			'tags'       => wp_get_post_terms( $post->ID, 'post_tag', array( 'fields' => 'names' ) ),
+			'language'   => get_locale(),
+		);
 
-        if (is_wp_error($response)) {
-            error_log('[SearchJet] wp_remote_post error during indexPost: ' . $response->get_error_message());
-        } else {
-            $http_code = wp_remote_retrieve_response_code($response);
-            if ($http_code < 200 || $http_code >= 300) {
-                error_log('[SearchJet] Unexpected HTTP code ' . $http_code . ' during indexPost: ' . wp_remote_retrieve_body($response));
-            }
-        }
-    }
+		// Remove empty values.
+		$payload = array_filter(
+			$payload,
+			function( $value ) {
+				return ! empty( $value ) || 0 === $value;
+			}
+		);
 
-    /**
-     * Request deletion of a post from the SearchJet index.
-     *
-     * @param int    $post_id   The ID of the post to delete.
-     * @param string $post_type The post type of the item being deleted.
-     */
-    
-    public function deletePost($post_id, $post_type) {
-        $url = $this->hostUrl . '/v1/index/delete';
+		if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
+			$product = wc_get_product( $post->ID );
+			if ( $product ) {
+				$payload['price']      = $product->get_price();
+				$payload['sku']        = $product->get_sku();
+				$payload['categories'] = wp_get_post_terms( $post->ID, 'product_cat', array( 'fields' => 'names' ) );
+				$payload['tags']       = wp_get_post_terms( $post->ID, 'product_tag', array( 'fields' => 'names' ) );
+				$payload['stock']      = $product->get_stock_status();
+				$payload['image']      = get_the_post_thumbnail_url( $post->ID, 'medium' );
+			}
+		}
 
-        $response = wp_remote_request($url, [
-            'method'  => 'DELETE',
-            'headers' => [
-                'Authorization' => 'Bearer ' . $this->apiKey,
-                'Content-Type'  => 'application/json',
-            ],
-            'body' => wp_json_encode([
-                'id' => 'post-' . $post_id
-            ]),
-            'timeout' => 10,
-        ]);
+		$url = $this->host_url . '/v1/index/bulk';
 
-        if (is_wp_error($response)) {
-            error_log('[SearchJet] wp_remote_request error during deletePost: ' . $response->get_error_message());
-        } else {
-            $http_code = wp_remote_retrieve_response_code($response);
-            if ($http_code < 200 || $http_code >= 300) {
-                error_log('[SearchJet] Unexpected HTTP code ' . $http_code . ' during deletePost: ' . wp_remote_retrieve_body($response));
-            }
-        }
-    }
+		$response = wp_remote_post(
+			$url,
+			array(
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode( array( 'documents' => array( $payload ) ) ),
+				'timeout' => 15,
+			)
+		);
 
-    /**
-     * Send multiple posts in bulk to the SearchJet indexing API.
-     *
-     * @param \WP_Post[] $posts An array of WordPress post objects.
-     */
-    public function bulkIndexPosts(array $posts, bool $fullReindex = false) {
-        // Build payload. Supports two input shapes:
-        // 1) Array of prebuilt associative arrays (from reindexBatch) → pass through
-        // 2) Array of WP_Post objects → build a minimal doc (no Woo-specific lookups here)
-        $payload = array_map(function($post) {
-            // Case 1: prebuilt doc (already contains Woo fields, images, etc.)
-            if (is_array($post)) {
-                // Ensure mandatory keys exist
-                if (!isset($post['id']) || !isset($post['title'])) {
-                    return null;
-                }
-                return $post;
-            }
+		if ( is_wp_error( $response ) ) {
+			$error_msg = sanitize_text_field( $response->get_error_message() );
+			error_log( '[SearchJet] wp_remote_post error during indexPost: ' . $error_msg );
+			return array(
+				'success' => false,
+				'message' => 'Request failed: ' . $error_msg,
+			);
+		} else {
+			$http_code = wp_remote_retrieve_response_code( $response );
+			if ( $http_code < 200 || $http_code >= 300 ) {
+				$response_body = sanitize_text_field( wp_remote_retrieve_body( $response ) );
+				error_log( '[SearchJet] Unexpected HTTP code ' . $http_code . ' during indexPost: ' . $response_body );
+				return array(
+					'success' => false,
+					'message' => 'HTTP error ' . $http_code,
+				);
+			}
+		}
 
-            // Case 2: WP_Post fallback (MVP minimal fields)
-            if (!($post instanceof \WP_Post)) {
-                return null;
-            }
+		return array(
+			'success' => true,
+			'message' => 'Post indexed successfully',
+		);
+	}
 
-            if (empty($post->post_title)) {
-                return null; // Skip posts with no title
-            }
+	/**
+	 * Request deletion of a post from the SearchJet index.
+	 *
+	 * @param int $post_id The ID of the post to delete.
+	 * @return array Response array with success status and message.
+	 */
+	public function delete_post( $post_id ) {
+		if ( ! $this->is_configured() ) {
+			return array(
+				'success' => false,
+				'message' => 'API key not configured',
+			);
+		}
 
-            $item = [
-                'id'          => 'post-' . $post->ID,
-                'title'       => $post->post_title,
-                'content'     => wp_strip_all_tags($post->post_content),
-                'type'        => $post->post_type,
-                'url'         => get_permalink($post),
-                'slug'        => $post->post_name,
-                'date'        => get_the_date('c', $post),
-                'modified'    => get_the_modified_date('c', $post),
-                'excerpt'     => wp_strip_all_tags(get_the_excerpt($post)),
-                'author'      => get_the_author_meta('display_name', $post->post_author),
-                'post_status' => $post->post_status,
-                'image'       => get_the_post_thumbnail_url($post->ID, 'large') ?: '',
-                'thumbnail'   => get_the_post_thumbnail_url($post->ID, 'thumbnail') ?: '',
-            ];
-            // Add WooCommerce-specific fields if this is a product and WooCommerce is available
-            if ($post->post_type === 'product' && function_exists('wc_get_product')) {
-                $product = wc_get_product($post->ID);
-                if ($product) {
-                    $item['price']      = $product->get_price();
-                    $item['sku']        = $product->get_sku();
-                    $item['categories'] = wp_get_post_terms($post->ID, 'product_cat', ['fields' => 'names']);
-                    $item['tags']       = wp_get_post_terms($post->ID, 'product_tag', ['fields' => 'names']);
-                    $item['stock']      = $product->get_stock_status();
-                }
-            }
+		$url = $this->host_url . '/v1/index/delete';
 
-            // Drop empty values to keep payload lean
-            $item = array_filter($item, function($v) { return $v !== null && $v !== ''; });
-            return $item;
-        }, $posts);
+		$response = wp_remote_request(
+			$url,
+			array(
+				'method'  => 'DELETE',
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode(
+					array(
+						'id' => 'post-' . $post_id,
+					)
+				),
+				'timeout' => 10,
+			)
+		);
 
-        $payload = array_filter($payload);
+		if ( is_wp_error( $response ) ) {
+			$error_msg = sanitize_text_field( $response->get_error_message() );
+			error_log( '[SearchJet] wp_remote_request error during deletePost: ' . $error_msg );
+			return array(
+				'success' => false,
+				'message' => 'Request failed: ' . $error_msg,
+			);
+		} else {
+			$http_code = wp_remote_retrieve_response_code( $response );
+			if ( $http_code < 200 || $http_code >= 300 ) {
+				$response_body = sanitize_text_field( wp_remote_retrieve_body( $response ) );
+				error_log( '[SearchJet] Unexpected HTTP code ' . $http_code . ' during deletePost: ' . $response_body );
+				return array(
+					'success' => false,
+					'message' => 'HTTP error ' . $http_code,
+				);
+			}
+		}
 
-        $url = $this->hostUrl . '/v1/index/bulk';
+		return array(
+			'success' => true,
+			'message' => 'Post deleted successfully',
+		);
+	}
 
-        $body = [
-            'documents' => array_values($payload),
-        ];
-        if ($fullReindex) {
-            $body['full_reindex'] = true;
-        }
-        if (defined('WP_DEBUG') && WP_DEBUG) {
-            $body['debug'] = true;
-        }
+	/**
+	 * Send multiple posts in bulk to the SearchJet indexing API.
+	 *
+	 * @param array $posts        An array of WordPress post objects.
+	 * @param bool  $full_reindex Whether this is a full reindex operation.
+	 * @return array Response array with count, message and optional error info.
+	 */
+	public function bulk_index_posts( array $posts, $full_reindex = false ) {
+		if ( ! $this->is_configured() ) {
+			return array(
+				'count'   => 0,
+				'message' => 'API key not configured',
+				'error'   => 'configuration_error',
+			);
+		}
 
-        $request_header = [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $this->apiKey,
-                'Content-Type'  => 'application/json',
-                'Accept'        => 'application/json',
-            ],
-            'body' => wp_json_encode($body),
-            'timeout' => 60,
-        ];
+		// Build payload. Supports two input shapes:
+		// 1) Array of prebuilt associative arrays (from reindexBatch) → pass through.
+		// 2) Array of WP_Post objects → build a minimal doc (no Woo-specific lookups here).
+		$payload = array_map(
+			function( $post ) {
+				// Case 1: prebuilt doc (already contains Woo fields, images, etc.).
+				if ( is_array( $post ) ) {
+					// Ensure mandatory keys exist.
+					if ( ! isset( $post['id'] ) || ! isset( $post['title'] ) ) {
+						return null;
+					}
+					return $post;
+				}
 
-        $response = wp_remote_post($url, array_merge($request_header, [
-            'redirection' => 0,
-            'httpversion' => '1.1',
-        ]));
+				// Case 2: WP_Post fallback (MVP minimal fields).
+				if ( ! ( $post instanceof \WP_Post ) ) {
+					return null;
+				}
 
-        $response_body = wp_remote_retrieve_body($response);
-        $data = json_decode($response_body, true);
+				if ( empty( $post->post_title ) ) {
+					return null; // Skip posts with no title.
+				}
 
-        if (is_wp_error($response)) {
-            return [
-                'count' => 0,
-                'message' => 'Indexing failed: ' . $response->get_error_message(),
-            ];
-        }
+				$item = array(
+					'id'          => 'post-' . $post->ID,
+					'title'       => $post->post_title,
+					'content'     => wp_strip_all_tags( $post->post_content ),
+					'type'        => $post->post_type,
+					'url'         => get_permalink( $post ),
+					'slug'        => $post->post_name,
+					'date'        => get_the_date( 'c', $post ),
+					'modified'    => get_the_modified_date( 'c', $post ),
+					'excerpt'     => wp_strip_all_tags( get_the_excerpt( $post ) ),
+					'author'      => get_the_author_meta( 'display_name', $post->post_author ),
+					'post_status' => $post->post_status,
+					'image'       => get_the_post_thumbnail_url( $post->ID, 'large' ) ?: '',
+					'thumbnail'   => get_the_post_thumbnail_url( $post->ID, 'thumbnail' ) ?: '',
+				);
 
-        $http_code = wp_remote_retrieve_response_code($response);
+				// Add WooCommerce-specific fields if this is a product and WooCommerce is available.
+				if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
+					$product = wc_get_product( $post->ID );
+					if ( $product ) {
+						$item['price']      = $product->get_price();
+						$item['sku']        = $product->get_sku();
+						$item['categories'] = wp_get_post_terms( $post->ID, 'product_cat', array( 'fields' => 'names' ) );
+						$item['tags']       = wp_get_post_terms( $post->ID, 'product_tag', array( 'fields' => 'names' ) );
+						$item['stock']      = $product->get_stock_status();
+					}
+				}
 
-        // Handle quota exceeded error (429)
-        if ($http_code === 429) {
-            $error_message = $data['message'] ?? 'Document limit exceeded.';
-            $quota_info = '';
+				// Drop empty values to keep payload lean.
+				$item = array_filter(
+					$item,
+					function( $v ) {
+						return null !== $v && '' !== $v;
+					}
+				);
+				return $item;
+			},
+			$posts
+		);
 
-            if (isset($data['quota'])) {
-                $quota = $data['quota'];
-                $quota_info = sprintf(
-                    ' Your plan allows %d documents. Current: %d, Requested: %d, Available: %d.',
-                    $quota['limit'] ?? 0,
-                    $quota['current'] ?? 0,
-                    $quota['requested'] ?? 0,
-                    $quota['available'] ?? 0
-                );
-            }
+		$payload = array_filter( $payload );
 
-            return [
-                'count' => 0,
-                'message' => $error_message . $quota_info,
-                'error' => 'quota_exceeded',
-                'quota' => $data['quota'] ?? null,
-                'upgrade_url' => $data['upgrade_url'] ?? null,
-            ];
-        }
+		$url = $this->host_url . '/v1/index/bulk';
 
-        if ($http_code < 200 || $http_code >= 300) {
-            return [
-                'count' => 0,
-                'message' => 'Error: ' . ($data['message'] ?? wp_remote_retrieve_body($response)),
-            ];
-        }
+		$body = array(
+			'documents' => array_values( $payload ),
+		);
 
-        return [
-            'count' => count($payload),
-            'message' => $data['message'] ?? 'Indexed ' . count($payload) . ' documents.',
-            'was_cleared' => $data['was_cleared'] ?? false,
-        ];
-    }
+		if ( $full_reindex ) {
+			$body['full_reindex'] = true;
+		}
 
-    /**
-     * Get the count of documents in the index.
-     *
-     * @return array Response with document count or error message.
-     */
-    public function countDocuments() {
-        $url = $this->hostUrl . '/v1/index/count';
+		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
+			$body['debug'] = true;
+		}
 
-        $response = wp_remote_get($url, [
-            'headers' => [
-                'Authorization' => 'Bearer ' . $this->apiKey,
-                'Content-Type'  => 'application/json',
-            ],
-            'timeout' => 10,
-        ]);
+		$request_header = array(
+			'headers' => array(
+				'Authorization' => 'Bearer ' . $this->api_key,
+				'Content-Type'  => 'application/json',
+				'Accept'        => 'application/json',
+			),
+			'body'    => wp_json_encode( $body ),
+			'timeout' => 60,
+		);
 
-        if (is_wp_error($response)) {
-            return [
-                'success' => false,
-                'message' => 'Request failed: ' . $response->get_error_message(),
-            ];
-        }
+		$response = wp_remote_post(
+			$url,
+			array_merge(
+				$request_header,
+				array(
+					'redirection'  => 0,
+					'httpversion'  => '1.1',
+				)
+			)
+		);
 
-        $http_code = wp_remote_retrieve_response_code($response);
-        $response_body = wp_remote_retrieve_body($response);
-        $data = json_decode($response_body, true);
+		$response_body = wp_remote_retrieve_body( $response );
+		$data          = json_decode( $response_body, true );
 
-        if ($http_code < 200 || $http_code >= 300) {
-            return [
-                'success' => false,
-                'message' => 'Error: ' . ($data['message'] ?? $response_body),
-            ];
-        }
+		if ( is_wp_error( $response ) ) {
+			return array(
+				'count'   => 0,
+				'message' => 'Indexing failed: ' . $response->get_error_message(),
+			);
+		}
 
-        return [
-            'success' => true,
-            'count' => $data['count'] ?? 0,
-            'message' => $data['message'] ?? 'Document count retrieved successfully.',
-        ];
-    }
+		$http_code = wp_remote_retrieve_response_code( $response );
 
+		// Handle quota exceeded error (429).
+		if ( 429 === $http_code ) {
+			$error_message = isset( $data['message'] ) ? $data['message'] : 'Document limit exceeded.';
+			$quota_info    = '';
+
+			if ( isset( $data['quota'] ) ) {
+				$quota      = $data['quota'];
+				$quota_info = sprintf(
+					' Your plan allows %d documents. Current: %d, Requested: %d, Available: %d.',
+					isset( $quota['limit'] ) ? $quota['limit'] : 0,
+					isset( $quota['current'] ) ? $quota['current'] : 0,
+					isset( $quota['requested'] ) ? $quota['requested'] : 0,
+					isset( $quota['available'] ) ? $quota['available'] : 0
+				);
+			}
+
+			return array(
+				'count'       => 0,
+				'message'     => $error_message . $quota_info,
+				'error'       => 'quota_exceeded',
+				'quota'       => isset( $data['quota'] ) ? $data['quota'] : null,
+				'upgrade_url' => isset( $data['upgrade_url'] ) ? $data['upgrade_url'] : null,
+			);
+		}
+
+		if ( $http_code < 200 || $http_code >= 300 ) {
+			return array(
+				'count'   => 0,
+				'message' => 'Error: ' . ( isset( $data['message'] ) ? $data['message'] : wp_remote_retrieve_body( $response ) ),
+			);
+		}
+
+		return array(
+			'count'       => count( $payload ),
+			'message'     => isset( $data['message'] ) ? $data['message'] : 'Indexed ' . count( $payload ) . ' documents.',
+			'was_cleared' => isset( $data['was_cleared'] ) ? $data['was_cleared'] : false,
+		);
+	}
+
+	/**
+	 * Get the count of documents in the index.
+	 *
+	 * @return array Response with document count or error message.
+	 */
+	public function count_documents() {
+		if ( ! $this->is_configured() ) {
+			return array(
+				'success' => false,
+				'message' => 'API key not configured',
+			);
+		}
+
+		$url = $this->host_url . '/v1/index/count';
+
+		$response = wp_remote_get(
+			$url,
+			array(
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Content-Type'  => 'application/json',
+				),
+				'timeout' => 10,
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			return array(
+				'success' => false,
+				'message' => 'Request failed: ' . $response->get_error_message(),
+			);
+		}
+
+		$http_code     = wp_remote_retrieve_response_code( $response );
+		$response_body = wp_remote_retrieve_body( $response );
+		$data          = json_decode( $response_body, true );
+
+		if ( $http_code < 200 || $http_code >= 300 ) {
+			return array(
+				'success' => false,
+				'message' => 'Error: ' . ( isset( $data['message'] ) ? $data['message'] : $response_body ),
+			);
+		}
+
+		return array(
+			'success' => true,
+			'count'   => isset( $data['count'] ) ? $data['count'] : 0,
+			'message' => isset( $data['message'] ) ? $data['message'] : 'Document count retrieved successfully.',
+		);
+	}
 }

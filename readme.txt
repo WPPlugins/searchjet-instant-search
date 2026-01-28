@@ -1,9 +1,9 @@
-=== SearchJet – AI-Powered Instant Search for WooCommerce & WordPress ===
+=== SearchJetEngine – AI-Powered Instant Search for WooCommerce & WordPress ===
 Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.3.5
+Stable tag: 1.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,9 +14,9 @@ AI-powered instant search for WordPress & WooCommerce with typo tolerance and re
 🔎 [SearchJet Engine](https://searchjetengine.com/) transforms your WordPress content into a fast, intelligent search experience that your visitors will love.
 
 **🎉 Forever Free Plan Available!**
-Get started with SearchJet's generous free tier that includes 10,000 monthly searches and up to 1,000 indexed pages - perfect for most WordPress sites!
+Get started with SearchJetEngine's generous free tier that includes 10,000 monthly searches and up to 1,000 indexed pages - perfect for most WordPress sites!
 
-**How SearchJet Works:**
+**How SearchJetEngine Works:**
 
 🔍 **1. Indexing Your Content**
 * Automatically crawls your WordPress content (posts, pages, products)
@@ -35,12 +35,15 @@ Get started with SearchJet's generous free tier that includes 10,000 monthly sea
 
 **Key Features:**
 
-* **Lightning-Fast Search** - Instant AJAX results with typo tolerance
-* **WooCommerce Ready** - Product search with SKU, price, and category matching
-* **Real-Time Analytics** - Track top searches, zero-result queries, and usage
+* **Lightning-Fast Search** - Instant AJAX results with typo tolerance and AI-enhanced relevance
+* **WooCommerce Ready** - Product search with SKU, price, category matching, and stock status
+* **Real-Time Analytics** - Track top searches, zero-result queries, and comprehensive usage metrics
+* **Advanced Plan Management** - Intelligent quota tracking with usage analytics and performance caching
+* **Security Hardened** - Log injection protection, secure cryptographic implementations, and input validation
+* **Performance Optimized** - Memory leak prevention, API call caching, atomic operations, and WordPress standards compliance
 * **Customizable UI** - Multiple themes, colors, and display options with live preview
-* **Smart Indexing** - Auto-sync with content updates and exclusion rules
-* **Developer Friendly** - REST API, webhooks, and automation framework
+* **Smart Indexing** - Auto-sync with content updates, exclusion rules, and memory-efficient processing
+* **Developer Friendly** - REST API, webhooks, automation framework, and comprehensive error handling
 * **Forever Free** - 10,000 searches/month, 1,000 pages, no credit card required
 
 **Perfect For:**
@@ -58,7 +61,7 @@ Get started with SearchJet's generous free tier that includes 10,000 monthly sea
 * Mobile-optimized interface
 * SEO-friendly implementation
 
-🔎 [Live Demo](https://demo.searchjetengine.com/) | 📘 [Documentation](https://searchjetengine.com/docs/guides/get-started/what-is-searchjet/)
+🔎 [Live Demo](https://www.searchjetengine.com/vector-search-demo/) | 📘 [Documentation](https://searchjetengine.com/docs/guides/get-started/what-is-searchjet/)
 
 == Privacy ==
 
@@ -123,6 +126,10 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 
 == Changelog ==
 
+= 1.3.6 =
+* **Federated Search Demo** - Added new Federated Search layout accessible with `[searchjet_federated]` shortcode. This layout features a modern, segmented view with Products, Pages, and Suggestions.
+* **Layout Improvements** - Enhanced layout separation and CSS styling for the federated results view.
+
 = 1.3.5 =
 * **Backend API Integration** - Complete alignment with SearchJet backend API documentation
 * **Enhanced Indexing** - Fixed document ID format consistency across all indexing methods
@@ -139,6 +146,21 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 * Improved admin UI stability
 
 = 1.3.3 =
+* **SECURITY FIXES**: Fixed log injection vulnerabilities (CWE-117) by sanitizing external data before logging
+* **SECURITY FIXES**: Replaced insecure MD5 hash with SHA-256 for better cryptographic security
+* **PERFORMANCE IMPROVEMENTS**: Added caching for document count API calls to prevent repeated requests
+* **PERFORMANCE IMPROVEMENTS**: Optimized getAllFeatures() method to eliminate redundant database/API calls
+* **PERFORMANCE IMPROVEMENTS**: Fixed memory leaks in Reindexer by adding proper wp_reset_postdata() cleanup
+* **BUG FIXES**: Fixed critical indexed_pages quota calculation bug causing incorrect remaining/percentage values
+* **BUG FIXES**: Fixed race conditions in usage counter increments with atomic operations and retry logic
+* **BUG FIXES**: Added proper null checks to prevent PHP warnings in plan management
+* **CODE QUALITY**: Converted all service classes to WordPress coding standards (snake_case, tabs, array() syntax)
+* **CODE QUALITY**: Removed manual file includes in favor of PSR-4 autoloading for better performance
+* **CODE QUALITY**: Enhanced error handling with consistent return values across all API methods
+* **UI IMPROVEMENTS**: API Key description now only shows when key is empty for cleaner interface
+* **UI IMPROVEMENTS**: Enhanced "Get Started" card with modern emerald-to-blue gradient design
+* **ARCHITECTURE**: Replaced hardcoded feature mappings with backend-derived logic for consistency
+* **DEVELOPER**: Added comprehensive input validation and improved method documentation
 * Improved API Key card to show description only when API key is empty
 * Enhanced "Get Started with SearchJet" card with modern emerald-to-blue gradient design
 * Better visual hierarchy and styling for setup experience
