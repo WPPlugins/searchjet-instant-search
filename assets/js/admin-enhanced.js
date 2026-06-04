@@ -253,44 +253,60 @@
 
         // Reindexing functionality
         handleReindex: function() {
-            // console.log('%c🔍 SearchJet Reindex Triggered', 'color: #0073aa; font-size: 14px; font-weight: bold;');
-            // console.log('%c🚀 Starting reindexing process...', 'color: #28a745; font-size: 12px;');
-            // console.log('%c🦁 Preparing reindex request...', 'color: #ff9800; font-size: 12px;');
-            // console.log('%c🦁 Sending AJAX request to server...', 'color: #ff5722; font-size: 12px;');
-            // console.log('%c🦁 Awaiting server response...', 'color: #9c27b0; font-size: 12px;');
-            const $btn = $('#searchjet-reindex-btn');
-            const $progress = $('#searchjet-reindex-progress');
-            const $progressBar = $('#searchjet-progress-bar');
-            const $progressText = $('#searchjet-progress-text');
-            
+            var adminData = window.SearchJetAdmin;
+            if (!adminData || !adminData.ajax_url || !adminData.ajax_action) {
+                SearchJetAdminApp.showNotification(
+                    'SearchJet configuration is missing. Try refreshing the page.',
+                    'error'
+                );
+                return;
+            }
+
+            var $btn = $('#searchjet-reindex-btn');
+            var $progress = $('#searchjet-reindex-progress');
+            var $progressBar = $('#searchjet-progress-bar');
+            var $progressText = $('#searchjet-progress-text');
+
             $btn.prop('disabled', true).html('<span class="searchjet-loading"></span> Reindexing...');
             $progress.show();
-            
-//             console.log('%c🧠 AJAX Debug:', 'color:#00bcd4; font-weight:bold;');
-// console.log('AJAX URL:', window.SearchJetAdmin.ajax_url);
-// console.log('Action:', window.SearchJetAdmin.ajax_action);
-// console.log('Nonce:', window.SearchJetAdmin.nonce);
 
-            $.post(window.SearchJetAdmin.ajax_url, {
-                action: window.SearchJetAdmin.ajax_action,
-                nonce: window.SearchJetAdmin.nonce
+            $.post(adminData.ajax_url, {
+                action: adminData.ajax_action,
+                nonce: adminData.nonce
             })
             .done(function(response) {
                 if (response.success) {
                     $progressBar.css('width', '100%');
                     $progressText.text(response.data.message || 'Reindexing completed');
-                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-success').html('✓ Complete');
+                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-success').html('\u2713 Complete');
                 } else {
-                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('✗ Error');
+                    var message = response.data && response.data.message
+                        ? response.data.message
+                        : 'Reindexing failed. Please check your settings and try again.';
+                    $progressText.text(message);
+                    SearchJetAdminApp.showNotification(message, 'error');
+                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('\u2717 Error');
                 }
             })
-            .fail(function() {
-                $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('✗ Error');
+            .fail(function(jqXHR, textStatus) {
+                var message = 'Reindexing request failed.';
+                if (jqXHR.responseJSON && jqXHR.responseJSON.data && jqXHR.responseJSON.data.message) {
+                    message = jqXHR.responseJSON.data.message;
+                } else if (textStatus === 'timeout') {
+                    message = 'Request timed out. Your server may have too many posts to process.';
+                } else if (textStatus === 'parsererror') {
+                    message = 'Invalid server response. Check the PHP error log.';
+                }
+                $progressText.text(message);
+                SearchJetAdminApp.showNotification(message, 'error');
+                $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('\u2717 Error');
             })
             .always(function() {
-                setTimeout(() => {
-                    $btn.prop('disabled', false).removeClass('searchjet-btn-success searchjet-btn-danger')
-                        .addClass('searchjet-btn-primary').text('Reindex All Content');
+                setTimeout(function() {
+                    $btn.prop('disabled', false)
+                        .removeClass('searchjet-btn-success searchjet-btn-danger')
+                        .addClass('searchjet-btn-primary')
+                        .text('Reindex All Content');
                     $progress.hide();
                 }, 3000);
             });

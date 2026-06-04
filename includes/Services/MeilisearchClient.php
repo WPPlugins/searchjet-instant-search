@@ -294,10 +294,6 @@ class MeilisearchClient {
 			$body['full_reindex'] = true;
 		}
 
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			$body['debug'] = true;
-		}
-
 		$request_header = array(
 			'headers' => array(
 				'Authorization' => 'Bearer ' . $this->api_key,
@@ -313,7 +309,7 @@ class MeilisearchClient {
 			array_merge(
 				$request_header,
 				array(
-					'redirection'  => 0,
+					'redirection'  => 5,
 					'httpversion'  => '1.1',
 				)
 			)
@@ -326,6 +322,7 @@ class MeilisearchClient {
 			return array(
 				'count'   => 0,
 				'message' => 'Indexing failed: ' . $response->get_error_message(),
+				'error'   => 'request_error',
 			);
 		}
 
@@ -357,9 +354,21 @@ class MeilisearchClient {
 		}
 
 		if ( $http_code < 200 || $http_code >= 300 ) {
+			$error_body = isset( $data['message'] ) ? $data['message'] : wp_remote_retrieve_body( $response );
+			error_log( '[SearchJet] bulk_index_posts HTTP ' . $http_code . ' response: ' . substr( $error_body, 0, 500 ) );
+
+			if ( 500 === $http_code ) {
+				$error_body = 'The SearchJet server returned a 500 error. This is a temporary server issue. Please try again in a few minutes. If the problem persists, contact SearchJet support.';
+			} elseif ( 401 === $http_code || 403 === $http_code ) {
+				$error_body = 'Authentication failed. Your API key may be invalid or expired. Please check your API key in the Connection tab.';
+			} elseif ( 404 === $http_code ) {
+				$error_body = 'API endpoint not found. The SearchJet service may be undergoing maintenance.';
+			}
+
 			return array(
 				'count'   => 0,
-				'message' => 'Error: ' . ( isset( $data['message'] ) ? $data['message'] : wp_remote_retrieve_body( $response ) ),
+				'message' => $error_body,
+				'error'   => 'http_error',
 			);
 		}
 

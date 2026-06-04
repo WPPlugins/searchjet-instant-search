@@ -90,7 +90,6 @@ class SearchJetRemoteClient {
         $url = self::getApiBaseUrl() . '/v1/index/delete';
 
         if (empty($url) || empty(self::getApiKey())) {
-            //error_log('[SearchJet] Missing API base URL or API key for document deletion.');
             return null;
         }
 
@@ -106,7 +105,6 @@ class SearchJetRemoteClient {
         ]);
 
         if (is_wp_error($response)) {
-            //error_log('[SearchJet] WP Error during document delete: ' . $response->get_error_message());
             return null;
         }
 
@@ -114,7 +112,6 @@ class SearchJetRemoteClient {
         $body = wp_remote_retrieve_body($response);
 
         if ($code !== 200) {
-           // error_log("[SearchJet] Delete failed with status: $code, body: $body");
             return null;
         }
 
@@ -170,7 +167,6 @@ class SearchJetRemoteClient {
         $url = self::getApiBaseUrl() . '/v1/index/count';
 
         if (empty($url) || empty(self::getApiKey())) {
-            //error_log('[SearchJet] Missing API base URL or API key for document count.');
             return null;
         }
 
@@ -184,7 +180,6 @@ class SearchJetRemoteClient {
         ]);
 
         if (is_wp_error($response)) {
-            //error_log('[SearchJet] WP Error during document count fetch: ' . $response->get_error_message());
             return null;
         }
 
@@ -192,13 +187,11 @@ class SearchJetRemoteClient {
         $body = wp_remote_retrieve_body($response);
 
         if ($code !== 200) {
-            //error_log("[SearchJet] Document count fetch failed with status: $code, body: $body");
             return null;
         }
 
         $data = json_decode($body, true);
         if (json_last_error() !== JSON_ERROR_NONE || !isset($data['total_indexed_documents'])) {
-            //error_log('[SearchJet] Invalid JSON or missing count in document count response.');
             return null;
         }
 

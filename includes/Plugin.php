@@ -161,8 +161,6 @@ class Plugin {
             'timeout' => 30,
         ]);
 
-         //error_log('[SearchJet] Anytic send log batch: ' . print_r($response, true));
-
         if (!is_wp_error($response)) {
             delete_option('searchjet_log_backlog');
         } else {

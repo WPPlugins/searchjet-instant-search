@@ -46,16 +46,22 @@ class Reindexer {
 			unset( $public_types['attachment'] );
 		}
 
-		$excluded_types = array_map( 'trim', explode( ',', get_option( 'searchjet_exclude_post_types', '' ) ) );
+		$excluded_types = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'searchjet_exclude_post_types', '' ) ) ) );
+		$post_types     = array_values( array_diff( $public_types, $excluded_types ) );
+		$post_statuses  = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'searchjet_include_status', 'publish' ) ) ) );
+
+		if ( empty( $post_statuses ) ) {
+			$post_statuses = array( 'publish' );
+		}
 
 		$args = array(
 			'post_type'      => apply_filters(
 				'searchjet_indexable_post_types',
-				array_diff( $public_types, $excluded_types )
+				$post_types
 			),
 			'post_status'    => apply_filters(
 				'searchjet_indexable_post_statuses',
-				array_map( 'trim', explode( ',', get_option( 'searchjet_include_status', 'publish' ) ) )
+				array_values( $post_statuses )
 			),
 			'posts_per_page' => $limit,
 			'offset'         => $offset,
@@ -225,10 +231,6 @@ class Reindexer {
 
 		$documents = array_values( array_filter( $documents ) );
 
-		if ( defined( 'WP_DEBUG' ) && WP_DEBUG && ! empty( $skipped_post_ids ) ) {
-			error_log( '[SearchJet Debug] Skipped posts with empty titles: ' . implode( ', ', $skipped_post_ids ) );
-		}
-
 		$result = $this->client->bulk_index_posts( $documents, $full_reindex );
 
 		$return = array(
@@ -247,6 +249,8 @@ class Reindexer {
 			$return['upgrade_url'] = $result['upgrade_url'];
 		}
 
+		$return['scanned'] = count( $post_ids );
+
 		return $return;
 	}
 
@@ -256,21 +260,53 @@ class Reindexer {
 	 * @return array Result array with total indexed count and message.
 	 */
 	public function reindex_all() {
+		$max_execution_time = @ini_get( 'max_execution_time' );
+
 		$offset = 0;
 		$limit  = 100;
 		$total  = 0;
+		$start_time = time();
 
 		do {
+			// Safety check: stop if we've been running for more than 80% of max_execution_time
+			if ( $max_execution_time > 0 && ( time() - $start_time ) > ( $max_execution_time * 0.8 ) ) {
+				// Return whatever we have so far
+				return array(
+					'total_indexed' => $total,
+					'message'       => sprintf( 'Partial reindex: %d documents indexed so far. Some content may not have been processed due to time limits.', $total ),
+					'partial'       => true,
+				);
+			}
+
 			$full_reindex = ( 0 === $offset );
 			$result       = $this->reindex_batch( $offset, $limit, $full_reindex );
 			$count        = is_array( $result ) ? ( isset( $result['count'] ) ? $result['count'] : 0 ) : 0;
+			$scanned      = is_array( $result ) ? ( isset( $result['scanned'] ) ? $result['scanned'] : 0 ) : 0;
+
+			if ( is_array( $result ) && isset( $result['error'] ) ) {
+				return array_merge(
+					$result,
+					array(
+						'total_indexed' => $total,
+					)
+				);
+			}
+
 			$offset      += $limit;
 			$total       += $count;
-		} while ( $count > 0 );
+		} while ( $scanned > 0 );
+
+		if ( 0 === $total ) {
+			return array(
+				'total_indexed' => 0,
+				'message'       => 'No indexable content was found. Check the Exclusions tab post type and status settings.',
+				'error'         => 'no_indexable_content',
+			);
+		}
 
 		return array(
 			'total_indexed' => $total,
-			'message'       => 'All posts reindexed successfully.',
+			'message'       => sprintf( 'Reindexing completed. %d documents were sent to SearchJet.', $total ),
 		);
 	}
 

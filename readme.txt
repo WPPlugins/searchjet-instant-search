@@ -126,6 +126,9 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 
 == Changelog ==
 
+= 1.3.7 =
+* **Indexed Bug Fixed** - Fixed a bug with indexing operations.
+
 = 1.3.6 =
 * **Federated Search Demo** - Added new Federated Search layout accessible with `[searchjet_federated]` shortcode. This layout features a modern, segmented view with Products, Pages, and Suggestions.
 * **Layout Improvements** - Enhanced layout separation and CSS styling for the federated results view.

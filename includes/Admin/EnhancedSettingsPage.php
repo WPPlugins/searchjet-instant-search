@@ -156,6 +156,7 @@ class EnhancedSettingsPage {
             'ajax_action' => 'searchjet_reindex_all',
             'search_mode' => get_option('searchjet_search_mode', 'js'),
             'attributes' => $attrs_list,
+            'batch_size' => 100,
             'strings' => [
                 'connecting' => __('Connecting...', 'searchjet'),
                 'connected' => __('Connected', 'searchjet'),
@@ -235,24 +236,61 @@ class EnhancedSettingsPage {
 
     public static function handleReindex() {
         if (!current_user_can('manage_options')) {
+            error_log('[SearchJet] Reindex denied: insufficient permissions for user ' . (wp_get_current_user()->user_login ?? 'unknown'));
             wp_send_json_error(['message' => __('Insufficient permissions', 'searchjet')]);
         }
 
         check_ajax_referer('searchjet_reindex_nonce', 'nonce');
 
         try {
+            // Pre-flight: verify API key is configured
+            $api_key = get_option('searchjet_hosted_api_key', '');
+            if (empty($api_key)) {
+                error_log('[SearchJet] Reindex failed: no API key configured');
+                wp_send_json_error([
+                    'message' => __('No API key configured. Please enter your SearchJet API key in the Connection tab.', 'searchjet'),
+                    'done' => true,
+                ]);
+            }
+
+            // Pre-flight: test API connectivity
+            $client_info = \SearchJet\API\SearchJetRemoteClient::fetchClientInfo($api_key, true);
+            if ($client_info === null) {
+                error_log('[SearchJet] Reindex failed: API key validation failed (fetchClientInfo returned null)');
+                wp_send_json_error([
+                    'message' => __('Cannot connect to SearchJet servers. Your API key may be invalid or the service is temporarily unavailable. Please check your API key in the Connection tab.', 'searchjet'),
+                    'done' => true,
+                    'error' => 'api_connectivity',
+                ]);
+            }
+
             $reindexer = new \SearchJet\Services\Reindexer();
-            $result = $reindexer->reindexAll();
+            $result = $reindexer->reindex_all();
 
             $message = $result['message'] ?? __('Reindexing completed successfully', 'searchjet');
             $total = $result['total_indexed'] ?? 0;
+
+            if (isset($result['error'])) {
+                wp_send_json_error([
+                    'message' => $message,
+                    'processed' => $total,
+                    'done' => true,
+                    'error' => $result['error'],
+                    'quota' => $result['quota'] ?? null,
+                    'upgrade_url' => $result['upgrade_url'] ?? null,
+                ]);
+            }
+
+            delete_transient('searchjet_document_count');
+            update_option('searchjet_last_reindex_time', time());
 
             $client_info = get_option('searchjet_client_info');
             $max_pages = $client_info['usage_limits']['max_indexed_pages'] ?? null;
             $current_count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount();
 
             // Only check limit if max_pages is set and is a positive number (skip check if -1 or null, which means unlimited)
-            if ($max_pages !== null && $max_pages > 0 && $current_count >= $max_pages) {
+            if ($max_pages !== null && $max_pages > 0 && $current_count !== null && $current_count >= $max_pages) {
+                error_log('[SearchJet] Index limit reached: ' . $current_count . ' >= ' . $max_pages);
                 wp_send_json_error([
                     'message' => sprintf(__('Index limit reached. You have indexed %d documents, which meets or exceeds your plan\'s limit of %d.', 'searchjet'), $current_count, $max_pages),
                     'processed' => $total,
@@ -262,10 +300,12 @@ class EnhancedSettingsPage {
 
             wp_send_json_success([
                 'processed' => $total,
+                'document_count' => $current_count,
                 'done' => true,
                 'message' => $message,
             ]);
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
+            error_log('[SearchJet] Reindex exception: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
             wp_send_json_error([
                 'message' => __('Reindexing failed: ', 'searchjet') . $e->getMessage(),
                 'done' => true,
@@ -333,7 +373,7 @@ class EnhancedSettingsPage {
                                         <span class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center text-white">⏳</span>
                                         <span class="text-white/90"><?php _e('Index your content', 'searchjet'); ?></span>
                                     </div>
-                                    <a href="#indexing" class="bg-white text-blue-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-50 transition-colors" onclick="document.querySelector('a[href=\"#indexing\"]').click()">
+                                    <a href="#indexing" class="bg-white text-blue-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-50 transition-colors" onclick="window.searchJetSwitchToTab('indexing'); return false;">
                                         <?php _e('Index Now', 'searchjet'); ?>
                                     </a>
                                 </div>
@@ -370,7 +410,7 @@ class EnhancedSettingsPage {
                             </div>
                             <div class="text-gray-600 text-sm mb-4"><?php _e('Indexed Documents', 'searchjet'); ?></div>
                             <?php if ($indexed_count === 0): ?>
-                                <a href="#indexing" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 hover:text-white transition-colors" onclick="document.querySelector('a[href=\"#indexing\"]').click()">
+                                <a href="#indexing" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 hover:text-white transition-colors" onclick="window.searchJetSwitchToTab('indexing'); return false;">
                                     <?php _e('Start Indexing', 'searchjet'); ?>
                                 </a>
                             <?php elseif (isset($limits['max_indexed_pages']) && $limits['max_indexed_pages'] > 0): ?>
@@ -584,9 +624,13 @@ class EnhancedSettingsPage {
                                 <h3><?php _e('Post Status', 'searchjet'); ?></h3>
                                 <div class="searchjet-status-options">
                                     <?php
-                                    $all_statuses = ['publish', 'private', 'draft', 'pending', 'future'];
-                                    $included_statuses = array_filter(array_map('trim', explode(',', get_option('searchjet_include_status', 'publish'))));
-                                    foreach ($all_statuses as $status) {
+	                                    $all_statuses = ['publish', 'private', 'draft', 'pending', 'future'];
+	                                    $included_statuses = array_filter(array_map('trim', explode(',', get_option('searchjet_include_status', 'publish'))));
+	                                    if (empty($included_statuses)) {
+	                                        $included_statuses = ['publish'];
+	                                    }
+	                                    $included_status_value = implode(', ', $included_statuses);
+	                                    foreach ($all_statuses as $status) {
                                         $checked = in_array($status, $included_statuses) ? 'checked' : '';
                                         echo '<label class="searchjet-status-option">';
                                         echo '<input type="checkbox" class="searchjet-status-checkbox" value="' . esc_attr($status) . '" ' . $checked . '>';
@@ -595,7 +639,7 @@ class EnhancedSettingsPage {
                                     }
                                     ?>
                                 </div>
-                                <input type="hidden" id="searchjet_include_status" name="searchjet_include_status" value="<?php echo esc_attr(get_option('searchjet_include_status', 'publish')); ?>">
+	                                <input type="hidden" id="searchjet_include_status" name="searchjet_include_status" value="<?php echo esc_attr($included_status_value); ?>">
                                 <div class="description">
                                     <?php _e('Select which post statuses to include in search indexing.', 'searchjet'); ?>
                                 </div>
@@ -1135,14 +1179,53 @@ class EnhancedSettingsPage {
 
         // Tab switching
         document.addEventListener('DOMContentLoaded', function() {
+            function getTabFromHash(hash) {
+                if (!hash || hash.charAt(0) !== '#') {
+                    return null;
+                }
+
+                return Array.from(document.querySelectorAll('.nav-tab')).find(tab => {
+                    return tab.getAttribute('href') === hash;
+                }) || null;
+            }
+
+            window.searchJetSwitchToTab = function(tabId, shouldScroll) {
+                const hash = '#' + String(tabId || '').replace(/^#/, '');
+                const targetTab = getTabFromHash(hash);
+                const targetContent = document.getElementById(hash.substring(1));
+                const tabs = document.querySelectorAll('.nav-tab');
+                const contents = document.querySelectorAll('.searchjet-tab-content');
+
+                if (!targetTab || !targetContent) {
+                    return false;
+                }
+
+                tabs.forEach(tab => tab.classList.remove('nav-tab-active'));
+                contents.forEach(content => content.classList.remove('active'));
+
+                targetTab.classList.add('nav-tab-active');
+                targetContent.classList.add('active');
+
+                if (window.location.hash !== hash) {
+                    history.replaceState(null, '', hash);
+                }
+
+                try {
+                    localStorage.setItem('searchjet_active_tab', hash.substring(1));
+                } catch(e) {}
+
+                if (shouldScroll !== false) {
+                    targetContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+
+                return true;
+            };
+
             // Handle hash-based navigation
             function switchToTabFromHash() {
                 const hash = window.location.hash;
                 if (hash) {
-                    const targetTab = document.querySelector(`a[href="${hash}"]`);
-                    if (targetTab) {
-                        targetTab.click();
-                    }
+                    window.searchJetSwitchToTab(hash, false);
                 }
             }
             
@@ -1200,18 +1283,13 @@ class EnhancedSettingsPage {
             }
             
             const tabs = document.querySelectorAll('.nav-tab');
-            const contents = document.querySelectorAll('.searchjet-tab-content');
             
             tabs.forEach(tab => {
                 tab.addEventListener('click', function(e) {
                     e.preventDefault();
-                    
-                    tabs.forEach(t => t.classList.remove('nav-tab-active'));
-                    contents.forEach(c => c.classList.remove('active'));
-                    
-                    this.classList.add('nav-tab-active');
+
                     const target = this.getAttribute('href').substring(1);
-                    document.getElementById(target).classList.add('active');
+                    window.searchJetSwitchToTab(target, false);
                 });
             });
 
@@ -1406,7 +1484,7 @@ class EnhancedSettingsPage {
             function showIndexingPrompt() {
                 showCelebrationModal('api_connected', () => {
                     // Switch to indexing tab
-                    document.querySelector('a[href="#indexing"]').click();
+	                    window.searchJetSwitchToTab('indexing');
                     // Start interactive tutorial
                     setTimeout(() => {
                         startInteractiveTutorial('indexing');
@@ -1600,9 +1678,9 @@ class EnhancedSettingsPage {
             // Check if we should show tutorial
             if (!localStorage.getItem('searchjet_skip_tutorials')) {
                 // Show tutorial after successful indexing
-                const originalHandleReindex = window.SearchJetAdmin?.handleReindex;
-                if (originalHandleReindex) {
-                    window.SearchJetAdmin.handleReindex = function() {
+                const originalHandleReindex = window.SearchJetAdminApp?.handleReindex;
+                if (typeof originalHandleReindex === 'function') {
+                    window.SearchJetAdminApp.handleReindex = function() {
                         const result = originalHandleReindex.apply(this, arguments);
                         
                         // Show celebration after successful reindex
@@ -1610,7 +1688,7 @@ class EnhancedSettingsPage {
                             const reindexBtn = document.getElementById('searchjet-reindex-btn');
                             if (reindexBtn && reindexBtn.classList.contains('searchjet-btn-success')) {
                                 showCelebrationModal('indexing_complete', () => {
-                                    document.querySelector('a[href="#ui-customization"]').click();
+	                                    window.searchJetSwitchToTab('ui-customization');
                                     setTimeout(() => startInteractiveTutorial('search_test'), 500);
                                 });
                             }
@@ -2279,7 +2357,7 @@ class EnhancedSettingsPage {
                 'action' => [
                     'text' => __('Reindex Now', 'searchjet'),
                     'url' => '#indexing',
-                    'onclick' => 'document.querySelector("a[href=\"#indexing\"]").click(); return false;'
+                    'onclick' => 'window.searchJetSwitchToTab(\'indexing\')'
                 ]
             ];
         }
@@ -2294,7 +2372,7 @@ class EnhancedSettingsPage {
                     'action' => [
                         'text' => __('Customize UI', 'searchjet'),
                         'url' => '#ui-customization',
-                        'onclick' => 'document.querySelector("a[href=\"#ui-customization\"]").click(); return false;'
+                        'onclick' => 'window.searchJetSwitchToTab(\'ui-customization\')'
                     ]
                 ],
                 [
