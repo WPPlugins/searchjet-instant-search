@@ -319,6 +319,8 @@ class EnhancedSettingsPage {
         $is_connected = !empty($client_info) && !empty($api_key);
         $limits = get_transient('searchjet_usage_limits') ?: [];
         $indexed_count = SearchJetRemoteClient::fetchDocumentCount() ?: 0;
+        $plan = strtolower($client_info['plan'] ?? 'free');
+        $is_free_plan = $plan === 'free';
         
         ?>
         <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
@@ -337,7 +339,9 @@ class EnhancedSettingsPage {
                             <?php if ($is_connected): ?>
                                 <div class="text-xs text-slate-500">
                                     <?php printf(__('Plan: %s', 'searchjet'), esc_html($client_info['plan'] ?? 'Free')); ?>
+                                    <?php print_r($client_info['plan']); ?>
                                 </div>
+                                
                             <?php endif; ?>
                         </div>
                     </div>
@@ -449,10 +453,10 @@ class EnhancedSettingsPage {
                 <?php
                 // Show plan notice for free tier
                 if (!empty($client_info) && ($client_info['plan'] ?? 'free') === 'free') {
-                    echo '<div class="searchjet-alert searchjet-alert-info bg-gradient-to-r from-blue-50 to-cyan-50 border border-[#2563eb]/30 rounded-lg p-4 mb-6 shadow-sm">';
-                    echo '<div class="flex"><strong class="text-blue-900">' . esc_html__('Using Free Tier:', 'searchjet-instant-search') . '</strong><br>';
-                    echo '<span class="text-blue-700">' . esc_html__('You are limited to 1,000 search queries and 200 indexed pages per month. For more features, upgrade at ', 'searchjet-instant-search');
-                    echo '<a href="https://searchjetengine.com/pricing" target="_blank" class="text-blue-600 hover:text-blue-800 underline">SearchJet Pricing</a>.</span></div>';
+                    echo '<div class="searchjet-alert searchjet-alert-info bg-gradient-to-r from-amber-100 via-yellow-100 to-orange-200 border border-amber-400 rounded-2xl p-5 mb-6 shadow-lg ring-2 ring-amber-300 transform transition-all duration-200 hover:shadow-xl">';
+                    echo '<div class="flex flex-col items-center gap-1"><strong class="text-amber-950 text-xl font-extrabold tracking-wide">' . esc_html__('Using Free Tier:', 'searchjet-instant-search') . '</strong><br>';
+                    echo '<span class="text-amber-800">' . esc_html__(' You are limited to 1,000 search queries and 200 indexed pages per month. For more features, upgrade at ', 'searchjet-instant-search');
+                    echo '<a href="https://searchjetengine.com/pricing" target="_blank" class="font-semibold text-amber-700 hover:text-amber-900 underline decoration-amber-400 hover:decoration-amber-600">SearchJet Pricing</a>.</span></div>';
                     echo '</div>';
                 }
                 ?>
@@ -763,20 +767,20 @@ class EnhancedSettingsPage {
                                             <span><?php _e('Show Product Prices', 'searchjet'); ?></span>
                                         </label>
                                         <label class="searchjet-checkbox-option">
-                                            <input type="checkbox" name="searchjet_show_categories" value="1" <?php checked(get_option('searchjet_show_categories', 1)); ?>>
-                                            <span><?php _e('Show Product Categories', 'searchjet'); ?></span>
+                                            <input type="checkbox" name="searchjet_show_categories" value="1" <?php checked(get_option('searchjet_show_categories', 0)); ?> <?php disabled($is_free_plan, true); ?>>
+                                            <span><?php _e('Show Product Categories', 'searchjet'); ?><?php echo $is_free_plan ? ' <a href="https://searchjetengine.com/pricing/" target="_blank" rel="noopener noreferrer" style="color:#dc2626; font-weight:700; text-decoration:underline;" onmouseover="this.style.color=\'#b91c1c\'" onmouseout="this.style.color=\'#dc2626\'">(Pro)</a>' : ''; ?></span>
                                         </label>
                                         <label class="searchjet-checkbox-option">
-                                            <input type="checkbox" name="searchjet_show_excerpts" value="1" <?php checked(get_option('searchjet_show_excerpts', 1)); ?>>
-                                            <span><?php _e('Show Content Excerpts', 'searchjet'); ?></span>
+                                            <input type="checkbox" name="searchjet_show_excerpts" value="1" <?php checked(get_option('searchjet_show_excerpts', 0)); ?> <?php disabled($is_free_plan, true); ?>>
+                                            <span><?php _e('Show Content Excerpts', 'searchjet'); ?><?php echo $is_free_plan ? ' <a href="https://searchjetengine.com/pricing/" target="_blank" rel="noopener noreferrer" style="color:#dc2626; font-weight:700; text-decoration:underline;" onmouseover="this.style.color=\'#b91c1c\'" onmouseout="this.style.color=\'#dc2626\'">(Pro)</a>' : ''; ?></span>
                                         </label>
                                         <label class="searchjet-checkbox-option">
-                                            <input type="checkbox" name="searchjet_show_rating" value="1" <?php checked(get_option('searchjet_show_rating', 1)); ?>>
-                                            <span><?php _e('Show Product Ratings', 'searchjet'); ?></span>
+                                            <input type="checkbox" name="searchjet_show_rating" value="1" <?php checked(get_option('searchjet_show_rating', 0)); ?> <?php disabled($is_free_plan, true); ?>>
+                                            <span><?php _e('Show Product Ratings', 'searchjet'); ?><?php echo $is_free_plan ? ' <a href="https://searchjetengine.com/pricing/" target="_blank" rel="noopener noreferrer" style="color:#dc2626; font-weight:700; text-decoration:underline;" onmouseover="this.style.color=\'#b91c1c\'" onmouseout="this.style.color=\'#dc2626\'">(Pro)</a>' : ''; ?></span>
                                         </label>
                                         <label class="searchjet-checkbox-option">
-                                            <input type="checkbox" name="searchjet_show_stock" value="1" <?php checked(get_option('searchjet_show_stock', 1)); ?>>
-                                            <span><?php _e('Show Stock Status', 'searchjet'); ?></span>
+                                            <input type="checkbox" name="searchjet_show_stock" value="1" <?php checked(get_option('searchjet_show_stock', 0)); ?> <?php disabled($is_free_plan, true); ?>>
+                                            <span><?php _e('Show Stock Status', 'searchjet'); ?><?php echo $is_free_plan ? ' <a href="https://searchjetengine.com/pricing/" target="_blank" rel="noopener noreferrer" style="color:#dc2626; font-weight:700; text-decoration:underline;" onmouseover="this.style.color=\'#b91c1c\'" onmouseout="this.style.color=\'#dc2626\'">(Pro)</a>' : ''; ?></span>
                                         </label>
                                     </div>
                                 </div>
@@ -1319,47 +1323,92 @@ class EnhancedSettingsPage {
             let selectedAttributes = [];
             
             function initAttributesBuilder() {
-                const currentValue = document.getElementById('searchjet_attributes').value;
+                const attributesField = document.getElementById('searchjet_attributes');
+                if (!attributesField) {
+                    return;
+                }
+
+                const currentValue = attributesField.value;
                 selectedAttributes = currentValue ? currentValue.split(',').map(attr => attr.trim()).filter(attr => attr) : [];
                 renderAttributesList();
             }
             
-            function renderAttributesList() {
+            function renderAttributesList(notifyChange = false) {
                 const container = document.getElementById('searchjet-attributes-list');
+                if (!container) {
+                    return;
+                }
+
                 container.innerHTML = '';
                 
                 selectedAttributes.forEach((attr, index) => {
                     const item = document.createElement('div');
                     item.className = 'searchjet-attribute-item';
-                    item.innerHTML = `
-                        <span class="searchjet-attribute-name">${attr}</span>
-                        <button type="button" class="searchjet-remove-attr" data-index="${index}">×</button>
-                    `;
+
+                    const name = document.createElement('span');
+                    name.className = 'searchjet-attribute-name';
+                    name.textContent = attr;
+
+                    const removeButton = document.createElement('button');
+                    removeButton.type = 'button';
+                    removeButton.className = 'searchjet-remove-attr';
+                    removeButton.dataset.index = String(index);
+                    removeButton.textContent = '×';
+
+                    item.appendChild(name);
+                    item.appendChild(removeButton);
                     container.appendChild(item);
                 });
                 
-                updateHiddenField();
+                updateHiddenField(notifyChange);
+                updatePresetActiveState();
             }
             
-            function updateHiddenField() {
-                document.getElementById('searchjet_attributes').value = selectedAttributes.join(', ');
+            function updateHiddenField(notifyChange = false) {
+                const attributesField = document.getElementById('searchjet_attributes');
+                if (!attributesField) {
+                    return;
+                }
+
+                attributesField.value = selectedAttributes.join(', ');
+
+                if (notifyChange) {
+                    attributesField.dispatchEvent(new Event('input', { bubbles: true }));
+                    attributesField.dispatchEvent(new Event('change', { bubbles: true }));
+                }
             }
             
             function addAttribute(attr) {
                 if (attr && !selectedAttributes.includes(attr)) {
                     selectedAttributes.push(attr);
-                    renderAttributesList();
+                    renderAttributesList(true);
                 }
             }
             
             function removeAttribute(index) {
                 selectedAttributes.splice(index, 1);
-                renderAttributesList();
+                renderAttributesList(true);
             }
             
             function applyPreset(presetName) {
+                if (!attributesPresets[presetName]) {
+                    return;
+                }
+
                 selectedAttributes = [...attributesPresets[presetName]];
-                renderAttributesList();
+                renderAttributesList(true);
+            }
+
+            function updatePresetActiveState() {
+                document.querySelectorAll('.searchjet-preset-btn').forEach(btn => {
+                    const preset = btn.getAttribute('data-preset');
+                    const presetAttributes = attributesPresets[preset] || [];
+                    const isActive = presetAttributes.length === selectedAttributes.length
+                        && presetAttributes.every((attr, index) => attr === selectedAttributes[index]);
+
+                    btn.classList.toggle('active', isActive);
+                    btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+                });
             }
 
             // Setup wizard functionality
@@ -1732,11 +1781,13 @@ class EnhancedSettingsPage {
             });
 
             // Reset draft state after successful form submission
-            formElement.addEventListener('submit', function() {
-                localStorage.removeItem('searchjet_draft_data');
-                sessionStorage.removeItem('searchjet_draft_data');
-                hasUnsavedChanges = false;
-            });
+            if (formElement) {
+                formElement.addEventListener('submit', function() {
+                    localStorage.removeItem('searchjet_draft_data');
+                    sessionStorage.removeItem('searchjet_draft_data');
+                    hasUnsavedChanges = false;
+                });
+            }
             
             // Initialize attributes builder
             initAttributesBuilder();
@@ -1751,32 +1802,48 @@ class EnhancedSettingsPage {
             });
             
             // Add attribute button
-            document.getElementById('searchjet-add-btn').addEventListener('click', function() {
-                const input = document.getElementById('searchjet-new-attribute');
-                const value = input.value.trim();
-                if (value) {
-                    addAttribute(value);
-                    input.value = '';
-                    detectChanges();
-                }
-            });
+            const addAttributeButton = document.getElementById('searchjet-add-btn');
+            if (addAttributeButton) {
+                addAttributeButton.addEventListener('click', function() {
+                    const input = document.getElementById('searchjet-new-attribute');
+                    if (!input) {
+                        return;
+                    }
+
+                    const value = input.value.trim();
+                    if (value) {
+                        addAttribute(value);
+                        input.value = '';
+                        detectChanges();
+                    }
+                });
+            }
             
             // Add attribute on Enter key
-            document.getElementById('searchjet-new-attribute').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    document.getElementById('searchjet-add-btn').click();
-                }
-            });
+            const newAttributeInput = document.getElementById('searchjet-new-attribute');
+            if (newAttributeInput) {
+                newAttributeInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const addButton = document.getElementById('searchjet-add-btn');
+                        if (addButton) {
+                            addButton.click();
+                        }
+                    }
+                });
+            }
             
             // Remove attribute buttons (delegated)
-            document.getElementById('searchjet-attributes-list').addEventListener('click', function(e) {
-                if (e.target.classList.contains('searchjet-remove-attr')) {
-                    const index = parseInt(e.target.getAttribute('data-index'));
-                    removeAttribute(index);
-                    detectChanges();
-                }
-            });
+            const attributesList = document.getElementById('searchjet-attributes-list');
+            if (attributesList) {
+                attributesList.addEventListener('click', function(e) {
+                    if (e.target.classList.contains('searchjet-remove-attr')) {
+                        const index = parseInt(e.target.getAttribute('data-index'));
+                        removeAttribute(index);
+                        detectChanges();
+                    }
+                });
+            }
             
             // Exclusions functionality
             function initExclusions() {
@@ -1965,10 +2032,10 @@ class EnhancedSettingsPage {
             // Toggle display options
             const showThumbnails = document.querySelector('input[name="searchjet_show_thumbnails"]')?.checked ?? true;
             const showPrices = document.querySelector('input[name="searchjet_show_prices"]')?.checked ?? true;
-            const showCategories = document.querySelector('input[name="searchjet_show_categories"]')?.checked ?? true;
-            const showExcerpts = document.querySelector('input[name="searchjet_show_excerpts"]')?.checked ?? true;
-            const showRating = document.querySelector('input[name="searchjet_show_rating"]')?.checked ?? true;
-            const showStock = document.querySelector('input[name="searchjet_show_stock"]')?.checked ?? true;
+            const showCategories = document.querySelector('input[name="searchjet_show_categories"]')?.checked ?? false;
+            const showExcerpts = document.querySelector('input[name="searchjet_show_excerpts"]')?.checked ?? false;
+            const showRating = document.querySelector('input[name="searchjet_show_rating"]')?.checked ?? false;
+            const showStock = document.querySelector('input[name="searchjet_show_stock"]')?.checked ?? false;
             
             // Update all elements
             const elements = {
@@ -2010,7 +2077,10 @@ class EnhancedSettingsPage {
         $search_used = $limits['used_search_queries'] ?? 0;
         $index_used = $limits['used_indexed_pages'] ?? 0;
         $reindexes_today = $limits['reindexes_today'] ?? 0;
-        $search_analytics = SearchJetRemoteClient::fetchSearchAnalytics();
+        $search_analytics = self::normalizeSearchAnalytics(SearchJetRemoteClient::fetchSearchAnalytics());
+        if (empty($search_analytics['top_queries']) && empty($search_analytics['zero_result_queries'])) {
+            $search_analytics = self::getLocalSearchAnalytics();
+        }
         
         // Limits & progress calculations
         $search_limit = $client_info['usage_limits']['search_queries_per_month'] ?? null;
@@ -2423,5 +2493,122 @@ class EnhancedSettingsPage {
                 </div>
             </div>
         <?php endif;
+    }
+
+    private static function normalizeSearchAnalytics($analytics) {
+        if (!is_array($analytics)) {
+            return [];
+        }
+
+        if (isset($analytics['data']) && is_array($analytics['data'])) {
+            $analytics = $analytics['data'];
+        }
+
+        $analytics['top_queries'] = self::normalizeQueryList(
+            $analytics['top_queries']
+                ?? $analytics['top_search_queries']
+                ?? $analytics['queries']
+                ?? []
+        );
+
+        $analytics['zero_result_queries'] = self::normalizeQueryList(
+            $analytics['zero_result_queries']
+                ?? $analytics['zero_results']
+                ?? $analytics['no_result_queries']
+                ?? []
+        );
+
+        return $analytics;
+    }
+
+    private static function getLocalSearchAnalytics() {
+        $logs = get_option('searchjet_log_backlog', []);
+        if (!is_array($logs) || empty($logs)) {
+            return [];
+        }
+
+        $query_counts = [];
+        $zero_result_counts = [];
+        $volume_by_day = [];
+
+        foreach ($logs as $log) {
+            if (!is_array($log)) {
+                continue;
+            }
+
+            $query = trim((string) ($log['query'] ?? ''));
+            if ($query === '') {
+                continue;
+            }
+
+            $count_key = strtolower($query);
+            $query_counts[$count_key]['query'] = $query;
+            $query_counts[$count_key]['count'] = ($query_counts[$count_key]['count'] ?? 0) + 1;
+
+            $results = isset($log['results']) ? (int) $log['results'] : (int) ($log['results_count'] ?? 0);
+            if ($results === 0) {
+                $zero_result_counts[$count_key]['query'] = $query;
+                $zero_result_counts[$count_key]['count'] = ($zero_result_counts[$count_key]['count'] ?? 0) + 1;
+            }
+
+            $timestamp = isset($log['ts']) ? (int) $log['ts'] : time();
+            if ($timestamp > 9999999999) {
+                $timestamp = (int) floor($timestamp / 1000);
+            }
+            $day = date_i18n('Y-m-d', $timestamp);
+            $volume_by_day[$day] = ($volume_by_day[$day] ?? 0) + 1;
+        }
+
+        $sort_by_count = function ($a, $b) {
+            return $b['count'] <=> $a['count'];
+        };
+
+        usort($query_counts, $sort_by_count);
+        usort($zero_result_counts, $sort_by_count);
+        ksort($volume_by_day);
+
+        return [
+            'top_queries' => array_values($query_counts),
+            'zero_result_queries' => array_values($zero_result_counts),
+            'search_volume_by_day' => $volume_by_day,
+        ];
+    }
+
+    private static function normalizeQueryList($items) {
+        if (!is_array($items)) {
+            return [];
+        }
+
+        $normalized = [];
+        foreach ($items as $query => $item) {
+            if (is_string($item)) {
+                $normalized[] = [
+                    'query' => $item,
+                    'count' => 0,
+                ];
+                continue;
+            }
+
+            if (is_numeric($item)) {
+                $normalized[] = [
+                    'query' => is_string($query) ? $query : '',
+                    'count' => (int) $item,
+                ];
+                continue;
+            }
+
+            if (!is_array($item)) {
+                continue;
+            }
+
+            $normalized[] = [
+                'query' => $item['query'] ?? $item['term'] ?? $item['search_term'] ?? (is_string($query) ? $query : ''),
+                'count' => (int) ($item['count'] ?? $item['searches'] ?? $item['total'] ?? 0),
+            ];
+        }
+
+        return array_values(array_filter($normalized, function ($item) {
+            return $item['query'] !== '';
+        }));
     }
 }

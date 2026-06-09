@@ -49,10 +49,12 @@ class DocumentationPage {
             wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'searchjet'));
         }
 
-        // Read documentation files
-        $plugin_dir = plugin_dir_path(__FILE__) . '../../';
-        $admin_guide = file_exists($plugin_dir . 'ADMIN_PANEL_GUIDE.md') ? file_get_contents($plugin_dir . 'ADMIN_PANEL_GUIDE.md') : '';
-        $api_docs = file_exists($plugin_dir . 'API_DOCUMENTATION.md') ? file_get_contents($plugin_dir . 'API_DOCUMENTATION.md') : '';
+        // Read documentation files from the docs directory.
+        $admin_guide = self::getDocumentationFile('ADMIN_PANEL_GUIDE.md');
+        $api_docs = self::getDocumentationFile('API_DOCUMENTATION.md');
+        $connect_docs = self::getDocumentationFile('searchjet-connect-integration.md');
+        $agent_docs = self::getDocumentationFile('agent.md');
+        $roadmap_docs = self::getDocumentationFile('roadmap.md');
         
         ?>
         <div class="searchjet-admin-wrap">
@@ -69,6 +71,9 @@ class DocumentationPage {
                             <button type="button" class="searchjet-docs-tab active" data-tab="overview"><?php _e('Overview', 'searchjet'); ?></button>
                             <button type="button" class="searchjet-docs-tab" data-tab="admin-guide"><?php _e('Admin Guide', 'searchjet'); ?></button>
                             <button type="button" class="searchjet-docs-tab" data-tab="api-reference"><?php _e('API Reference', 'searchjet'); ?></button>
+                            <button type="button" class="searchjet-docs-tab" data-tab="connect"><?php _e('Connect', 'searchjet'); ?></button>
+                            <button type="button" class="searchjet-docs-tab" data-tab="agents"><?php _e('Agents', 'searchjet'); ?></button>
+                            <button type="button" class="searchjet-docs-tab" data-tab="roadmap"><?php _e('Roadmap', 'searchjet'); ?></button>
                             <button type="button" class="searchjet-docs-tab" data-tab="troubleshooting"><?php _e('Troubleshooting', 'searchjet'); ?></button>
                         </div>
                     </div>
@@ -156,6 +161,48 @@ class DocumentationPage {
                             <?php else: ?>
                                 <div class="searchjet-alert searchjet-alert-warning">
                                     <div><?php _e('API documentation file not found.', 'searchjet'); ?></div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- SearchJet Connect Tab -->
+                        <div id="docs-connect" class="searchjet-docs-section">
+                            <h3><?php _e('SearchJet Connect', 'searchjet'); ?></h3>
+                            <?php if ($connect_docs): ?>
+                                <div class="searchjet-markdown-content">
+                                    <?php echo self::parseMarkdown($connect_docs); ?>
+                                </div>
+                            <?php else: ?>
+                                <div class="searchjet-alert searchjet-alert-warning">
+                                    <div><?php _e('SearchJet Connect documentation file not found.', 'searchjet'); ?></div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- Agents Tab -->
+                        <div id="docs-agents" class="searchjet-docs-section">
+                            <h3><?php _e('Agents', 'searchjet'); ?></h3>
+                            <?php if ($agent_docs): ?>
+                                <div class="searchjet-markdown-content">
+                                    <?php echo self::parseMarkdown($agent_docs); ?>
+                                </div>
+                            <?php else: ?>
+                                <div class="searchjet-alert searchjet-alert-warning">
+                                    <div><?php _e('Agents documentation file not found.', 'searchjet'); ?></div>
+                                </div>
+                            <?php endif; ?>
+                        </div>
+
+                        <!-- Roadmap Tab -->
+                        <div id="docs-roadmap" class="searchjet-docs-section">
+                            <h3><?php _e('Roadmap', 'searchjet'); ?></h3>
+                            <?php if ($roadmap_docs): ?>
+                                <div class="searchjet-markdown-content">
+                                    <?php echo self::parseMarkdown($roadmap_docs); ?>
+                                </div>
+                            <?php else: ?>
+                                <div class="searchjet-alert searchjet-alert-warning">
+                                    <div><?php _e('Roadmap documentation file not found.', 'searchjet'); ?></div>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -259,6 +306,25 @@ class DocumentationPage {
     }
 
     /**
+     * Read a Markdown file from the plugin docs directory.
+     */
+    private static function getDocumentationFile($filename) {
+        $plugin_dir = plugin_dir_path(__FILE__) . '../../';
+        $paths = [
+            $plugin_dir . 'docs/' . $filename,
+            $plugin_dir . $filename,
+        ];
+
+        foreach ($paths as $path) {
+            if (file_exists($path)) {
+                return file_get_contents($path);
+            }
+        }
+
+        return '';
+    }
+
+    /**
      * Simple markdown parser for basic formatting
      */
     private static function parseMarkdown($content) {
@@ -266,16 +332,28 @@ class DocumentationPage {
         $content = htmlspecialchars($content);
         
         // Headers
-        $content = preg_replace('/^### (.+)$/m', '<h4>$1</h4>', $content);
-        $content = preg_replace('/^## (.+)$/m', '<h3>$1</h3>', $content);
-        $content = preg_replace('/^# (.+)$/m', '<h2>$1</h2>', $content);
+        $content = preg_replace_callback('/^### (.+)$/m', function ($matches) {
+            return self::renderMarkdownHeading('h4', $matches[1]);
+        }, $content);
+        $content = preg_replace_callback('/^## (.+)$/m', function ($matches) {
+            return self::renderMarkdownHeading('h3', $matches[1]);
+        }, $content);
+        $content = preg_replace_callback('/^# (.+)$/m', function ($matches) {
+            return self::renderMarkdownHeading('h2', $matches[1]);
+        }, $content);
         
         // Code blocks
         $content = preg_replace('/```([^`]+)```/s', '<div class="searchjet-code-block"><code>$1</code></div>', $content);
         $content = preg_replace('/`([^`]+)`/', '<code>$1</code>', $content);
         
         // Links
-        $content = preg_replace('/\[([^\]]+)\]\(([^)]+)\)/', '<a href="$2" target="_blank">$1</a>', $content);
+        $content = preg_replace_callback('/\[([^\]]+)\]\(([^)]+)\)/', function ($matches) {
+            $label = $matches[1];
+            $url = $matches[2];
+            $target = strpos($url, '#') === 0 ? '' : ' target="_blank" rel="noopener noreferrer"';
+
+            return sprintf('<a href="%s"%s>%s</a>', esc_attr($url), $target, $label);
+        }, $content);
         
         // Bold and italic
         $content = preg_replace('/\*\*([^*]+)\*\*/', '<strong>$1</strong>', $content);
@@ -285,5 +363,26 @@ class DocumentationPage {
         $content = nl2br($content);
         
         return $content;
+    }
+
+    /**
+     * Render a Markdown heading with a stable ID for table-of-contents links.
+     */
+    private static function renderMarkdownHeading($tag, $text) {
+        $id = self::slugifyMarkdownHeading($text);
+
+        return sprintf('<%1$s id="%2$s">%3$s</%1$s>', $tag, esc_attr($id), $text);
+    }
+
+    /**
+     * Convert heading text to GitHub-style anchor slugs.
+     */
+    private static function slugifyMarkdownHeading($text) {
+        $text = html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8');
+        $text = strtolower($text);
+        $text = preg_replace('/[^a-z0-9\s-]/', '', $text);
+        $text = preg_replace('/\s/', '-', trim($text));
+
+        return $text ?: 'section';
     }
 }

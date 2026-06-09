@@ -1217,6 +1217,13 @@
     border-color: #667eea;
 }
 
+.searchjet-preset-btn.active,
+.searchjet-preset-btn[aria-pressed="true"] {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+
 .searchjet-attributes-builder h4 {
     margin: 0 0 12px 0;
     font-size: 14px;

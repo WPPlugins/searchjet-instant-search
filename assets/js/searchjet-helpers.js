@@ -37,7 +37,7 @@ window.SearchJetHelpers = (function() {
     function scheduleLog(query, resultCount) {
         clearTimeout(logTimer);
         logTimer = setTimeout(() => {
-            if (shouldLogSearch(query)) {
+            if (query && shouldLogSearch(query)) {
                 queueLog(query, resultCount);
             }
         }, 1000);
@@ -358,7 +358,8 @@ window.SearchJetHelpers = (function() {
     function initLogFlushing() {
         setInterval(() => {
             if (logQueue.length && SearchJetSettings.logApiUrl) {
-                navigator.sendBeacon(SearchJetSettings.logApiUrl, JSON.stringify(logQueue));
+                const payload = new Blob([JSON.stringify(logQueue)], { type: 'application/json' });
+                navigator.sendBeacon(SearchJetSettings.logApiUrl, payload);
                 sessionStorage.removeItem(BATCH_LOG_KEY);
                 logQueue = [];
             }
@@ -366,7 +367,8 @@ window.SearchJetHelpers = (function() {
 
         window.addEventListener('beforeunload', () => {
             if (logQueue.length && SearchJetSettings.logApiUrl) {
-                navigator.sendBeacon(SearchJetSettings.logApiUrl, JSON.stringify(logQueue));
+                const payload = new Blob([JSON.stringify(logQueue)], { type: 'application/json' });
+                navigator.sendBeacon(SearchJetSettings.logApiUrl, payload);
                 sessionStorage.removeItem(BATCH_LOG_KEY);
                 logQueue = [];
             }

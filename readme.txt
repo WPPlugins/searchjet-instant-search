@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.3.6
+Stable tag: 1.3.8
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,11 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.3.8 =
+* **Attribute Management** - Enhanced preset handling with improved event flow and active-state updates.
+* **Analytics Improvements** - Improved search analytics normalization and added local fallback support.
+* **Markdown Rendering** - Enhanced heading ID stability and link handling for documentation output.
 
 = 1.3.7 =
 * **Indexed Bug Fixed** - Fixed a bug with indexing operations.
