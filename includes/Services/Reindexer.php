@@ -72,7 +72,17 @@ class Reindexer {
 			$args['post__not_in'] = get_option( 'sticky_posts' );
 		}
 
+		// Disable WPML language filtering to index posts from ALL languages.
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			add_filter( 'wpml_query_filter_by', '__return_empty_string' );
+		}
+
 		$query = new \WP_Query( $args );
+
+		// Re-enable WPML language filtering after query.
+		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
+			remove_filter( 'wpml_query_filter_by', '__return_empty_string' );
+		}
 
 		if ( ! $query->have_posts() ) {
 			wp_reset_postdata();
@@ -161,6 +171,7 @@ class Reindexer {
 					'date'      => $date_iso ? $date_iso : '',
 					'image'     => $image ? $image : '',
 					'thumbnail' => $thumbnail ? $thumbnail : '',
+					'language'  => get_locale(),
 				);
 
 				// Attach categories/tags depending on type.

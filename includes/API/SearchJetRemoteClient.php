@@ -297,10 +297,29 @@ class SearchJetRemoteClient {
     }
 
     /**
-     * Performs a search with optional AI answer generation.
+     * Performs a comprehensive search with advanced filtering and AI options.
      *
      * @param string $query Search query
-     * @param array $params Additional parameters (limit, page, ai_answer, etc.)
+     * @param array $params Additional parameters:
+     *   - limit: Number of results (default: 20, max: 100)
+     *   - page: Page number (alternative to offset, default: 1)
+     *   - offset: Results offset for pagination
+     *   - semantic: Enable AI-powered semantic search (bool)
+     *   - semanticRatio: Ratio of semantic vs keyword (0.0-1.0, default: 0.5)
+     *   - ai_answer: Generate AI answer from results (bool)
+     *   - filters: Meilisearch filter expressions (string)
+     *   - sort: Sort criteria (array or string)
+     *   - facets: Faceted search attributes (array)
+     *   - attributes: Attributes to retrieve (array)
+     *   - attributesToHighlight: Attributes to highlight (array)
+     *   - attributesToCrop: Attributes to crop (array)
+     *   - cropLength: Length of cropped snippets (int)
+     *   - highlightPreTag: HTML tag for highlight start (default: <em>)
+     *   - highlightPostTag: HTML tag for highlight end (default: </em>)
+     *   - typoTolerance: 'strict' or 'min' (string)
+     *   - showMatchesPosition: Show match positions (bool)
+     *   - matchingStrategy: 'last' or 'all' (string)
+     *   - debug: Include debug info (bool, dev only)
      * @return array|null Search results or null on failure
      */
     public static function search($query, $params = []) {
@@ -310,23 +329,104 @@ class SearchJetRemoteClient {
             return null;
         }
 
-        // Build query parameters
+        // Build query parameters with all supported options
         $query_params = [
             'q' => $query,
-            'limit' => $params['limit'] ?? 20,
-            'page' => $params['page'] ?? 1,
         ];
 
-        // Add AI answer parameter if requested
+        // Pagination
+        if (isset($params['offset'])) {
+            $query_params['offset'] = (int) $params['offset'];
+        } elseif (isset($params['page'])) {
+            $query_params['page'] = max(1, (int) $params['page']);
+        }
+
+        $query_params['limit'] = min(100, max(1, (int) ($params['limit'] ?? 20)));
+
+        // Semantic search
+        if (isset($params['semantic']) && $params['semantic']) {
+            $query_params['semantic'] = 'true';
+
+            if (isset($params['semanticRatio'])) {
+                $ratio = (float) $params['semanticRatio'];
+                $query_params['semanticRatio'] = max(0.0, min(1.0, $ratio));
+            }
+        }
+
+        // AI answer generation
         if (isset($params['ai_answer']) && $params['ai_answer']) {
             $query_params['ai_answer'] = 'true';
         }
 
-        // Add attributes if specified
-        if (isset($params['attributes']) && is_array($params['attributes'])) {
-            foreach ($params['attributes'] as $attr) {
-                $query_params['attributes'][] = $attr;
+        // Filtering
+        if (!empty($params['filters'])) {
+            $query_params['filters'] = (string) $params['filters'];
+        }
+
+        // Sorting
+        if (!empty($params['sort'])) {
+            if (is_array($params['sort'])) {
+                $query_params['sort'] = implode(',', $params['sort']);
+            } else {
+                $query_params['sort'] = (string) $params['sort'];
             }
+        }
+
+        // Facets
+        if (!empty($params['facets']) && is_array($params['facets'])) {
+            $query_params['facets'] = implode(',', array_filter($params['facets']));
+        }
+
+        // Attributes to retrieve
+        if (!empty($params['attributes']) && is_array($params['attributes'])) {
+            $query_params['attributes'] = implode(',', array_filter($params['attributes']));
+        }
+
+        // Highlighting
+        if (!empty($params['attributesToHighlight']) && is_array($params['attributesToHighlight'])) {
+            $query_params['attributesToHighlight'] = implode(',', array_filter($params['attributesToHighlight']));
+        }
+
+        if (!empty($params['attributesToCrop']) && is_array($params['attributesToCrop'])) {
+            $query_params['attributesToCrop'] = implode(',', array_filter($params['attributesToCrop']));
+        }
+
+        if (isset($params['cropLength'])) {
+            $query_params['cropLength'] = max(10, (int) $params['cropLength']);
+        }
+
+        if (!empty($params['highlightPreTag'])) {
+            $query_params['highlightPreTag'] = (string) $params['highlightPreTag'];
+        }
+
+        if (!empty($params['highlightPostTag'])) {
+            $query_params['highlightPostTag'] = (string) $params['highlightPostTag'];
+        }
+
+        // Typo tolerance
+        if (!empty($params['typoTolerance'])) {
+            $tolerance = (string) $params['typoTolerance'];
+            if (in_array($tolerance, ['strict', 'min'], true)) {
+                $query_params['typoTolerance'] = $tolerance;
+            }
+        }
+
+        // Match position
+        if (isset($params['showMatchesPosition']) && $params['showMatchesPosition']) {
+            $query_params['showMatchesPosition'] = 'true';
+        }
+
+        // Matching strategy
+        if (!empty($params['matchingStrategy'])) {
+            $strategy = (string) $params['matchingStrategy'];
+            if (in_array($strategy, ['last', 'all'], true)) {
+                $query_params['matchingStrategy'] = $strategy;
+            }
+        }
+
+        // Debug mode (development only)
+        if (defined('WP_DEBUG') && WP_DEBUG && isset($params['debug']) && $params['debug']) {
+            $query_params['debug'] = 'true';
         }
 
         $url_with_params = add_query_arg($query_params, $url);

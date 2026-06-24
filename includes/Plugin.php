@@ -12,6 +12,10 @@ use SearchJet\Admin\AutomationPage;
 use SearchJet\Admin\AgentsPage;
 use SearchJet\Admin\DocumentationPage;
 use SearchJet\Admin\DashboardWidget;
+use SearchJet\Admin\IndexSettingsPage;
+use SearchJet\Admin\TaskHistoryPage;
+use SearchJet\Admin\IndexHealthPage;
+use SearchJet\Admin\BulkReindexPage;
 use SearchJet\Automations\Manager as AutomationsManager;
 use SearchJet\Automations\Events as AutomationsEvents;
 use SearchJet\Integrations\SeoPluginSupport;
@@ -29,6 +33,10 @@ class Plugin {
         add_action('init', [AgentsPage::class, 'init']);
         add_action('init', [DocumentationPage::class, 'init']);
         add_action('init', [DashboardWidget::class, 'init']);
+        add_action('init', [IndexSettingsPage::class, 'init']);
+        add_action('init', [TaskHistoryPage::class, 'init']);
+        add_action('init', [IndexHealthPage::class, 'init']);
+        add_action('init', [BulkReindexPage::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
         FederatedSearch::init();
         if (!get_option('searchjet_disable_search_mode')) {

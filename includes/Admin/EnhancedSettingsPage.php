@@ -204,7 +204,7 @@ class EnhancedSettingsPage {
     private static function persistClientInfo(array $client_info, $fallback_site_id = 0) {
         update_option('searchjet_client_info', $client_info);
         if (!empty($client_info['usage_limits'])) {
-            set_transient('searchjet_usage_limits', $client_info['usage_limits'], 600); // 10 min
+            set_transient('searchjet_usage_limits', $client_info['usage_limits'], 300); // 5 min
         }
         if (!empty($client_info['site_id'])) {
             update_option('searchjet_site_id', (int) $client_info['site_id']);
@@ -229,7 +229,8 @@ class EnhancedSettingsPage {
         if (!is_admin() || !isset($_GET['page']) || $_GET['page'] !== 'searchjet') return;
         
         $existing_key = trim(get_option('searchjet_hosted_api_key', ''));
-        if ($existing_key && !get_option('searchjet_client_info')) {
+        if ($existing_key) {
+            // Always refresh on admin page visit to get latest reindex counts
             self::fetchAndPersistClientInfo($existing_key);
         }
     }

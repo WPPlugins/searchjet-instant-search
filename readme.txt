@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
-Stable tag: 1.3.8
+Stable tag: 1.3.10
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,17 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.3.10 =
+* **WPML Multi-Language Support** - Fixed indexing to include posts from ALL WPML languages, not just the default language.
+* **Language Field** - Added `language` field to all indexed documents for proper language-based filtering.
+* **Reindex Dashboard** - Fixed reindex count showing 0 by always refreshing usage data on admin page visit.
+* **Cache Optimization** - Reduced usage data cache from 10min to 5min for faster updates.
+
+= 1.3.9 =
+* **Reindex Dashboard** - Fixed reindex count showing 0 by always refreshing usage data on admin page visit.
+* **Cache Optimization** - Reduced usage data cache from 10min to 5min for faster updates.
+* **Backend Compatibility** - Updated to work with latest SearchJet backend plan limits and API changes.
 
 = 1.3.8 =
 * **Attribute Management** - Enhanced preset handling with improved event flow and active-state updates.
