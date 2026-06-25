@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.5.0
+Stable tag: 1.5.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,17 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.5.1 =
+* **WPML Fix** - Language filter now works correctly with `filters=language = "en"` syntax.
+* **WPML Fix** - URLs are now translated to the correct language (e.g., `/cs/`, `/fr/`) instead of always returning English URLs.
+* **WPML Fix** - Language field uses WPML's language code when available, falls back to site locale.
+* **WPML Fix** - Fixed `indexPost()` method name (was camelCase, now snake_case) causing fatal error on post save.
+* **WooCommerce Fix** - Post types now use `show_ui` instead of `public` to include WooCommerce products and other custom post types.
+* **Post Types** - Available Post Types list now shows all post types with admin UI (WooCommerce, CPTs, etc.).
+* **AI Answers Fix** - Fixed PlanManager method calls (camelCase → snake_case) causing fatal errors.
+* **Shortcode Fix** - SearchForm shortcode `[searchjet_form]` now properly registered.
+* **Reindex Cache** - Document count and plan config caches are now cleared after successful reindex.
 
 = 1.5.0 =
 * **Bug Fix** - Fixed missing index-settings.js, bulk-reindex.js, index-health.js file references (wrong filenames).

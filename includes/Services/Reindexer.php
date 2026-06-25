@@ -139,6 +139,16 @@ class Reindexer {
 
 				$type      = $post->post_type ? $post->post_type : 'page';
 				$permalink = get_permalink( $post );
+				// When WPML is active, switch to the post's language to get the translated URL.
+				if ( function_exists( 'wpml_get_language_information' ) ) {
+					$lang_info = wpml_get_language_information( null, $post->ID );
+					if ( is_array( $lang_info ) && isset( $lang_info['language_code'] ) ) {
+						$old_lang = apply_filters( 'wpml_current_language', null );
+						do_action( 'wpml_switch_language', $lang_info['language_code'] );
+						$permalink = get_permalink( $post );
+						do_action( 'wpml_switch_language', $old_lang );
+					}
+				}
 				$author    = get_the_author_meta( 'display_name', (int) $post->post_author );
 				$date_iso  = get_post_time( 'c', true, $post );
 
@@ -159,7 +169,7 @@ class Reindexer {
 					'date'      => $date_iso ? $date_iso : '',
 					'image'     => $image ? $image : '',
 					'thumbnail' => $thumbnail ? $thumbnail : '',
-					'language'  => get_locale(),
+					'language'  => function_exists( 'wpml_get_language_information' ) ? ( wpml_get_language_information( null, $post->ID )['language_code'] ?? get_locale() ) : get_locale(),
 				);
 
 				if ( 'product' === $type ) {

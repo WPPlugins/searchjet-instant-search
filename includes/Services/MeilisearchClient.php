@@ -444,6 +444,6 @@ class MeilisearchClient {
 				return $lang_info['language_code'];
 			}
 		}
-		return substr( get_locale(), 0, 2 );
+		return get_locale();
 	}
 }
