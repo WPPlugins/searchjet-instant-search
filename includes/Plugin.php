@@ -2,6 +2,7 @@
 namespace SearchJet;
 
 use SearchJet\Shortcodes\FederatedSearch;
+use SearchJet\Shortcodes\SearchForm;
 
 
 use SearchJet\API\IndexSync;
@@ -39,6 +40,7 @@ class Plugin {
         add_action('init', [BulkReindexPage::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
         FederatedSearch::init();
+        SearchForm::init();
         if (!get_option('searchjet_disable_search_mode')) {
             add_action('template_redirect', [\SearchJet\Frontend\SearchOverride::class, 'init']);
         }
@@ -268,6 +270,7 @@ class Plugin {
             'attributes'          => $attrs_list,
             'session_id'          => session_id() ?: wp_generate_uuid4(),
             'aiAnswersEnabled'    => (bool) get_option('searchjet_ai_answers_enabled', false),
+            'language'            => function_exists('icl_get_languages') ? substr(get_locale(), 0, 2) : '',
             'ui' => [
                 'showThumbnail'   => (bool) get_option('searchjet_show_thumbnails', 1),
                 'showPrice'       => (bool) get_option('searchjet_show_prices', 1),

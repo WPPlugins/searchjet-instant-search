@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,13 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.4.1 =
+* **WPML Language Filtering** - Added per-language search filtering so users only see results in their language.
+* **Language Detection** - Posts now include a `language` field detected via WPML or site locale.
+* **Reindexer Fix** - Changed post type query from `public` to `show_ui` to include custom post types.
+* **SearchForm Shortcode** - Added SearchForm shortcode initialization.
+* **Debug Cleanup** - Removed all debug error_log statements from production code.
 
 = 1.4.0 =
 * **Index Settings Page** - New admin page for configuring searchable/filterable attributes, ranking rules, and sorting options.

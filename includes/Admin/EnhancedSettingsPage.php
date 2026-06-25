@@ -244,7 +244,6 @@ class EnhancedSettingsPage {
         check_ajax_referer('searchjet_reindex_nonce', 'nonce');
 
         try {
-            // Pre-flight: verify API key is configured
             $api_key = get_option('searchjet_hosted_api_key', '');
             if (empty($api_key)) {
                 error_log('[SearchJet] Reindex failed: no API key configured');
@@ -283,6 +282,7 @@ class EnhancedSettingsPage {
             }
 
             delete_transient('searchjet_document_count');
+            \SearchJet\Services\PlanManager::clear_cache();
             update_option('searchjet_last_reindex_time', time());
 
             $client_info = get_option('searchjet_client_info');
@@ -591,7 +591,7 @@ class EnhancedSettingsPage {
                                         <h4><?php _e('Available Post Types', 'searchjet'); ?></h4>
                                         <div id="searchjet-available-post-types" class="searchjet-items-list">
                                             <?php
-                                            $all_post_types = get_post_types(['public' => true], 'objects');
+                                            $all_post_types = get_post_types(['show_ui' => true], 'objects');
                                             $excluded_types = array_filter(array_map('trim', explode(',', get_option('searchjet_exclude_post_types', ''))));
                                             foreach ($all_post_types as $post_type) {
                                                 if (!in_array($post_type->name, $excluded_types)) {

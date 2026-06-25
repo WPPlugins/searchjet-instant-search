@@ -40,7 +40,7 @@ class Reindexer {
 	public function reindex_batch( $offset = 0, $limit = 100, $full_reindex = false ) {
 		$exclude_sticky      = get_option( 'searchjet_exclude_sticky' );
 		$include_attachments = (bool) get_option( 'searchjet_index_attachments', false );
-		$public_types        = get_post_types( array( 'public' => true ), 'names' );
+		$public_types        = get_post_types( array( 'show_ui' => true ), 'names' );
 
 		if ( ! $include_attachments && isset( $public_types['attachment'] ) ) {
 			unset( $public_types['attachment'] );
@@ -66,31 +66,24 @@ class Reindexer {
 			'posts_per_page' => $limit,
 			'offset'         => $offset,
 			'fields'         => 'ids',
+			'wpml_language'  => 'all',
+			'suppress_filters' => true,
 		);
 
 		if ( $exclude_sticky ) {
 			$args['post__not_in'] = get_option( 'sticky_posts' );
 		}
 
-		// Disable WPML language filtering to index posts from ALL languages.
-		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
-			add_filter( 'wpml_query_filter_by', '__return_empty_string' );
-		}
-
 		$query = new \WP_Query( $args );
 
-		// Re-enable WPML language filtering after query.
-		if ( defined( 'ICL_SITEPRESS_VERSION' ) ) {
-			remove_filter( 'wpml_query_filter_by', '__return_empty_string' );
-		}
+		$post_ids = $query->have_posts() ? $query->posts : array();
 
 		if ( ! $query->have_posts() ) {
 			wp_reset_postdata();
 			return false;
 		}
 
-		$post_ids = $query->posts;
-		wp_reset_postdata(); // Clean up WP_Query to prevent memory leaks.
+		wp_reset_postdata();
 
 		$posts = array_map( 'get_post', $post_ids );
 
@@ -118,7 +111,6 @@ class Reindexer {
 			);
 		}
 
-		// Safeguard: drop attachments entirely if not indexing them.
 		if ( ! $include_attachments ) {
 			$posts = array_filter(
 				$posts,
@@ -128,7 +120,6 @@ class Reindexer {
 			);
 		}
 
-		// Clean post title and content before indexing.
 		$posts = array_map(
 			function( $post ) {
 				$post->post_title   = $this->clean_text( $post->post_title );
@@ -138,7 +129,6 @@ class Reindexer {
 			$posts
 		);
 
-		// Build document payload (include WooCommerce product meta when available).
 		$skipped_post_ids = array();
 		$documents        = array_map(
 			function( $post ) use ( &$skipped_post_ids ) {
@@ -150,13 +140,11 @@ class Reindexer {
 				$type      = $post->post_type ? $post->post_type : 'page';
 				$permalink = get_permalink( $post );
 				$author    = get_the_author_meta( 'display_name', (int) $post->post_author );
-				$date_iso  = get_post_time( 'c', true, $post ); // ISO 8601.
+				$date_iso  = get_post_time( 'c', true, $post );
 
-				// Thumbnail helpers.
 				$image     = get_the_post_thumbnail_url( $post, 'full' );
 				$thumbnail = get_the_post_thumbnail_url( $post, 'thumbnail' );
 
-				// Excerpt fallback.
 				$raw_excerpt = get_the_excerpt( $post );
 				$excerpt     = $raw_excerpt ? wp_strip_all_tags( $raw_excerpt ) : wp_trim_words( $post->post_content, 30 );
 
@@ -174,7 +162,6 @@ class Reindexer {
 					'language'  => get_locale(),
 				);
 
-				// Attach categories/tags depending on type.
 				if ( 'product' === $type ) {
 					$cat_tax = 'product_cat';
 					$tag_tax = 'product_tag';
@@ -193,7 +180,6 @@ class Reindexer {
 					$doc['tags'] = array_values( array_unique( array_filter( $tags ) ) );
 				}
 
-				// WooCommerce-specific meta.
 				if ( 'product' === $type && function_exists( 'wc_get_product' ) ) {
 					$product = wc_get_product( $post->ID );
 					if ( $product ) {
@@ -202,10 +188,9 @@ class Reindexer {
 							$doc['sku'] = $sku;
 						}
 
-						// Prices as numbers (float).
 						$regular = $product->get_regular_price();
 						$sale    = $product->get_sale_price();
-						$active  = $product->get_price(); // active price shown to customer.
+						$active  = $product->get_price();
 
 						if ( is_numeric( $active ) ) {
 							$doc['price'] = (float) $active;
@@ -224,7 +209,6 @@ class Reindexer {
 							$doc['stock_status'] = (string) $product->get_stock_status();
 						}
 
-						// Ensure image/thumbnail fallback from product if missing.
 						if ( empty( $doc['image'] ) ) {
 							$prod_img_id = $product->get_image_id();
 							if ( $prod_img_id ) {
@@ -249,7 +233,6 @@ class Reindexer {
 			'message' => isset( $result['message'] ) ? $result['message'] : null,
 		);
 
-		// Pass through quota error information if present.
 		if ( isset( $result['error'] ) ) {
 			$return['error'] = $result['error'];
 		}
@@ -279,9 +262,7 @@ class Reindexer {
 		$start_time = time();
 
 		do {
-			// Safety check: stop if we've been running for more than 80% of max_execution_time
 			if ( $max_execution_time > 0 && ( time() - $start_time ) > ( $max_execution_time * 0.8 ) ) {
-				// Return whatever we have so far
 				return array(
 					'total_indexed' => $total,
 					'message'       => sprintf( 'Partial reindex: %d documents indexed so far. Some content may not have been processed due to time limits.', $total ),

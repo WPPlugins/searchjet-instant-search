@@ -279,6 +279,13 @@ class IndexSettingsPage {
             wp_send_json_error(__('Failed to load index settings', 'searchjet'));
         }
 
+        // Always include 'language' in filterable attributes for WPML/Polylang support.
+        if ( isset( $settings['filterableAttributes'] ) && is_array( $settings['filterableAttributes'] ) ) {
+            if ( ! in_array( 'language', $settings['filterableAttributes'], true ) ) {
+                $settings['filterableAttributes'][] = 'language';
+            }
+        }
+
         wp_send_json_success($settings);
     }
 
@@ -302,6 +309,10 @@ class IndexSettingsPage {
             $attrs = json_decode(stripslashes($_POST['filterableAttributes']), true);
             if (is_array($attrs)) {
                 $settings['filterableAttributes'] = array_filter(array_map('sanitize_text_field', $attrs));
+                // Always include 'language' for WPML/Polylang support.
+                if ( ! in_array( 'language', $settings['filterableAttributes'], true ) ) {
+                    $settings['filterableAttributes'][] = 'language';
+                }
             }
         }
 

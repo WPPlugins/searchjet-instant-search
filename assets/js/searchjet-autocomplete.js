@@ -61,8 +61,12 @@ document.addEventListener('DOMContentLoaded', function () {
     resultsContainer.style.display = 'none'; // Initially hidden
     wrapper.appendChild(resultsContainer);
 
+    const lang = new URLSearchParams(window.location.search).get('lang') || SearchJetSettings.language || '';
+
     // Create InstantSearch instance
-    const search = searchJet.instantSearch();
+    const search = searchJet.instantSearch({
+        searchParameters: lang ? { filters: `language = "${lang}"` } : {}
+    });
 
     // Add custom search widget that uses existing input
     search.addWidget({

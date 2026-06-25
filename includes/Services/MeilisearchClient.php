@@ -256,6 +256,7 @@ class MeilisearchClient {
 					'post_status' => $post->post_status,
 					'image'       => get_the_post_thumbnail_url( $post->ID, 'large' ) ?: '',
 					'thumbnail'   => get_the_post_thumbnail_url( $post->ID, 'thumbnail' ) ?: '',
+					'language'    => self::detect_post_language( $post ),
 				);
 
 				// Add WooCommerce-specific fields if this is a product and WooCommerce is available.
@@ -428,5 +429,21 @@ class MeilisearchClient {
 			'count'   => isset( $data['count'] ) ? $data['count'] : 0,
 			'message' => isset( $data['message'] ) ? $data['message'] : 'Document count retrieved successfully.',
 		);
+	}
+
+	/**
+	 * Detect the language of a post.
+	 *
+	 * @param \WP_Post $post Post object.
+	 * @return string Language code (e.g., 'en', 'fr').
+	 */
+	private static function detect_post_language( $post ) {
+		if ( function_exists( 'wpml_get_language_information' ) ) {
+			$lang_info = wpml_get_language_information( null, $post->ID );
+			if ( is_array( $lang_info ) && isset( $lang_info['language_code'] ) ) {
+				return $lang_info['language_code'];
+			}
+		}
+		return substr( get_locale(), 0, 2 );
 	}
 }

@@ -119,10 +119,12 @@ window.SearchJetHelpers = (function() {
         if (!searchUrl) return null;
 
         try {
+            const lang = new URLSearchParams(window.location.search).get('lang') || SearchJetSettings.language || '';
             const params = new URLSearchParams({
                 q: query,
                 ai_answer: 'true',
-                limit: '5'
+                limit: '5',
+                ...(lang ? { filters: `language = "${lang}"` } : {})
             });
 
             const response = await fetch(`${searchUrl}?${params}`, {

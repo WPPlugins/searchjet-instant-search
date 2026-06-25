@@ -12,6 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const usp = new URLSearchParams(window.location.search);
   const query = usp.get('s') || '';
+  const lang = usp.get('lang') || SearchJetSettings.language || '';
   
   if (!query) return;
 
@@ -38,7 +39,9 @@ document.addEventListener('DOMContentLoaded', function () {
         <div id="searchjet-pagination"></div>
       `;
 
-      const search = searchJet.instantSearch();
+      const search = searchJet.instantSearch({
+        searchParameters: lang ? { filters: `language = "${lang}"` } : {}
+      });
 
       search.addWidget(
         SearchJet.widgets.hits({
@@ -102,6 +105,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Add ai_answer parameter if enabled
     let url = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}&${attrs.map(a => `attributes[]=${encodeURIComponent(a)}`).join('&')}`;
+    if (lang) {
+      url += `&filters=language%20%3D%20${encodeURIComponent('"' + lang + '"')}`;
+    }
     if (SearchJetSettings?.aiAnswersEnabled && page === 1) {
       url += '&ai_answer=true';
     }

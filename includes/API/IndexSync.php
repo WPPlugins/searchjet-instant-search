@@ -28,7 +28,7 @@ class IndexSync {
 
         $allowed_post_types = apply_filters(
             'searchjet_indexable_post_types',
-            get_post_types(['public' => true], 'names')
+            get_post_types(['show_ui' => true], 'names')
         );
         if (!in_array($post->post_type, $allowed_post_types)) return;
 
@@ -49,7 +49,7 @@ class IndexSync {
 
         try {
             $client = new MeilisearchClient();
-            $client->indexPost($post);
+            $client->index_post($post);
 
         } catch (\Exception $e) {
         }
@@ -68,7 +68,7 @@ class IndexSync {
         $allowed_post_types = apply_filters(
             'searchjet_indexable_post_types',
             array_diff(
-                get_post_types(['public' => true], 'names'),
+                get_post_types(['show_ui' => true], 'names'),
                 array_map('trim', explode(',', get_option('searchjet_exclude_post_types', '')))
             )
         );

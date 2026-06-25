@@ -82,7 +82,7 @@ class BulkReindexPage {
         }
 
         $nonce = wp_create_nonce(self::NONCE_KEY);
-        $post_types = get_post_types(['public' => true]);
+        $post_types = get_post_types(['show_ui' => true]);
         $count = wp_count_posts();
         ?>
         <div class="sj-reindex-wrapper">
@@ -279,13 +279,14 @@ class BulkReindexPage {
 
         $mode = sanitize_text_field($_POST['mode'] ?? 'all');
         $force_full = isset($_POST['force_full']) && $_POST['force_full'] === 'true';
-        $meilisearch = new MeilisearchClient();
 
         try {
             $args = [
                 'post_status' => 'publish',
                 'posts_per_page' => -1,
                 'fields' => 'ids',
+                'wpml_language' => 'all',
+                'suppress_filters' => true,
             ];
 
             if ($mode === 'type') {
@@ -312,11 +313,15 @@ class BulkReindexPage {
             $posts = array_map('get_post', $post_ids);
             $posts = array_filter($posts);
 
+            $meilisearch = new MeilisearchClient();
             $result = $meilisearch->bulk_index_posts($posts, $force_full);
 
             if (!isset($result['count'])) {
                 wp_send_json_error(__('Reindex failed', 'searchjet'));
             }
+
+            delete_transient('searchjet_document_count');
+            \SearchJet\Services\PlanManager::clear_cache();
 
             $task_uid = 'reindex-' . time() . '-' . wp_generate_uuid4();
 

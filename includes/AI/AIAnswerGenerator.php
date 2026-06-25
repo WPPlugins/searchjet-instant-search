@@ -82,14 +82,14 @@ class AIAnswerGenerator {
      * @return bool
      */
     protected static function checkUsageLimit() {
-        return !\SearchJet\Services\PlanManager::quotaExceeded('ai_answers');
+        return !\SearchJet\Services\PlanManager::quota_exceeded('ai_answers');
     }
 
     /**
      * Increment AI answer usage counter
      */
     protected static function incrementUsage() {
-        \SearchJet\Services\PlanManager::incrementUsage('ai_answers');
+        \SearchJet\Services\PlanManager::increment_usage('ai_answers');
     }
 
     /**
@@ -98,10 +98,10 @@ class AIAnswerGenerator {
      * @return array
      */
     public static function getUsageStats() {
-        $plan = \SearchJet\Services\PlanManager::getCurrentPlan();
-        $limit = \SearchJet\Services\PlanManager::getLimit('ai_answers_per_month');
-        $used = \SearchJet\Services\PlanManager::getUsage('ai_answers');
-        $remaining = \SearchJet\Services\PlanManager::getRemaining('ai_answers');
+        $plan = \SearchJet\Services\PlanManager::get_current_plan();
+        $limit = \SearchJet\Services\PlanManager::get_limit('ai_answers_per_month');
+        $used = \SearchJet\Services\PlanManager::get_usage('ai_answers');
+        $remaining = \SearchJet\Services\PlanManager::get_remaining('ai_answers');
 
         return [
             'used' => $used,
@@ -109,7 +109,7 @@ class AIAnswerGenerator {
             'remaining' => $remaining,
             'plan' => $plan,
             'month' => date('Y-m'),
-            'percentage' => \SearchJet\Services\PlanManager::getUsagePercentage('ai_answers'),
+            'percentage' => \SearchJet\Services\PlanManager::get_usage_percentage('ai_answers'),
         ];
     }
 }
