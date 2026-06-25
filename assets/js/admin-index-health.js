@@ -19,9 +19,9 @@
             var btn = $('#run-diagnostics-btn');
 
             btn.prop('disabled', true).addClass('loading');
-            $('#health-empty').hide();
+            $('#health-empty').addClass('hidden');
             $('#health-loading').removeClass('hidden');
-            $('#health-results').hide();
+            $('#health-results').addClass('hidden').html('');
 
             $.ajax({
                 url: this.ajaxUrl,
@@ -106,7 +106,7 @@
             });
             html += '</div>';
 
-            $('#health-empty').hide();
+            $('#health-empty').addClass('hidden');
             $('#health-results').html(html).removeClass('hidden');
         },
 
@@ -121,7 +121,7 @@
             html += '  </div>';
             html += '</div>';
 
-            $('#health-empty').hide();
+            $('#health-empty').addClass('hidden');
             $('#health-results').html(html).removeClass('hidden');
         },
 

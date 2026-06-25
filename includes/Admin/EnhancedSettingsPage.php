@@ -285,11 +285,21 @@ class EnhancedSettingsPage {
             \SearchJet\Services\PlanManager::clear_cache();
             update_option('searchjet_last_reindex_time', time());
 
-            $client_info = get_option('searchjet_client_info');
-            $max_pages = $client_info['usage_limits']['max_indexed_pages'] ?? null;
-            $current_count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount();
+            // Wait briefly for API to process, then fetch count with retries
+            $current_count = null;
+            for ($i = 0; $i < 3; $i++) {
+                usleep(1000000); // 1 second
+                delete_transient('searchjet_document_count');
+                $current_count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount();
+                if ($current_count !== null && $current_count > 0) {
+                    break;
+                }
+            }
+            $current_count = $current_count ?? 0;
 
             // Only check limit if max_pages is set and is a positive number (skip check if -1 or null, which means unlimited)
+            $client_info = get_option('searchjet_client_info', []);
+            $max_pages = $client_info['usage_limits']['max_indexed_pages'] ?? null;
             if ($max_pages !== null && $max_pages > 0 && $current_count !== null && $current_count >= $max_pages) {
                 error_log('[SearchJet] Index limit reached: ' . $current_count . ' >= ' . $max_pages);
                 wp_send_json_error([
@@ -319,7 +329,14 @@ class EnhancedSettingsPage {
         $api_key = get_option('searchjet_hosted_api_key', '');
         $is_connected = !empty($client_info) && !empty($api_key);
         $limits = get_transient('searchjet_usage_limits') ?: [];
-        $indexed_count = SearchJetRemoteClient::fetchDocumentCount() ?: 0;
+        delete_transient('searchjet_document_count');
+        $indexed_count = SearchJetRemoteClient::fetchDocumentCount();
+        if ($indexed_count === null) {
+            // Retry once after a short delay if first attempt failed
+            usleep(500000);
+            $indexed_count = SearchJetRemoteClient::fetchDocumentCount();
+        }
+        $indexed_count = $indexed_count ?? 0;
         $plan = strtolower($client_info['plan'] ?? 'free');
         $is_free_plan = $plan === 'free';
         
@@ -2073,6 +2090,7 @@ class EnhancedSettingsPage {
 
         // Fetch client info and analytics
         $client_info = get_option('searchjet_client_info', []);
+        delete_transient('searchjet_document_count');
         $indexed_count = SearchJetRemoteClient::fetchDocumentCount();
         $limits = get_transient('searchjet_usage_limits');
         $search_used = $limits['used_search_queries'] ?? 0;

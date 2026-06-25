@@ -205,9 +205,9 @@ class DashboardWidget {
             wp_send_json_error(__('Insufficient permissions', 'searchjet'));
         }
 
-        // Fetch index stats
-        $stats = SearchJetRemoteClient::getIndexStats();
-        if (!$stats) {
+        // Fetch document count (known working endpoint)
+        $indexed_docs = SearchJetRemoteClient::fetchDocumentCount();
+        if ($indexed_docs === null) {
             wp_send_json_error(__('Failed to load index stats', 'searchjet'));
         }
 
@@ -219,8 +219,7 @@ class DashboardWidget {
         $last_task = !empty($history) ? $history[0] : null;
 
         wp_send_json_success([
-            'documents' => $stats['numberOfDocuments'] ?? 0,
-            'indexing' => $stats['isIndexing'] ?? false,
+            'documents' => $indexed_docs,
             'pending_tasks' => $task_stats['total_active'] ?? 0,
             'connection' => true,
             'last_task' => $last_task ? [

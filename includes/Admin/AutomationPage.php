@@ -84,13 +84,13 @@ class AutomationPage
         );
         wp_enqueue_style(
             'searchjet-admin-automations',
-            plugin_dir_url(dirname(__DIR__)) . 'assets/css/automations.css',
+            SEARCHJET_PLUGIN_URL . 'assets/css/automations.css',
             [],
             '1.1.0'
         );
         wp_enqueue_script(
             'searchjet-admin-automations',
-            plugin_dir_url(dirname(__DIR__)) . 'assets/js/automations.js',
+            SEARCHJET_PLUGIN_URL . 'assets/js/automations.js',
             ['jquery'],
             '1.1.0',
             true

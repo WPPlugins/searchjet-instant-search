@@ -3,7 +3,7 @@ Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 7.0
-Stable tag: 1.4.3
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,19 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.5.0 =
+* **Bug Fix** - Fixed missing index-settings.js, bulk-reindex.js, index-health.js file references (wrong filenames).
+* **Bug Fix** - Fixed missing automations.css and automations.js files that caused 404 errors.
+* **Bug Fix** - Fixed JS error in admin-enhanced.js when API key input field is missing on page.
+* **Bug Fix** - Fixed document count always showing 0 due to stale transient cache (reduced cache TTL from 24h to 5min).
+* **Bug Fix** - Fixed document count not updating after reindex completion.
+* **Bug Fix** - Fixed wp_remote_patch (non-existent WordPress function) replaced with wp_remote_request.
+* **Bug Fix** - Fixed Index Health page not working due to reliance on non-existent /v1/index/stats API endpoint.
+* **Improvement** - Added missing getIndexSettings(), updateIndexSettings(), and getIndexStats() methods to SearchJetRemoteClient.
+* **Improvement** - Reindex now shows persistent success/error notification instead of disappearing message.
+* **Improvement** - Document count now updates live on the page after reindex without requiring page reload.
+* **Improvement** - Settings page now forces fresh API call for document count instead of serving stale cache.
 
 = 1.4.3 =
 * **Missing CSS Fix** - Added missing admin CSS files: bulk-reindex, index-settings, index-health, task-history.

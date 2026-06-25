@@ -54,7 +54,7 @@ class IndexSettingsPage {
 
         wp_enqueue_script(
             'searchjet-index-settings',
-            SEARCHJET_PLUGIN_URL . 'assets/js/index-settings.js',
+            SEARCHJET_PLUGIN_URL . 'assets/js/admin-index-settings.js',
             ['jquery'],
             SEARCHJET_VERSION,
             true
@@ -363,12 +363,13 @@ class IndexSettingsPage {
             wp_send_json_error(__('Insufficient permissions', 'searchjet'));
         }
 
-        $stats = SearchJetRemoteClient::getIndexStats();
+        $stats = SearchJetRemoteClient::fetchDocumentCount();
+        $statsData = [
+            'numberOfDocuments' => $stats ?? 0,
+            'isIndexing' => false,
+            'pendingTasks' => 0,
+        ];
 
-        if (!$stats) {
-            wp_send_json_error(__('Failed to load index statistics', 'searchjet'));
-        }
-
-        wp_send_json_success($stats);
+        wp_send_json_success($statsData);
     }
 }

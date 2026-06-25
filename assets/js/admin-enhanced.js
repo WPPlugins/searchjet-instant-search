@@ -136,7 +136,8 @@
         },
 
         checkConnectionStatus: function() {
-            const apiKey = $('#searchjet_hosted_api_key').val().trim();
+            const val = $('#searchjet_hosted_api_key').val();
+            const apiKey = val ? val.trim() : '';
             
             if (!apiKey) return;
             
@@ -198,7 +199,7 @@
             }, 2000);
         },
 
-        showNotification: function(message, type = 'info') {
+        showNotification: function(message, type = 'info', persistent = false) {
             const $notification = $(`
                 <div class="searchjet-notification searchjet-notification-${type}">
                     <span>${message}</span>
@@ -212,11 +213,13 @@
                 $notification.addClass('show');
             }, 100);
             
-            // Auto-hide after 5 seconds
-            setTimeout(() => {
-                $notification.removeClass('show');
-                setTimeout(() => $notification.remove(), 300);
-            }, 5000);
+            // Auto-hide after 5 seconds (unless persistent)
+            if (!persistent) {
+                setTimeout(() => {
+                    $notification.removeClass('show');
+                    setTimeout(() => $notification.remove(), 300);
+                }, 5000);
+            }
             
             // Manual close
             $notification.find('.searchjet-notification-close').on('click', function() {
@@ -276,15 +279,31 @@
             })
             .done(function(response) {
                 if (response.success) {
+                    var count = response.data.document_count;
                     $progressBar.css('width', '100%');
                     $progressText.text(response.data.message || 'Reindexing completed');
                     $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-success').html('\u2713 Complete');
+
+                    // Update all displayed document counts on the page
+                    var countFormatted = parseInt(count, 10).toLocaleString();
+                    $('.text-5xl').each(function() {
+                        var $el = $(this);
+                        if ($el.next().filter('.text-gray-600').text().indexOf('Indexed Documents') !== -1) {
+                            $el.text(countFormatted);
+                        }
+                    });
+
+                    SearchJetAdminApp.showNotification(
+                        (response.data.message || 'Reindexing completed!') + ' (' + countFormatted + ' documents)',
+                        'success',
+                        true
+                    );
                 } else {
                     var message = response.data && response.data.message
                         ? response.data.message
                         : 'Reindexing failed. Please check your settings and try again.';
                     $progressText.text(message);
-                    SearchJetAdminApp.showNotification(message, 'error');
+                    SearchJetAdminApp.showNotification(message, 'error', true);
                     $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('\u2717 Error');
                 }
             })
@@ -298,7 +317,7 @@
                     message = 'Invalid server response. Check the PHP error log.';
                 }
                 $progressText.text(message);
-                SearchJetAdminApp.showNotification(message, 'error');
+                SearchJetAdminApp.showNotification(message, 'error', true);
                 $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('\u2717 Error');
             })
             .always(function() {
@@ -308,7 +327,7 @@
                         .addClass('searchjet-btn-primary')
                         .text('Reindex All Content');
                     $progress.hide();
-                }, 3000);
+                }, 5000);
             });
         }
     };

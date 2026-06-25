@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 1.4.3
+ * Version: 1.5.0
  * Author: Maidul Islam
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
@@ -24,7 +24,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SEARCHJET_VERSION', '1.4.3');
+define('SEARCHJET_VERSION', '1.5.0');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -289,7 +289,10 @@ function searchjet_ajax_dashboard_stats() {
     
     $stats = [
         'searches_today' => get_transient('searchjet_searches_today') ?: 0,
-        'indexed_documents' => \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount() ?: 0,
+        'indexed_documents' => (function() {
+            delete_transient('searchjet_document_count');
+            return \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount() ?: 0;
+        })(),
         'connection_status' => !empty(get_option('searchjet_hosted_api_key')) ? 'connected' : 'disconnected',
     ];
     
@@ -387,6 +390,7 @@ add_action('wp_dashboard_setup', 'searchjet_add_dashboard_widget');
 function searchjet_dashboard_widget_content() {
     $api_key = get_option('searchjet_hosted_api_key', '');
     $client_info = get_option('searchjet_client_info', []);
+    delete_transient('searchjet_document_count');
     $indexed_count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount() ?: 0;
     
     ?>

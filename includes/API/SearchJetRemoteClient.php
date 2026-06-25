@@ -160,8 +160,8 @@ class SearchJetRemoteClient {
      */
     public static function fetchDocumentCount() {
         $cached = get_transient('searchjet_document_count');
-        if ($cached !== false) {
-            return $cached;
+        if ($cached !== false && $cached !== null) {
+            return (int) $cached;
         }
 
         $url = self::getApiBaseUrl() . '/v1/index/count';
@@ -191,12 +191,18 @@ class SearchJetRemoteClient {
         }
 
         $data = json_decode($body, true);
-        if (json_last_error() !== JSON_ERROR_NONE || !isset($data['total_indexed_documents'])) {
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
             return null;
         }
 
-        set_transient('searchjet_document_count', (int) $data['total_indexed_documents'], 24 * HOUR_IN_SECONDS);
-        return (int) $data['total_indexed_documents'];
+        $count = $data['total_indexed_documents'] ?? $data['numberOfDocuments'] ?? null;
+        if ($count === null) {
+            return null;
+        }
+
+        $count = (int) $count;
+        set_transient('searchjet_document_count', $count, 5 * MINUTE_IN_SECONDS);
+        return $count;
     }
     /**
      * Fetches search analytics data from the SearchJet API.
@@ -836,6 +842,129 @@ class SearchJetRemoteClient {
 
         $data = json_decode($body, true);
         if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get index settings from the SearchJet API.
+     *
+     * @return array|null Index settings or null on failure
+     */
+    public static function getIndexSettings() {
+        $url = self::getApiBaseUrl() . '/v1/index/settings';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 15,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Update index settings via the SearchJet API.
+     *
+     * @param array $settings Settings to update
+     * @return array|null Response with taskUid or null on failure
+     */
+    public static function updateIndexSettings($settings) {
+        $url = self::getApiBaseUrl() . '/v1/index/settings';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_request($url, [
+            'method'  => 'PATCH',
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'body'    => json_encode($settings),
+            'timeout' => 15,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200 && $code !== 202) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            return null;
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get index statistics from the SearchJet API.
+     *
+     * @return array|null Index stats or null on failure
+     */
+    public static function getIndexStats() {
+        $url = self::getApiBaseUrl() . '/v1/index/stats';
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 15,
+        ]);
+
+        if (is_wp_error($response)) {
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code !== 200) {
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
             return null;
         }
 

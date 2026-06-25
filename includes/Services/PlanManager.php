@@ -113,15 +113,8 @@ class PlanManager {
 				return (int) get_option( "searchjet_usage_{$feature}_{$period}", 0 );
 
 			case 'indexed_pages':
-				// Cache the document count to avoid repeated API calls.
-				$cache_key = 'searchjet_document_count';
-				$cached    = get_transient( $cache_key );
-				if ( false !== $cached ) {
-					return (int) $cached;
-				}
 				$count = SearchJetRemoteClient::fetchDocumentCount();
 				if ( null !== $count ) {
-					set_transient( $cache_key, $count, 300 ); // Cache for 5 minutes.
 					return (int) $count;
 				}
 				return 0;

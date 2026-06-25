@@ -55,7 +55,7 @@ class IndexHealthPage {
 
         wp_enqueue_script(
             'searchjet-index-health',
-            SEARCHJET_PLUGIN_URL . 'assets/js/index-health.js',
+            SEARCHJET_PLUGIN_URL . 'assets/js/admin-index-health.js',
             ['jquery'],
             SEARCHJET_VERSION,
             true
@@ -202,10 +202,10 @@ class IndexHealthPage {
 
         $checks = [];
 
-        // 1. API Connectivity
+        // 1. API Connectivity — use fetchDocumentCount which is known to work
         $api_key = get_option('searchjet_hosted_api_key', '');
-        $stats = SearchJetRemoteClient::getIndexStats();
-        $api_connected = $stats !== null;
+        $indexed_docs = SearchJetRemoteClient::fetchDocumentCount();
+        $api_connected = $indexed_docs !== null;
         $checks[] = [
             'title' => __('API Connectivity', 'searchjet'),
             'status' => $api_connected ? 'success' : 'error',
@@ -217,14 +217,8 @@ class IndexHealthPage {
         }
 
         // 2. Document Count
-        $indexed_docs = $stats['numberOfDocuments'] ?? 0;
         $wp_posts = wp_count_posts();
-        $wp_total = 0;
-        foreach ($wp_posts as $status => $count) {
-            if ($status === 'publish') {
-                $wp_total += $count;
-            }
-        }
+        $wp_total = $wp_posts->publish ?? 0;
         $diff = abs($wp_total - $indexed_docs);
         $doc_status = $diff <= 5 ? 'success' : ($diff <= 20 ? 'warning' : 'error');
         $checks[] = [
@@ -238,12 +232,23 @@ class IndexHealthPage {
             ),
         ];
 
-        // 3. Indexing Status
-        $is_indexing = $stats['isIndexing'] ?? false;
+        // 3. Index Settings
+        $settings = SearchJetRemoteClient::getIndexSettings();
+        $settings_loaded = is_array($settings);
+        $searchable = $settings['searchableAttributes'] ?? [];
+        $filterable = $settings['filterableAttributes'] ?? [];
+        $sortable = $settings['sortableAttributes'] ?? [];
         $checks[] = [
-            'title' => __('Indexing Status', 'searchjet'),
-            'status' => !$is_indexing ? 'success' : 'warning',
-            'message' => $is_indexing ? __('Currently indexing (this is normal)', 'searchjet') : __('Not indexing', 'searchjet'),
+            'title' => __('Index Settings', 'searchjet'),
+            'status' => $settings_loaded ? 'success' : 'warning',
+            'message' => $settings_loaded
+                ? sprintf(
+                    __('Searchable: %d, Filterable: %d, Sortable: %d', 'searchjet'),
+                    count($searchable),
+                    count($filterable),
+                    count($sortable)
+                )
+                : __('Could not load index settings', 'searchjet'),
         ];
 
         // 4. Pending Tasks
@@ -271,31 +276,16 @@ class IndexHealthPage {
                 sprintf(__('%d failed task(s) in last 20', 'searchjet'), count($failures)),
         ];
 
-        // 6. Field Coverage
-        $settings = SearchJetRemoteClient::getIndexSettings();
-        $searchable = $settings['searchableAttributes'] ?? [];
-        $filterable = $settings['filterableAttributes'] ?? [];
-        $sortable = $settings['sortableAttributes'] ?? [];
+        // 6. Index Sync
+        $last_reindex = get_option('searchjet_last_reindex_time', 0);
+        $hours_ago = $last_reindex ? round((time() - (int) $last_reindex) / 3600, 1) : null;
+        $sync_status = $hours_ago === null ? 'warning' : ($hours_ago <= 24 ? 'success' : 'warning');
         $checks[] = [
-            'title' => __('Field Configuration', 'searchjet'),
-            'status' => (count($searchable) > 0 && count($filterable) > 0) ? 'success' : 'warning',
-            'message' => sprintf(
-                __('Searchable: %d, Filterable: %d, Sortable: %d', 'searchjet'),
-                count($searchable),
-                count($filterable),
-                count($sortable)
-            ),
-        ];
-
-        // 7. Index Vitals
-        $pending_tasks = $stats['pendingTasks'] ?? 0;
-        $checks[] = [
-            'title' => __('Index Vitals', 'searchjet'),
-            'status' => $pending_tasks <= 5 ? 'success' : 'warning',
-            'message' => sprintf(
-                __('%d pending task(s) in API queue', 'searchjet'),
-                $pending_tasks
-            ),
+            'title' => __('Index Freshness', 'searchjet'),
+            'status' => $sync_status,
+            'message' => $hours_ago !== null
+                ? sprintf(__('Last reindex: %s hour(s) ago', 'searchjet'), $hours_ago)
+                : __('No reindex recorded yet', 'searchjet'),
         ];
 
         wp_send_json_success(['checks' => $checks]);

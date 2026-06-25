@@ -57,7 +57,7 @@ class BulkReindexPage {
 
         wp_enqueue_script(
             'searchjet-bulk-reindex',
-            SEARCHJET_PLUGIN_URL . 'assets/js/bulk-reindex.js',
+            SEARCHJET_PLUGIN_URL . 'assets/js/admin-bulk-reindex.js',
             ['jquery'],
             SEARCHJET_VERSION,
             true
