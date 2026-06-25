@@ -2,8 +2,8 @@
 Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
-Tested up to: 6.8
-Stable tag: 1.3.10
+Tested up to: 7.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -125,6 +125,15 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.4.0 =
+* **Index Settings Page** - New admin page for configuring searchable/filterable attributes, ranking rules, and sorting options.
+* **Task History Page** - Track indexing task history and status updates from the admin.
+* **Index Health Page** - Monitor index health, connection status, and document counts.
+* **Bulk Reindex Page** - New interface for bulk re-indexing content with batch progress tracking.
+* **Batch Delete Helper** - Utilities for bulk deleting documents by post type, category, date, or custom query.
+* **Task Status Tracker** - Service for tracking indexing tasks with polling and callback handling.
+* **Advanced Search Parameters** - Enhanced search API with semantic search, filtering, sorting, faceting, highlighting, crop, typo tolerance, and matching strategy options.
 
 = 1.3.10 =
 * **WPML Multi-Language Support** - Fixed indexing to include posts from ALL WPML languages, not just the default language.
