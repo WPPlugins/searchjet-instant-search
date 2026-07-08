@@ -1,13 +1,12 @@
 .searchjet-task-history-wrapper {
-    margin: -20px -20px 0 -20px;
+    margin: -1px -20px 0 -20px;
     font-family: 'Inter', system-ui, sans-serif;
     background: #f8fafc;
-    min-height: 100vh;
 }
 
 .searchjet-task-header {
     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    padding: 60px 40px;
+    padding: 40px 40px;
     color: white;
     border-bottom: 1px solid rgba(255,255,255,0.05);
 }
@@ -26,14 +25,14 @@
     font-weight: 700;
     font-size: 11px;
     text-transform: uppercase;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
     letter-spacing: 0.1em;
     border: 1px solid rgba(56, 189, 248, 0.2);
 }
 
 .searchjet-task-header h1 {
-    font-size: 42px;
-    margin: 0 0 12px;
+    font-size: 32px;
+    margin: 0 0 8px;
     font-weight: 800;
     color: white !important;
 }
@@ -48,8 +47,8 @@
 
 .searchjet-task-main {
     max-width: 1200px;
-    margin: -40px auto 0;
-    padding: 0 20px 100px;
+    margin: 0 auto;
+    padding: 20px 20px 40px;
 }
 
 .searchjet-task-grid {
