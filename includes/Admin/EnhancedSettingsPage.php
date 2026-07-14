@@ -3,6 +3,7 @@ namespace SearchJet\Admin;
 
 use SearchJet\API\SearchJetRemoteClient;
 use SearchJet\Services\Reindexer;
+use SearchJet\Services\TaskStatusTracker;
 
 class EnhancedSettingsPage {
     
@@ -303,6 +304,12 @@ class EnhancedSettingsPage {
                 ]);
             }
 
+            $task_uid = 'reindex-' . time() . '-' . wp_generate_uuid4();
+            TaskStatusTracker::recordCompletedTask($task_uid, 'reindex', [
+                'mode' => 'full',
+                'post_count' => $total,
+            ]);
+
             wp_send_json_success([
                 'processed' => $total,
                 'document_count' => $current_count,
@@ -311,6 +318,12 @@ class EnhancedSettingsPage {
             ]);
         } catch (\Throwable $e) {
             error_log('[SearchJet] Reindex exception: ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+
+            $task_uid = 'reindex-' . time() . '-' . wp_generate_uuid4();
+            TaskStatusTracker::recordFailedTask($task_uid, 'reindex', [
+                'error' => $e->getMessage(),
+            ]);
+
             wp_send_json_error([
                 'message' => __('Reindexing failed: ', 'searchjet-instant-search') . $e->getMessage(),
                 'done' => true,
@@ -948,57 +961,113 @@ class EnhancedSettingsPage {
                             </div>
 
                             <div class="searchjet-docs-content">
-                                <!-- Overview Tab -->
+                                <!-- Overview Tab - Live Search Journey -->
                                 <div id="docs-overview" class="searchjet-docs-section active">
-                                    <h3><?php _e('How Search Jet Engine Works', 'searchjet-instant-search'); ?></h3>
-                                    <p><?php _e('Search Jet Engine transforms your content into a fast, intelligent search experience in three simple steps.', 'searchjet-instant-search'); ?></p>
-
-                                    <div class="searchjet-how-it-works">
-                                        <div class="searchjet-step-card">
-                                            <div class="searchjet-step-badge">1</div>
-                                            <div class="searchjet-step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
-                                            <h4><?php _e('Indexing Your Content', 'searchjet-instant-search'); ?></h4>
-                                            <p><?php _e('When you install SearchJet, we automatically:', 'searchjet-instant-search'); ?></p>
-                                            <ul>
-                                                <li><?php _e('Crawl your WordPress content (posts, pages, products)', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Extract and structure your data', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Build a search-optimized index', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Keep everything updated in real-time', 'searchjet-instant-search'); ?></li>
-                                            </ul>
+                                    <div class="searchjet-journey">
+                                        <div class="searchjet-journey-header">
+                                            <h3><?php _e('See SearchJet in Action', 'searchjet-instant-search'); ?></h3>
+                                            <p><?php _e('Watch what happens when a visitor searches on your site', 'searchjet-instant-search'); ?></p>
                                         </div>
 
-                                        <div class="searchjet-step-connector"></div>
+                                        <!-- Step 1: Visitor Types -->
+                                        <div class="searchjet-journey-story">
+                                            <div class="searchjet-journey-step" id="searchjet-step-typing">
+                                                <div class="searchjet-journey-step-label">
+                                                    <span class="step-icon typing">👤</span>
+                                                    <?php _e('Step 1: Visitor Types', 'searchjet-instant-search'); ?>
+                                                </div>
+                                                <div class="searchjet-journey-typing">
+                                                    <div class="searchjet-journey-searchbox">
+                                                        <span class="searchjet-journey-typed-text" id="searchjet-typed-text"></span><span class="cursor"></span>
+                                                    </div>
+                                                </div>
+                                            </div>
 
-                                        <div class="searchjet-step-card">
-                                            <div class="searchjet-step-badge">2</div>
-                                            <div class="searchjet-step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg></div>
-                                            <h4><?php _e('Processing Searches', 'searchjet-instant-search'); ?></h4>
-                                            <p><?php _e('When a user searches, SearchJet:', 'searchjet-instant-search'); ?></p>
-                                            <ul>
-                                                <li><?php _e('Understands the meaning behind queries', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Corrects spelling mistakes automatically', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Ranks results by relevance using AI', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Returns results in milliseconds', 'searchjet-instant-search'); ?></li>
-                                            </ul>
+                                            <div class="searchjet-journey-arrow">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                                            </div>
+
+                                            <!-- Step 2: AI Processing -->
+                                            <div class="searchjet-journey-step" id="searchjet-step-processing">
+                                                <div class="searchjet-journey-step-label">
+                                                    <span class="step-icon processing">🧠</span>
+                                                    <?php _e('Step 2: AI Processing (~30ms)', 'searchjet-instant-search'); ?>
+                                                </div>
+                                                <div class="searchjet-journey-processing-content">
+                                                    <div class="searchjet-journey-processing-item" id="searchjet-proc-typo">
+                                                        <span class="check pending">⏳</span>
+                                                        <span><?php _e('Typo detected: wirelss → wireless', 'searchjet-instant-search'); ?></span>
+                                                    </div>
+                                                    <div class="searchjet-journey-processing-item" id="searchjet-proc-intent">
+                                                        <span class="check pending">⏳</span>
+                                                        <span><?php _e('Intent understood: headphones', 'searchjet-instant-search'); ?></span>
+                                                    </div>
+                                                    <div class="searchjet-journey-processing-item" id="searchjet-proc-rank">
+                                                        <span class="check pending">⏳</span>
+                                                        <span><?php _e('AI ranking by relevance + popularity', 'searchjet-instant-search'); ?></span>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="searchjet-journey-arrow">
+                                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                                            </div>
+
+                                            <!-- Step 3: Results Appear -->
+                                            <div class="searchjet-journey-step" id="searchjet-step-results">
+                                                <div class="searchjet-journey-step-label">
+                                                    <span class="step-icon results">⚡</span>
+                                                    <?php _e('Step 3: Results Appear (instantly)', 'searchjet-instant-search'); ?>
+                                                </div>
+                                                <div class="searchjet-journey-results-list" id="searchjet-results-list">
+                                                    <!-- Results will appear here -->
+                                                </div>
+                                            </div>
                                         </div>
 
-                                        <div class="searchjet-step-connector"></div>
+                                        <!-- Try It Yourself -->
+                                        <div class="searchjet-journey-demo">
+                                            <div class="searchjet-journey-demo-header">
+                                                <h4>
+                                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                                    <?php _e('Try It Yourself', 'searchjet-instant-search'); ?>
+                                                </h4>
+                                                <span class="try-badge"><?php _e('Interactive', 'searchjet-instant-search'); ?></span>
+                                            </div>
+                                            <div class="searchjet-journey-demo-input-wrapper">
+                                                <svg class="searchjet-journey-demo-search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                                <input type="text" class="searchjet-journey-demo-input" id="searchjet-demo-search" placeholder="<?php esc_attr_e('Try searching: wireless headphones, running shoes, coffee...', 'searchjet-instant-search'); ?>" />
+                                            </div>
+                                            <div class="searchjet-journey-demo-results" id="searchjet-demo-results"></div>
+                                        </div>
 
-                                        <div class="searchjet-step-card">
-                                            <div class="searchjet-step-badge">3</div>
-                                            <div class="searchjet-step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
-                                            <h4><?php _e('Displaying Results', 'searchjet-instant-search'); ?></h4>
-                                            <p><?php _e('Results appear instantly with:', 'searchjet-instant-search'); ?></p>
-                                            <ul>
-                                                <li><?php _e('Typo-tolerant matching', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Relevant highlighted text', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Smart filtering options', 'searchjet-instant-search'); ?></li>
-                                                <li><?php _e('Mobile-optimized interface', 'searchjet-instant-search'); ?></li>
-                                            </ul>
+                                        <!-- Stats -->
+                                        <div class="searchjet-journey-stats">
+                                            <div class="searchjet-journey-stat">
+                                                <div class="searchjet-journey-stat-icon">⚡</div>
+                                                <div class="searchjet-journey-stat-value">&lt;50ms</div>
+                                                <div class="searchjet-journey-stat-label"><?php _e('Search Speed', 'searchjet-instant-search'); ?></div>
+                                            </div>
+                                            <div class="searchjet-journey-stat">
+                                                <div class="searchjet-journey-stat-icon">🎯</div>
+                                                <div class="searchjet-journey-stat-value">99.9%</div>
+                                                <div class="searchjet-journey-stat-label"><?php _e('Uptime', 'searchjet-instant-search'); ?></div>
+                                            </div>
+                                            <div class="searchjet-journey-stat">
+                                                <div class="searchjet-journey-stat-icon">🧠</div>
+                                                <div class="searchjet-journey-stat-value"><?php _e('AI-Powered', 'searchjet-instant-search'); ?></div>
+                                                <div class="searchjet-journey-stat-label"><?php _e('Search Engine', 'searchjet-instant-search'); ?></div>
+                                            </div>
+                                            <div class="searchjet-journey-stat">
+                                                <div class="searchjet-journey-stat-icon">📱</div>
+                                                <div class="searchjet-journey-stat-value"><?php _e('Mobile', 'searchjet-instant-search'); ?></div>
+                                                <div class="searchjet-journey-stat-label"><?php _e('Optimized', 'searchjet-instant-search'); ?></div>
+                                            </div>
                                         </div>
                                     </div>
 
-                                    <div class="searchjet-getting-started">
+                                    <!-- Quick Start Guide -->
+                                    <div class="searchjet-getting-started" style="margin-top:24px;">
                                         <h4><?php _e('Getting Started', 'searchjet-instant-search'); ?></h4>
                                         <ol>
                                             <li><?php _e('Connect your site to SearchJet using your private key', 'searchjet-instant-search'); ?></li>
@@ -1472,8 +1541,154 @@ class EnhancedSettingsPage {
                     
                     this.classList.add('active');
                     document.getElementById('docs-' + targetTab).classList.add('active');
+
+                    if (targetTab === 'overview') {
+                        startJourneyAnimation();
+                    }
                 });
             });
+
+            // Live Search Journey Animation
+            const sampleQueries = [
+                { typed: 'wirelss headphnes', corrected: 'wireless headphones', results: [
+                    { icon: '🎧', title: 'Wireless Headphones Pro', rating: '★★★★☆', reviews: '128', price: '$79.99', stock: 'In Stock', category: 'Electronics > Audio > Headphones' },
+                    { icon: '🎵', title: 'Wireless Earbuds Mini', rating: '★★★★★', reviews: '89', price: '$49.99', stock: 'In Stock', category: 'Electronics > Audio > Earbuds' }
+                ]},
+                { typed: 'runing shoess', corrected: 'running shoes', results: [
+                    { icon: '👟', title: 'Running Shoes Ultra', rating: '★★★★★', reviews: '256', price: '$129.99', stock: 'In Stock', category: 'Sports > Footwear > Running' },
+                    { icon: '🏃', title: 'Marathon Pro Trainer', rating: '★★★★☆', reviews: '184', price: '$99.99', stock: 'Low Stock', category: 'Sports > Footwear > Running' }
+                ]},
+                { typed: 'offee mugs', corrected: 'coffee mugs', results: [
+                    { icon: '☕', title: 'Ceramic Coffee Mug Set', rating: '★★★★★', reviews: '312', price: '$24.99', stock: 'In Stock', category: 'Kitchen > Drinkware > Mugs' },
+                    { icon: '🫖', title: 'Travel Coffee Tumbler', rating: '★★★★☆', reviews: '167', price: '$34.99', stock: 'In Stock', category: 'Kitchen > Drinkware > Travel' }
+                ]}
+            ];
+            let currentQueryIndex = 0;
+            let journeyAnimationRunning = false;
+
+            function startJourneyAnimation() {
+                if (journeyAnimationRunning) return;
+                journeyAnimationRunning = true;
+                runJourneyStep1();
+            }
+
+            function runJourneyStep1() {
+                const query = sampleQueries[currentQueryIndex];
+                const typedEl = document.getElementById('searchjet-typed-text');
+                const resultsList = document.getElementById('searchjet-results-list');
+                if (!typedEl || !resultsList) { journeyAnimationRunning = false; return; }
+
+                // Reset
+                resultsList.innerHTML = '';
+                document.querySelectorAll('.searchjet-journey-processing-item .check').forEach(c => { c.className = 'check pending'; c.textContent = '⏳'; });
+
+                let charIndex = 0;
+                typedEl.textContent = '';
+                const typeInterval = setInterval(() => {
+                    if (charIndex < query.typed.length) {
+                        typedEl.textContent += query.typed[charIndex];
+                        charIndex++;
+                    } else {
+                        clearInterval(typeInterval);
+                        setTimeout(runJourneyStep2, 400);
+                    }
+                }, 60);
+            }
+
+            function runJourneyStep2() {
+                const items = ['searchjet-proc-typo', 'searchjet-proc-intent', 'searchjet-proc-rank'];
+                let idx = 0;
+                const processInterval = setInterval(() => {
+                    if (idx < items.length) {
+                        const el = document.getElementById(items[idx]);
+                        if (el) {
+                            const check = el.querySelector('.check');
+                            check.className = 'check';
+                            check.textContent = '✓';
+                        }
+                        idx++;
+                    } else {
+                        clearInterval(processInterval);
+                        setTimeout(runJourneyStep3, 300);
+                    }
+                }, 350);
+            }
+
+            function runJourneyStep3() {
+                const query = sampleQueries[currentQueryIndex];
+                const resultsList = document.getElementById('searchjet-results-list');
+                if (!resultsList) { journeyAnimationRunning = false; return; }
+
+                resultsList.innerHTML = '';
+                query.results.forEach((r, i) => {
+                    setTimeout(() => {
+                        const card = document.createElement('div');
+                        card.className = 'searchjet-journey-result-card';
+                        card.innerHTML = '<div class="searchjet-journey-result-img">' + r.icon + '</div>' +
+                            '<div class="searchjet-journey-result-info">' +
+                            '<div class="searchjet-journey-result-title">' + r.title + '</div>' +
+                            '<div class="searchjet-journey-result-meta">' +
+                            '<span class="searchjet-journey-result-rating">' + r.rating + '</span>' +
+                            '<span>(' + r.reviews + ')</span>' +
+                            '<span class="searchjet-journey-result-price">' + r.price + '</span>' +
+                            '<span class="searchjet-journey-result-stock">' + r.stock + '</span>' +
+                            '</div>' +
+                            '<div style="font-size:12px;color:#64748b;margin-top:4px;">' + r.category + '</div>' +
+                            '</div>';
+                        resultsList.appendChild(card);
+                    }, i * 200);
+                });
+
+                setTimeout(() => {
+                    currentQueryIndex = (currentQueryIndex + 1) % sampleQueries.length;
+                    journeyAnimationRunning = false;
+                    setTimeout(() => {
+                        if (document.getElementById('docs-overview') && document.getElementById('docs-overview').classList.contains('active')) {
+                            startJourneyAnimation();
+                        }
+                    }, 3500);
+                }, query.results.length * 200 + 500);
+            }
+
+            // Demo search box
+            const demoInput = document.getElementById('searchjet-demo-search');
+            if (demoInput) {
+                demoInput.addEventListener('input', function() {
+                    const val = this.value.toLowerCase().trim();
+                    const resultsDiv = document.getElementById('searchjet-demo-results');
+                    if (!resultsDiv) return;
+
+                    if (val.length < 2) { resultsDiv.innerHTML = ''; return; }
+
+                    const allResults = sampleQueries.flatMap(q => q.results);
+                    const matches = allResults.filter(r => r.title.toLowerCase().includes(val) || r.category.toLowerCase().includes(val));
+
+                    if (matches.length === 0) {
+                        resultsDiv.innerHTML = '<div style="text-align:center;padding:16px;color:#64748b;font-size:14px;">' + '<?php echo esc_js(__('No results found. Try a different search.', 'searchjet-instant-search')); ?>' + '</div>';
+                        return;
+                    }
+
+                    resultsDiv.innerHTML = matches.slice(0, 3).map(r =>
+                        '<div class="searchjet-journey-result-card">' +
+                        '<div class="searchjet-journey-result-img">' + r.icon + '</div>' +
+                        '<div class="searchjet-journey-result-info">' +
+                        '<div class="searchjet-journey-result-title">' + r.title + '</div>' +
+                        '<div class="searchjet-journey-result-meta">' +
+                        '<span class="searchjet-journey-result-rating">' + r.rating + '</span>' +
+                        '<span>(' + r.reviews + ')</span>' +
+                        '<span class="searchjet-journey-result-price">' + r.price + '</span>' +
+                        '<span class="searchjet-journey-result-stock">' + r.stock + '</span>' +
+                        '</div></div></div>'
+                    ).join('');
+                });
+            }
+
+            // Start animation on page load if overview is visible
+            setTimeout(() => {
+                if (document.getElementById('docs-overview') && document.getElementById('docs-overview').classList.contains('active')) {
+                    startJourneyAnimation();
+                }
+            }, 500);
 
             // Attributes builder
             const attributesPresets = {

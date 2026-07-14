@@ -4,7 +4,7 @@ Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.6.1
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,25 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.7.0 =
+* **FIX** - Fixed Automations n8n/Zapier webhook URLs not being used (dispatch now reads provider-specific URLs)
+* **FIX** - Fixed zero-result burst detection calling non-existent method (zeroResultOccurred -> recordZeroResult)
+* **FIX** - Fixed daily cron runner calling non-existent indexSummary method (now uses indexCompleted)
+* **FIX** - Fixed duplicate cron registration between Runner.php and Schedules.php (Schedules deprecated)
+* **FIX** - Fixed Registry.php callback references to use proper method arrays
+* **FIX** - Implemented actual data collection for dailyHealthSnapshot (was sending null data)
+* **FIX** - Fixed test webhook button to respect selected provider (n8n/Zapier/Custom)
+* **FIX** - Fixed text domains in AutomationPage.php (searchjet -> searchjet-instant-search)
+* **FIX** - Fixed text domains in DocumentationPage.php (searchjet -> searchjet-instant-search)
+* **FIX** - Registered TaskStatusTracker cron hook (searchjet_check_task_status was never handled)
+* **FIX** - Fixed Task History tasks staying stuck in pending (synchronous tasks now marked completed)
+* **IMPROVEMENT** - Task History page now records tasks for reindex, settings changes, and index sync
+* **IMPROVEMENT** - Task History page redesigned with cleaner UI, inline notifications, and better labels
+* **IMPROVEMENT** - Documentation tab redesigned with Live Search Journey animation
+* **IMPROVEMENT** - Documentation page simplified to hub linking to online docs
+* **IMPROVEMENT** - Added Sentient AI cross-promotion in Documentation hub
+* **IMPROVEMENT** - Task History labels updated (Neural Event Log -> Activity Log, etc.)
 
 = 1.6.1 =
 * **SECURITY** - Removed resetColorToBlack() that was overwriting user color/theme settings on every admin page load

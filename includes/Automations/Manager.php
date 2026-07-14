@@ -206,9 +206,9 @@ final class Manager
         if (!self::is_enabled()) {
             return;
         }
-        if (class_exists(__NAMESPACE__ . '\Events') && method_exists(Events::class, 'zeroResultOccurred')) {
+        if (class_exists(__NAMESPACE__ . '\Events') && method_exists(Events::class, 'recordZeroResult')) {
             try {
-                Events::zeroResultOccurred($query, (int) $total);
+                Events::recordZeroResult($query, ['total' => (int) $total]);
             } catch (\Throwable $e) {
                 if (class_exists(__NAMESPACE__ . '\Logger')) {
                     Logger::log('error', 'Failed handling zero_result', [

@@ -3,8 +3,8 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 1.6.1
- * Author: Maidul Islam
+ * Version: 1.7.0
+ * Author: Maidul
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -24,7 +24,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SEARCHJET_VERSION', '1.6.1');
+define('SEARCHJET_VERSION', '1.7.0');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));

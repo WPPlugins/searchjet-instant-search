@@ -39,6 +39,7 @@ class Plugin {
         add_action('init', [IndexHealthPage::class, 'init']);
         add_action('init', [BulkReindexPage::class, 'init']);
         add_action('init', [IndexSync::class, 'init']);
+        add_action('init', [\SearchJet\Services\TaskStatusTracker::class, 'init']);
         FederatedSearch::init();
         SearchForm::init();
         if (!get_option('searchjet_disable_search_mode')) {

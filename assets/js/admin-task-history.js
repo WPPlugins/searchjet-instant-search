@@ -10,7 +10,7 @@
         init: function () {
             this.bindEvents();
             this.loadTasks();
-            setInterval(this.loadTasks.bind(this), 30000); // Auto-refresh every 30s
+            setInterval(this.loadTasks.bind(this), 30000);
         },
 
         bindEvents: function () {
@@ -52,14 +52,13 @@
             this.currentTasks = data.tasks;
             var stats = data.statistics;
 
-            // Update statistics
             var total = stats.total || 0;
             var failed = stats.by_status.failed || 0;
             var successRate = total > 0 ? (((total - failed) / total) * 100).toFixed(1) : '100';
 
             $('#searchjet-task-stats').html(
                 '<div class="sj-task-stat-card">' +
-                '<span class="sj-w-stat-label">Accumulated Events</span>' +
+                '<span class="sj-w-stat-label">Total Tasks</span>' +
                 '<div class="sj-w-stat-value">' + total.toLocaleString() + '</div>' +
                 '</div>' +
                 '<div class="sj-task-stat-card">' +
@@ -67,16 +66,15 @@
                 '<div class="sj-w-stat-value text-emerald-500">' + successRate + '%</div>' +
                 '</div>' +
                 '<div class="sj-task-stat-card">' +
-                '<span class="sj-w-stat-label">Active Pipelines</span>' +
+                '<span class="sj-w-stat-label">Active Tasks</span>' +
                 '<div class="sj-w-stat-value text-blue-500">' + (stats.total_active || 0) + '</div>' +
                 '</div>' +
                 '<div class="sj-task-stat-card">' +
-                '<span class="sj-w-stat-label">Optimization Errors</span>' +
+                '<span class="sj-w-stat-label">Failed Tasks</span>' +
                 '<div class="sj-w-stat-value text-rose-500">' + failed.toLocaleString() + '</div>' +
                 '</div>'
             );
 
-            // Hide loading, show content
             $('#task-loading').addClass('hidden');
 
             if (data.tasks.length === 0) {
@@ -95,55 +93,49 @@
 
             var self = this;
             $.each(tasks, function (idx, task) {
-                var row = $('<tr class="cursor-pointer hover:bg-slate-50 transition-colors">');
+                var row = $('<tr>');
 
-                // Signature (UID)
                 row.append(
                     $('<td>').append(
                         $('<span class="sj-task-uid">').text(task.uid.substring(0, 12).toUpperCase())
                     )
                 );
 
-                // Logic (Type)
-                row.append($('<td class="font-bold text-slate-700">').text(task.type.toUpperCase()));
+                row.append($('<td>').append($('<span class="sj-task-type-badge ' + task.type + '">').text(task.type.toUpperCase())));
 
-                // State (Status)
                 row.append(
                     $('<td>').append(
                         $('<span class="sj-status-chip-v3 ' + task.status + '">').text(task.status.toUpperCase())
                     )
                 );
 
-                // Timestamp
                 var createdDate = new Date(task.created_at * 1000);
-                row.append($('<td class="text-xs text-slate-400">').text(createdDate.toLocaleString()));
+                row.append($('<td class="sj-task-date">').text(createdDate.toLocaleString()));
 
-                // Latency (Duration)
-                var duration = '--';
+                var duration = '—';
                 if (task.status === 'completed' || task.status === 'failed') {
                     var seconds = (task.updated_at - task.created_at);
                     duration = seconds > 0 ? seconds + 's' : '< 1s';
                 }
-                row.append($('<td class="font-mono text-[11px] font-bold ' + (duration === '--' ? 'text-slate-200' : 'text-slate-500') + '">').text(duration));
+                row.append($('<td class="sj-task-duration">').text(duration));
 
-                // Payload (Details)
                 var details = '';
                 if (task.progress) {
-                    details += task.progress + ' nodes';
+                    details = task.progress + ' items';
                 }
-                row.append($('<td class="text-xs italic text-slate-300">').text(details || '—'));
+                row.append($('<td class="sj-task-details">').text(details || '—'));
 
                 tbody.append(row);
 
-                // Diagnostic Row
                 if (task.error || (task.status === 'failed')) {
-                    var errorRow = $('<tr class="hidden">');
-                    var errorContent = task.error ? (typeof task.error === 'string' ? task.error : JSON.stringify(task.error, null, 2)) : 'Unspecified system disruption during execution.';
-                    var errorCell = $('<td colspan="6" class="bg-slate-50/50 p-0">').append(
+                    var errorRow = $('<tr class="sj-error-row hidden">');
+                    var errorContent = task.error ? (typeof task.error === 'string' ? task.error : JSON.stringify(task.error, null, 2)) : 'An error occurred during task execution.';
+                    var errorCell = $('<td colspan="6">').append(
                         $('<div class="sj-task-error-box">').text(errorContent)
                     );
                     errorRow.append(errorCell);
 
+                    row.addClass('sj-clickable-row');
                     row.on('click', function () {
                         errorRow.toggleClass('hidden');
                     });
@@ -160,7 +152,7 @@
 
             var self = this;
             var btn = $('#cleanup-btn');
-            btn.prop('disabled', true);
+            btn.prop('disabled', true).addClass('sj-btn-loading');
 
             $.ajax({
                 url: this.ajaxUrl,
@@ -172,33 +164,47 @@
                 dataType: 'json',
                 success: function (response) {
                     if (response.success) {
-                        alert(self.strings.cleanupSuccess);
+                        self.showNotification(self.strings.cleanupSuccess, 'success');
                         self.loadTasks();
                     } else {
-                        alert(response.data.message || self.strings.error);
+                        self.showNotification(response.data.message || self.strings.error, 'error');
                     }
                 },
                 error: function () {
-                    alert(self.strings.error);
+                    self.showNotification(self.strings.error, 'error');
                 },
                 complete: function () {
-                    btn.prop('disabled', false);
+                    btn.prop('disabled', false).removeClass('sj-btn-loading');
                 }
             });
         },
 
+        showNotification: function (message, type) {
+            var container = $('#task-notification');
+            container.removeClass('hidden sj-notification-success sj-notification-error')
+                .addClass('sj-notification-' + type)
+                .html(
+                    '<div class="sj-notification-content">' +
+                    '<span class="sj-notification-icon">' + (type === 'success' ? '✓' : '✕') + '</span>' +
+                    '<span class="sj-notification-message">' + escapeHtml(message) + '</span>' +
+                    '</div>'
+                );
+
+            setTimeout(function () {
+                container.addClass('hidden');
+            }, 4000);
+        },
+
         showError: function (message) {
             $('#task-loading').html(
-                '<div class="sj-status-banner error">' +
-                '<div class="sj-status-banner-icon"></div>' +
-                '<div class="sj-status-banner-content">' +
-                '<div class="sj-status-banner-title">' + escapeHtml('Error') + '</div>' +
-                '<div class="sj-status-banner-text">' + escapeHtml(message) + '</div>' +
-                '</div>' +
+                '<div class="sj-error-state">' +
+                '<div class="sj-error-icon">⚠️</div>' +
+                '<div class="sj-error-title">Error</div>' +
+                '<div class="sj-error-message">' + escapeHtml(message) + '</div>' +
                 '</div>'
             );
-            $('#task-content').hide();
-            $('#no-tasks').hide();
+            $('#task-content').addClass('hidden');
+            $('#no-tasks').addClass('hidden');
         }
     };
 

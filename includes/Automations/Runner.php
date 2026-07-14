@@ -130,12 +130,19 @@ class Runner
         }
 
         // Run Index Summary
-        if (self::isAllowed('index_summary', $filters) && method_exists(Events::class, 'indexSummary')) {
+        if (self::isAllowed('index_summary', $filters) && method_exists(Events::class, 'indexCompleted')) {
             try {
-                Events::indexSummary();
+                // Get document count for the summary
+                $doc_count = (int) get_option('searchjet_document_count', 0);
+                Events::indexCompleted([
+                    'added'   => $doc_count,
+                    'updated' => 0,
+                    'skipped' => 0,
+                    'source'  => 'daily_cron',
+                ]);
             } catch (\Throwable $e) {
                 if (class_exists(Logger::class)) {
-                    Logger::log('error', 'indexSummary failed', ['e' => $e->getMessage()]);
+                    Logger::log('error', 'indexCompleted failed', ['e' => $e->getMessage()]);
                 }
             }
         }

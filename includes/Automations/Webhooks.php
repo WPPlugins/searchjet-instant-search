@@ -24,10 +24,23 @@ class Webhooks
             ];
         }
 
-        // Allow either the new or legacy option keys
-        $webhook_url = (string) get_option('searchjet_automation_webhook_url');
+        // Resolve the webhook URL based on the selected provider
+        $provider  = (string) get_option('searchjet_webhook_provider', 'custom');
+        $webhook_url = '';
+        switch ($provider) {
+            case 'n8n':
+                $webhook_url = (string) get_option('searchjet_webhook_url_n8n', '');
+                break;
+            case 'zapier':
+                $webhook_url = (string) get_option('searchjet_webhook_url_zapier', '');
+                break;
+        }
+        // Fallback to generic URL (or legacy key)
         if ($webhook_url === '') {
-            $webhook_url = (string) get_option('searchjet_webhook_url');
+            $webhook_url = (string) get_option('searchjet_webhook_url', '');
+        }
+        if ($webhook_url === '') {
+            $webhook_url = (string) get_option('searchjet_automation_webhook_url', '');
         }
         $webhook_url = apply_filters('searchjet/automation/webhook_url', $webhook_url, $event, $payload);
 

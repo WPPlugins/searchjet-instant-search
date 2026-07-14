@@ -3126,3 +3126,524 @@ input[type="number"].searchjet-input {
 .searchjet-notification-close:hover {
     opacity: 1;
 }
+
+/* === Live Search Journey === */
+.searchjet-journey {
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 24px 0;
+    border: 1px solid #e2e8f0;
+}
+
+.searchjet-journey-header {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.searchjet-journey-header h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 8px 0;
+}
+
+.searchjet-journey-header p {
+    font-size: 15px;
+    color: #64748b;
+    margin: 0;
+}
+
+.searchjet-journey-story {
+    max-width: 700px;
+    margin: 0 auto 32px;
+}
+
+/* Step 1: Visitor Types */
+.searchjet-journey-step {
+    background: white;
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+    position: relative;
+}
+
+.searchjet-journey-step-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    margin-bottom: 12px;
+}
+
+.searchjet-journey-step-label .step-icon {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.searchjet-journey-step-label .step-icon.typing {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.searchjet-journey-step-label .step-icon.processing {
+    background: #fef3c7;
+    color: #d97706;
+}
+
+.searchjet-journey-step-label .step-icon.results {
+    background: #dcfce7;
+    color: #16a34a;
+}
+
+/* Typing Animation */
+.searchjet-journey-typing {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.searchjet-journey-searchbox {
+    flex: 1;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 16px;
+    color: #334155;
+    font-family: inherit;
+}
+
+.searchjet-journey-typed-text {
+    color: #0f172a;
+    font-weight: 500;
+}
+
+.searchjet-journey-typed-text .cursor {
+    display: inline-block;
+    width: 2px;
+    height: 18px;
+    background: #2563eb;
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    animation: blink 1s infinite;
+}
+
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+/* Processing Animation */
+.searchjet-journey-processing-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.searchjet-journey-processing-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    color: #475569;
+}
+
+.searchjet-journey-processing-item .check {
+    width: 20px;
+    height: 20px;
+    background: #dcfce7;
+    color: #16a34a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    flex-shrink: 0;
+}
+
+.searchjet-journey-processing-item .check.pending {
+    background: #f1f5f9;
+    color: #94a3b8;
+}
+
+/* Results */
+.searchjet-journey-results-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.searchjet-journey-result-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+}
+
+.searchjet-journey-result-img {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #e0e7ff, #c7d2fe);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.searchjet-journey-result-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.searchjet-journey-result-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0 0 4px 0;
+}
+
+.searchjet-journey-result-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.searchjet-journey-result-rating {
+    color: #f59e0b;
+}
+
+.searchjet-journey-result-price {
+    font-weight: 600;
+    color: #0f172a;
+}
+
+.searchjet-journey-result-stock {
+    background: #dcfce7;
+    color: #16a34a;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+}
+
+/* Demo Search Box */
+.searchjet-journey-demo {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.searchjet-journey-demo-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.searchjet-journey-demo-header h4 {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.searchjet-journey-demo-header .try-badge {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 12px;
+}
+
+.searchjet-journey-demo-input-wrapper {
+    position: relative;
+}
+
+.searchjet-journey-demo-input {
+    width: 100%;
+    padding: 14px 16px 14px 44px;
+    font-size: 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+
+.searchjet-journey-demo-input:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+}
+
+.searchjet-journey-demo-input::placeholder {
+    color: #94a3b8;
+}
+
+.searchjet-journey-demo-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+}
+
+.searchjet-journey-demo-results {
+    margin-top: 16px;
+    border-top: 1px solid #e2e8f0;
+    padding-top: 16px;
+}
+
+/* Stats Bar */
+.searchjet-journey-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
+}
+
+.searchjet-journey-stat {
+    text-align: center;
+}
+
+.searchjet-journey-stat-icon {
+    font-size: 24px;
+    margin-bottom: 8px;
+}
+
+.searchjet-journey-stat-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 4px;
+}
+
+.searchjet-journey-stat-label {
+    font-size: 12px;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Connector Arrow */
+.searchjet-journey-arrow {
+    display: flex;
+    justify-content: center;
+    margin: 8px 0;
+}
+
+.searchjet-journey-arrow svg {
+    color: #cbd5e1;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .searchjet-journey {
+        padding: 20px;
+    }
+    
+    .searchjet-journey-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .searchjet-journey-step {
+        padding: 16px;
+    }
+    
+    .searchjet-journey-result-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+
+/* Docs Hub Page */
+.searchjet-docs-hub {
+    padding: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.searchjet-docs-hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+    border-radius: 16px;
+    padding: 40px;
+    color: white;
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.searchjet-docs-hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+}
+
+.searchjet-docs-hero p {
+    font-size: 16px;
+    opacity: 0.9;
+    margin: 0 0 24px 0;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.searchjet-docs-hero-links {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.searchjet-docs-hero-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.searchjet-docs-hero-btn.primary {
+    background: white;
+    color: #1e3a8a;
+}
+
+.searchjet-docs-hero-btn.primary:hover {
+    background: #f1f5f9;
+    transform: translateY(-1px);
+}
+
+.searchjet-docs-hero-btn.secondary {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+}
+
+.searchjet-docs-hero-btn.secondary:hover {
+    background: rgba(255,255,255,0.25);
+}
+
+.searchjet-docs-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+}
+
+.searchjet-docs-card {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: block;
+}
+
+.searchjet-docs-card:hover {
+    border-color: #3b82f6;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+    transform: translateY(-2px);
+}
+
+.searchjet-docs-card-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    margin-bottom: 16px;
+}
+
+.searchjet-docs-card h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0 0 8px 0;
+}
+
+.searchjet-docs-card p {
+    font-size: 14px;
+    color: #64748b;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.searchjet-docs-version {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+}
+
+.searchjet-docs-version h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #0f172a;
+    margin: 0 0 16px 0;
+}
+
+.searchjet-docs-version-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 8px 16px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+}
+
+.searchjet-docs-version-changelog {
+    text-align: left;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.6;
+}
+
+.searchjet-docs-version-changelog ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.searchjet-docs-version-changelog li {
+    margin-bottom: 8px;
+}

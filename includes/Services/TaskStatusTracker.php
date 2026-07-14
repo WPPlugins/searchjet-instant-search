@@ -19,6 +19,22 @@ class TaskStatusTracker {
     const ACTIVE_TASKS_OPTION = 'searchjet_active_tasks';
 
     /**
+     * Initialize the service - register cron hook.
+     */
+    public static function init() {
+        add_action('searchjet_check_task_status', [self::class, 'handleCronCheck']);
+    }
+
+    /**
+     * Cron handler - check task status when scheduled.
+     *
+     * @param string $task_uid Task UID to check
+     */
+    public static function handleCronCheck($task_uid) {
+        self::checkTaskStatus($task_uid);
+    }
+
+    /**
      * Record a new task being initiated.
      *
      * @param string $task_uid Task UID from the API
@@ -53,6 +69,67 @@ class TaskStatusTracker {
 
         // Schedule status check
         wp_schedule_single_event(time() + 5, 'searchjet_check_task_status', [$task_uid]);
+
+        return true;
+    }
+
+    /**
+     * Record a task that completed synchronously (no async status check needed).
+     *
+     * @param string $task_uid Task UID
+     * @param string $task_type Type of task
+     * @param array $metadata Additional metadata
+     * @return bool Success
+     */
+    public static function recordCompletedTask($task_uid, $task_type, $metadata = []) {
+        if (empty($task_uid)) {
+            return false;
+        }
+
+        $task_data = [
+            'uid' => $task_uid,
+            'type' => $task_type,
+            'status' => 'completed',
+            'created_at' => time(),
+            'updated_at' => time(),
+            'metadata' => $metadata,
+            'progress' => $metadata['post_count'] ?? 0,
+        ];
+
+        update_option(self::OPTION_PREFIX . $task_uid, $task_data, false);
+
+        self::markTaskComplete($task_uid);
+
+        return true;
+    }
+
+    /**
+     * Record a task that failed synchronously.
+     *
+     * @param string $task_uid Task UID
+     * @param string $task_type Type of task
+     * @param array $metadata Additional metadata (should include 'error')
+     * @return bool Success
+     */
+    public static function recordFailedTask($task_uid, $task_type, $metadata = []) {
+        if (empty($task_uid)) {
+            return false;
+        }
+
+        $task_data = [
+            'uid' => $task_uid,
+            'type' => $task_type,
+            'status' => 'failed',
+            'created_at' => time(),
+            'updated_at' => time(),
+            'metadata' => $metadata,
+            'error' => $metadata['error'] ?? 'Unknown error',
+            'progress' => 0,
+        ];
+
+        update_option(self::OPTION_PREFIX . $task_uid, $task_data, false);
+
+        self::markTaskComplete($task_uid);
 
         return true;
     }

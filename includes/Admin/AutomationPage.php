@@ -108,11 +108,25 @@ class AutomationPage
             wp_send_json_error(['message' => __('Permission denied', 'searchjet-instant-search')]);
         }
 
-        $url    = trim((string) get_option('searchjet_webhook_url', ''));
+        // Resolve URL based on the selected provider
+        $provider = (string) get_option('searchjet_webhook_provider', 'custom');
+        $url = '';
+        switch ($provider) {
+            case 'n8n':
+                $url = trim((string) get_option('searchjet_webhook_url_n8n', ''));
+                break;
+            case 'zapier':
+                $url = trim((string) get_option('searchjet_webhook_url_zapier', ''));
+                break;
+        }
+        // Fallback to generic URL
+        if ($url === '') {
+            $url = trim((string) get_option('searchjet_webhook_url', ''));
+        }
         $secret = trim((string) get_option('searchjet_webhook_secret', ''));
 
         if ($url === '') {
-            wp_send_json_error(['message' => __('Webhook URL is empty.', 'searchjet-instant-search')]);
+            wp_send_json_error(['message' => __('Webhook URL is empty. Please configure a URL for the selected provider.', 'searchjet-instant-search')]);
         }
 
         $payload = [
@@ -164,16 +178,16 @@ class AutomationPage
         <div class="searchjet-admin-wrap">
             <div class="searchjet-header bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
             <div class="max-w-6xl mx-auto flex items-center justify-between">    
-            <h1 class="text-3xl text-white mb-1"><?php _e('Automations', 'searchjet'); ?></h1>
-                <div class="subtitle text-blue-100 text-xl"><?php _e('Intelligent search optimization and automated improvements', 'searchjet'); ?></div>
+            <h1 class="text-3xl text-white mb-1"><?php _e('Automations', 'searchjet-instant-search'); ?></h1>
+                <div class="subtitle text-blue-100 text-xl"><?php _e('Intelligent search optimization and automated improvements', 'searchjet-instant-search'); ?></div>
             </div>
             </div>
 
             <div class="searchjet-content">
                 <div class="searchjet-alert searchjet-alert-info">
                     <div>
-                        <strong><?php _e('Smart Automations', 'searchjet'); ?></strong><br>
-                        <?php _e('Trigger actions via webhooks when specific search events occur, such as zero-result query bursts.', 'searchjet'); ?>
+                        <strong><?php _e('Smart Automations', 'searchjet-instant-search'); ?></strong><br>
+                        <?php _e('Trigger actions via webhooks when specific search events occur, such as zero-result query bursts.', 'searchjet-instant-search'); ?>
                     </div>
                 </div>
 
@@ -181,63 +195,63 @@ class AutomationPage
                     <?php settings_fields('searchjet_automations'); ?>
                     
                     <div class="searchjet-card">
-                        <h2><?php _e('General Settings', 'searchjet'); ?></h2>
+                        <h2><?php _e('General Settings', 'searchjet-instant-search'); ?></h2>
                         <div class="searchjet-form-group">
                             <label>
                                 <input type="checkbox" name="searchjet_automations_enabled" value="1" <?php checked($enabled, 1); ?>>
-                                <?php _e('Enable Automations', 'searchjet'); ?>
+                                <?php _e('Enable Automations', 'searchjet-instant-search'); ?>
                             </label>
-                            <div class="description"><?php _e('Turn on background triggers and webhook dispatch.', 'searchjet'); ?></div>
+                            <div class="description"><?php _e('Turn on background triggers and webhook dispatch.', 'searchjet-instant-search'); ?></div>
                         </div>
                     </div>
 
                     <div class="searchjet-card">
-                        <h2><?php _e('Webhook Configuration', 'searchjet'); ?></h2>
+                        <h2><?php _e('Webhook Configuration', 'searchjet-instant-search'); ?></h2>
                         
                         <div class="searchjet-form-group">
-                            <label><?php _e('Provider', 'searchjet'); ?></label>
+                            <label><?php _e('Provider', 'searchjet-instant-search'); ?></label>
                             <div class="searchjet-radio-group">
                                 <label>
                                     <input type="radio" name="searchjet_webhook_provider" value="custom" <?php checked($provider, 'custom'); ?>>
-                                    <?php _e('Custom Webhook', 'searchjet'); ?>
+                                    <?php _e('Custom Webhook', 'searchjet-instant-search'); ?>
                                 </label>
                                 <label>
                                     <input type="radio" name="searchjet_webhook_provider" value="n8n" <?php checked($provider, 'n8n'); ?>>
-                                    <?php _e('n8n', 'searchjet'); ?>
+                                    <?php _e('n8n', 'searchjet-instant-search'); ?>
                                 </label>
                                 <label>
                                     <input type="radio" name="searchjet_webhook_provider" value="zapier" <?php checked($provider, 'zapier'); ?>>
-                                    <?php _e('Zapier', 'searchjet'); ?>
+                                    <?php _e('Zapier', 'searchjet-instant-search'); ?>
                                 </label>
                             </div>
-                            <div class="description"><?php _e('Choose your automation provider.', 'searchjet'); ?></div>
+                            <div class="description"><?php _e('Choose your automation provider.', 'searchjet-instant-search'); ?></div>
                         </div>
 
                         <div class="sj-provider sj-provider-custom searchjet-form-group">
-                            <label for="searchjet_webhook_url"><?php _e('Custom Webhook URL', 'searchjet'); ?></label>
+                            <label for="searchjet_webhook_url"><?php _e('Custom Webhook URL', 'searchjet-instant-search'); ?></label>
                             <input type="url" class="searchjet-input" id="searchjet_webhook_url" name="searchjet_webhook_url" value="<?php echo esc_attr($webhook_url); ?>" placeholder="https://hooks.example.com/...">
                         </div>
 
                         <div class="sj-provider sj-provider-n8n searchjet-form-group">
-                            <label for="searchjet_webhook_url_n8n"><?php _e('n8n Webhook URL', 'searchjet'); ?></label>
+                            <label for="searchjet_webhook_url_n8n"><?php _e('n8n Webhook URL', 'searchjet-instant-search'); ?></label>
                             <input type="url" class="searchjet-input" id="searchjet_webhook_url_n8n" name="searchjet_webhook_url_n8n" value="<?php echo esc_attr($url_n8n); ?>" placeholder="https://n8n.example.com/webhook/...">
                         </div>
 
                         <div class="sj-provider sj-provider-zapier searchjet-form-group">
-                            <label for="searchjet_webhook_url_zapier"><?php _e('Zapier Webhook URL', 'searchjet'); ?></label>
+                            <label for="searchjet_webhook_url_zapier"><?php _e('Zapier Webhook URL', 'searchjet-instant-search'); ?></label>
                             <input type="url" class="searchjet-input" id="searchjet_webhook_url_zapier" name="searchjet_webhook_url_zapier" value="<?php echo esc_attr($url_zapier); ?>" placeholder="https://hooks.zapier.com/hooks/catch/...">
                         </div>
 
                         <div class="searchjet-form-group">
-                            <label for="searchjet_webhook_secret"><?php _e('Webhook Secret (HMAC)', 'searchjet'); ?></label>
+                            <label for="searchjet_webhook_secret"><?php _e('Webhook Secret (HMAC)', 'searchjet-instant-search'); ?></label>
                             <input type="text" class="searchjet-input" id="searchjet_webhook_secret" name="searchjet_webhook_secret" value="<?php echo esc_attr($webhook_secret); ?>">
-                            <div class="description"><?php _e('If set, requests include X-SearchJet-Signature for verification.', 'searchjet'); ?></div>
+                            <div class="description"><?php _e('If set, requests include X-SearchJet-Signature for verification.', 'searchjet-instant-search'); ?></div>
                         </div>
                     </div>
 
                     <?php if (!empty($builtin)) : ?>
                     <div class="searchjet-card">
-                        <h2><?php _e('Available Automations', 'searchjet'); ?></h2>
+                        <h2><?php _e('Available Automations', 'searchjet-instant-search'); ?></h2>
                         <input type="hidden" name="searchjet_automation_filters[]" value="__none__">
                         <div class="searchjet-automation-list">
                             <?php foreach ($builtin as $arrKey => $def) :
@@ -252,22 +266,22 @@ class AutomationPage
                                 </div>
                             <?php endforeach; ?>
                         </div>
-                        <div class="description"><?php _e('Uncheck to disable specific automations.', 'searchjet'); ?></div>
+                        <div class="description"><?php _e('Uncheck to disable specific automations.', 'searchjet-instant-search'); ?></div>
                     </div>
                     <?php endif; ?>
 
                     <div style="margin-top: 32px;">
                         <button type="submit" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg">
-                            <?php _e('Save Settings', 'searchjet'); ?>
+                            <?php _e('Save Settings', 'searchjet-instant-search'); ?>
                         </button>
                     </div>
                 </form>
 
                 <div class="searchjet-card" style="margin-top: 32px;">
-                    <h2><?php _e('Connection Test', 'searchjet'); ?></h2>
-                    <p><?php _e('Test your webhook configuration by sending a test event.', 'searchjet'); ?></p>
+                    <h2><?php _e('Connection Test', 'searchjet-instant-search'); ?></h2>
+                    <p><?php _e('Test your webhook configuration by sending a test event.', 'searchjet-instant-search'); ?></p>
                     <button class="searchjet-btn searchjet-btn-secondary" id="searchjet-automation-test">
-                        <?php _e('Send Test Event', 'searchjet'); ?>
+                        <?php _e('Send Test Event', 'searchjet-instant-search'); ?>
                     </button>
                 </div>
             </div>

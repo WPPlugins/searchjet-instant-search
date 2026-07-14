@@ -9,6 +9,7 @@
 namespace SearchJet\Admin;
 
 use SearchJet\API\SearchJetRemoteClient;
+use SearchJet\Services\TaskStatusTracker;
 
 class IndexSettingsPage {
 
@@ -350,9 +351,14 @@ class IndexSettingsPage {
             wp_send_json_error(__('Failed to update index settings', 'searchjet'));
         }
 
+        $task_uid = $result['taskUid'] ?? ('settings-' . time() . '-' . wp_generate_uuid4());
+        TaskStatusTracker::recordTask($task_uid, 'settings', [
+            'settings_changed' => array_keys($settings),
+        ]);
+
         wp_send_json_success([
             'message' => __('Index settings updated successfully!', 'searchjet'),
-            'taskUid' => $result['taskUid'] ?? null,
+            'taskUid' => $task_uid,
         ]);
     }
 

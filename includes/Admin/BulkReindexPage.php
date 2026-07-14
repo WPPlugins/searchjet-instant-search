@@ -325,7 +325,7 @@ class BulkReindexPage {
 
             $task_uid = 'reindex-' . time() . '-' . wp_generate_uuid4();
 
-            TaskStatusTracker::recordTask($task_uid, 'reindex', [
+            TaskStatusTracker::recordCompletedTask($task_uid, 'reindex', [
                 'mode' => $mode,
                 'post_count' => count($posts),
                 'force_full' => $force_full,
@@ -334,7 +334,7 @@ class BulkReindexPage {
             wp_send_json_success([
                 'task_uid' => $task_uid,
                 'total_posts' => count($posts),
-                'message' => sprintf(__('Started reindexing %d posts', 'searchjet'), count($posts)),
+                'message' => sprintf(__('Reindexed %d posts successfully', 'searchjet'), count($posts)),
             ]);
 
         } catch (\Exception $e) {
