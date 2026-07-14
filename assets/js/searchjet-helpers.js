@@ -257,6 +257,16 @@ window.SearchJetHelpers = (function() {
         return div.innerHTML;
     }
 
+    function sanitizeUrl(url) {
+        if (!url) return '#';
+        // Only allow http, https, and relative URLs
+        const trimmed = url.trim();
+        if (/^(https?:\/\/|\/|#)/i.test(trimmed)) {
+            return escapeHtml(trimmed);
+        }
+        return '#';
+    }
+
     function formatCurrency(amount, currency) {
         const symbols = {
             BDT: '৳', USD: '$', EUR: '€', GBP: '£', INR: '₹', AUD: 'A$',
@@ -293,7 +303,7 @@ window.SearchJetHelpers = (function() {
         const documentId = hit.id || hit.url || '';
 
         return `
-            <a href="${hit.url || '#'}" class="searchjet-hit product-hit" data-document-id="${escapeHtml(documentId)}" data-position="${position}">
+            <a href="${sanitizeUrl(hit.url)}" class="searchjet-hit product-hit" data-document-id="${escapeHtml(documentId)}" data-position="${position}">
                 ${showThumb ? `<img src="${imageUrl}" alt="${hit.title || ''}" class="product-image" loading="lazy">` : ''}
                 <div class="hit-content">
                     <div class="hit-title">${escapeHtml(hit.title || 'Untitled')}</div>
@@ -319,7 +329,7 @@ window.SearchJetHelpers = (function() {
         const documentId = hit.id || hit.url || '';
 
         return `
-            <a href="${hit.url || '#'}" class="searchjet-hit page-hit" data-document-id="${escapeHtml(documentId)}" data-position="${position}">
+            <a href="${sanitizeUrl(hit.url)}" class="searchjet-hit page-hit" data-document-id="${escapeHtml(documentId)}" data-position="${position}">
                 <div class="page-icon">
                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM16 18H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
@@ -394,6 +404,7 @@ window.SearchJetHelpers = (function() {
         displayAIAnswer,
         handleSearchAnalytics,
         escapeHtml,
+        sanitizeUrl,
         formatCurrency,
         renderProductHit,
         renderPageHit,

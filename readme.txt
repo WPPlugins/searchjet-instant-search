@@ -4,7 +4,7 @@ Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,16 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.6.1 =
+* **SECURITY** - Removed resetColorToBlack() that was overwriting user color/theme settings on every admin page load
+* **SECURITY** - Fixed localStorage.clear() / sessionStorage.clear() in discardChanges() that was wiping all site storage data; now only clears SearchJet-specific keys
+* **SECURITY** - Added URL sanitization (sanitizeUrl) to prevent XSS via search result URLs in href attributes
+* **SECURITY** - Replaced alert() in API key wizard with inline WordPress notice for better UX
+* **FIX** - Removed redundant "SearchJet Setup Required" admin notice that duplicated the in-page Get Started section
+* **FIX** - Fixed setup wizard to show manual API key entry directly instead of broken "Connect Automatically" link
+* **FIX** - Fixed text domain inconsistency across admin files (searchjet -> searchjet-instant-search) for proper translation support
+* **FIX** - Changed version constant from 1.6.0 to 1.6.1
 
 = 1.6.0 =
 * Improved UI Customization page with polished Live Preview matching frontend search styles

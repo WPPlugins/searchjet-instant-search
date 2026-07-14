@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 1.6.0
+ * Version: 1.6.1
  * Author: Maidul Islam
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
@@ -24,7 +24,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SEARCHJET_VERSION', '1.6.0');
+define('SEARCHJET_VERSION', '1.6.1');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -247,35 +247,6 @@ function searchjet_plugin_row_meta($links, $file) {
     return $links;
 }
 add_filter('plugin_row_meta', 'searchjet_plugin_row_meta', 10, 2);
-
-/**
- * Add admin notices for important updates
- */
-function searchjet_admin_notices() {
-    $screen = get_current_screen();
-    
-    // Only show on SearchJet admin pages
-    if (!$screen || strpos($screen->id, 'searchjet') === false) {
-        return;
-    }
-    
-    // Check if API key is configured
-    $api_key = get_option('searchjet_hosted_api_key', '');
-    if (empty($api_key)) {
-        ?>
-        <div class="notice notice-warning">
-            <p>
-                <strong><?php _e('SearchJet Setup Required', 'searchjet-instant-search'); ?></strong><br>
-                <?php _e('Please configure your SearchJet API key to start using AI-powered search.', 'searchjet-instant-search'); ?>
-                <a href="<?php echo admin_url('admin.php?page=searchjet'); ?>" class="button button-primary" style="margin-left: 10px;">
-                    <?php _e('Configure Now', 'searchjet-instant-search'); ?>
-                </a>
-            </p>
-        </div>
-        <?php
-    }
-}
-add_action('admin_notices', 'searchjet_admin_notices');
 
 /**
  * AJAX handler for admin dashboard widgets
