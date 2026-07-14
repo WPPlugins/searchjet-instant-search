@@ -840,6 +840,230 @@
         gap: 8px;
     }
 }
+
+/* === Agent Card Enhancements === */
+.searchjet-agent-item {
+    position: relative;
+    border-left: 4px solid #dee2e6;
+}
+
+.searchjet-agent-item-enabled {
+    border-left-color: #28a745;
+}
+
+.searchjet-agent-item-disabled {
+    border-left-color: #dee2e6;
+    opacity: 0.85;
+}
+
+.searchjet-agent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.searchjet-badge-success {
+    background: #d4edda;
+    color: #155724;
+}
+
+.searchjet-badge-muted {
+    background: #e9ecef;
+    color: #6c757d;
+}
+
+.searchjet-badge-info {
+    background: #d1ecf1;
+    color: #0c5460;
+}
+
+.searchjet-badge-analysis {
+    background: #e8daef;
+    color: #6c3483;
+}
+
+.searchjet-badge-content {
+    background: #fdebd0;
+    color: #935116;
+}
+
+.searchjet-badge-configuration {
+    background: #d5f5e3;
+    color: #1e8449;
+}
+
+.searchjet-badge-merchandising {
+    background: #f5eef8;
+    color: #7d3c98;
+}
+
+.searchjet-agent-header {
+    position: relative;
+}
+
+.searchjet-agent-badges {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* === Agent Category Icons (Overview) === */
+.searchjet-agent-category-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 12px;
+}
+
+.searchjet-agent-category-icon.configuration {
+    background: linear-gradient(135deg, #d5f5e3, #abebc6);
+    color: #1e8449;
+}
+
+.searchjet-agent-category-icon.content {
+    background: linear-gradient(135deg, #fdebd0, #f9e79f);
+    color: #935116;
+}
+
+.searchjet-agent-category-icon.analysis {
+    background: linear-gradient(135deg, #e8daef, #d2b4de);
+    color: #6c3483;
+}
+
+.searchjet-agent-category-icon.merchandising {
+    background: linear-gradient(135deg, #f5eef8, #e8daef);
+    color: #7d3c98;
+}
+
+/* === Agent Tester Enhancements === */
+.searchjet-textarea-dark {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    border-color: #313244;
+    font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.searchjet-textarea-dark::placeholder {
+    color: #6c7086;
+}
+
+.searchjet-textarea-dark:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+
+.searchjet-result-panel {
+    border-radius: 8px;
+    padding: 16px;
+    border-top: 3px solid #dee2e6;
+    background: #f8f9fa;
+    min-height: 80px;
+}
+
+.searchjet-result-success {
+    border-top-color: #28a745;
+    background: #f8fff9;
+}
+
+.searchjet-result-error {
+    border-top-color: #dc3545;
+    background: #fff8f8;
+}
+
+/* === Copy Button === */
+.searchjet-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background: white;
+    color: #495057;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.searchjet-copy-btn:hover {
+    background: #f8f9fa;
+    border-color: #adb5bd;
+}
+
+.searchjet-copy-btn.copied {
+    background: #d4edda;
+    border-color: #28a745;
+    color: #155724;
+}
+
+/* === Debug Badges === */
+.searchjet-debug-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    background: #f1f3f5;
+    color: #495057;
+}
+
+/* === Quick Start Checklist === */
+.searchjet-quickstart-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.searchjet-quickstart-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.searchjet-quickstart-item:last-child {
+    border-bottom: none;
+}
+
+.searchjet-quickstart-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.searchjet-quickstart-text {
+    font-size: 14px;
+    color: #495057;
+    line-height: 1.5;
+    padding-top: 3px;
+}
+
+.searchjet-quickstart-text strong {
+    color: #212529;
+}
 /* === Connection Status === */
 .searchjet-connection-status {
     display: inline-flex;

@@ -32,7 +32,7 @@ class BatchDeleteHelper {
         }
 
         $filter_parts = array_map(function($type) {
-            return 'type = "' . SearchJetRemoteClient::getApiBaseUrl() . '"';
+            return 'type = "' . $type . '"';
         }, $post_types);
 
         $filter = implode(' OR ', $filter_parts);

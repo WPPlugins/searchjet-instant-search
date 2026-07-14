@@ -19,11 +19,13 @@ class AIAnswerEndpoint {
     }
 
     public static function registerRoutes() {
-        // Get AI usage stats only
+        // Get AI usage stats only (admin only)
         register_rest_route('searchjet/v1', '/ai/usage', [
             'methods'  => WP_REST_Server::READABLE,
             'callback' => [self::class, 'getUsage'],
-            'permission_callback' => '__return_true',
+            'permission_callback' => function() {
+                return current_user_can('manage_options');
+            },
         ]);
     }
 

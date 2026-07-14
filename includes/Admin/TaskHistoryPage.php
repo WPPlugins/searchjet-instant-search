@@ -25,7 +25,7 @@ class TaskHistoryPage {
 
     public static function register_menu() {
         add_submenu_page(
-            'searchjet',
+            'searchjet-instant-search',
             __('Task History', 'searchjet-instant-search'),
             __('Task History', 'searchjet-instant-search'),
             'manage_options',

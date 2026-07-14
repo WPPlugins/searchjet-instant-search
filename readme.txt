@@ -4,7 +4,7 @@ Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,21 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 1.7.1 =
+* **FIX** - Fixed critical bug in BatchDeleteHelper::deleteByPostType() using wrong variable (getApiBaseUrl instead of $type)
+* **FIX** - Fixed text domains in 6 admin files (~100+ strings, searchjet -> searchjet-instant-search)
+* **FIX** - Fixed public REST endpoints leaking server info (/health, /ping, /ai/usage now require manage_options)
+* **FIX** - Added nonce verification and capability check to settings form submission
+* **FIX** - Added error logging to empty catch blocks in IndexSync.php
+* **FIX** - Replaced alert() in AutomationPage.php with inline WordPress notice
+* **IMPROVEMENT** - Agents page redesigned with status badges, category tags, and toggle switches
+* **IMPROVEMENT** - Added agent category metadata to AgentRegistry
+* **IMPROVEMENT** - Overview tab now shows stat cards and quick start checklist
+* **IMPROVEMENT** - Agent tester now has dark-themed JSON textarea and colored result panel
+* **IMPROVEMENT** - Debug tab now shows version badges and copy-to-clipboard button
+* **IMPROVEMENT** - Replaced emoji icons with SVG icons on Agents page
+* **IMPROVEMENT** - Removed empty tool stub files (SearchApiTool, WPContentTool, WooCatalogTool)
 
 = 1.7.0 =
 * **FIX** - Fixed Automations n8n/Zapier webhook URLs not being used (dispatch now reads provider-specific URLs)

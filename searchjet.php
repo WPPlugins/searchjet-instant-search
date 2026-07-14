@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 1.7.0
+ * Version: 1.7.1
  * Author: Maidul
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
@@ -24,7 +24,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define plugin constants
-define('SEARCHJET_VERSION', '1.7.0');
+define('SEARCHJET_VERSION', '1.7.1');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -322,7 +322,7 @@ add_action('admin_enqueue_scripts', 'searchjet_admin_styles');
  * Register REST API endpoints
  */
 function searchjet_register_rest_routes() {
-    // Health check endpoint
+    // Health check endpoint (admin only - exposes version info)
     register_rest_route('searchjet/v1', '/health', [
         'methods' => 'GET',
         'callback' => function() {
@@ -330,11 +330,11 @@ function searchjet_register_rest_routes() {
                 'status' => 'ok',
                 'version' => SEARCHJET_VERSION,
                 'timestamp' => time(),
-                'wordpress' => get_bloginfo('version'),
-                'php' => PHP_VERSION,
             ]);
         },
-        'permission_callback' => '__return_true',
+        'permission_callback' => function() {
+            return current_user_can('manage_options');
+        },
     ]);
 }
 add_action('rest_api_init', 'searchjet_register_rest_routes');

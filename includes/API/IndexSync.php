@@ -52,6 +52,7 @@ class IndexSync {
             $client->index_post($post);
 
         } catch (\Exception $e) {
+            error_log('[SearchJet] Index failed for post ' . $post_id . ': ' . $e->getMessage());
         }
     }
 
@@ -83,6 +84,7 @@ class IndexSync {
                 ]);
 
             } catch (\Exception $e) {
+                error_log('[SearchJet] Delete failed for post ' . $post_id . ': ' . $e->getMessage());
             }
 
             delete_transient('searchjet_document_count');

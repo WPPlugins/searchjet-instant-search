@@ -166,6 +166,8 @@ class EnhancedSettingsPage {
     private static function handleSettingsSubmission() {
         if (!is_admin()) { return; }
         if (!isset($_POST['option_page']) || $_POST['option_page'] !== 'searchjet_settings') { return; }
+        if (!current_user_can('manage_options')) { return; }
+        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'searchjet_settings-options')) { return; }
 
         $new_key = isset($_POST['searchjet_hosted_api_key']) ? trim((string) wp_unslash($_POST['searchjet_hosted_api_key'])) : '';
         $old_key = trim((string) get_option('searchjet_hosted_api_key', ''));

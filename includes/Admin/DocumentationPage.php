@@ -49,7 +49,7 @@ class DocumentationPage {
             wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'searchjet-instant-search'));
         }
 
-        $plugin_version = defined('SEARCHJET_VERSION') ? SEARCHJET_VERSION : '1.7.0';
+        $plugin_version = defined('SEARCHJET_VERSION') ? SEARCHJET_VERSION : '1.7.1';
         ?>
         <div class="searchjet-admin-wrap">
             <div class="searchjet-docs-hub">

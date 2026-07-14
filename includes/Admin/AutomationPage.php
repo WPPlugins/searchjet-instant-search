@@ -308,6 +308,8 @@ class AutomationPage
                 btn.disabled = true;
                 const originalText = btn.textContent;
                 btn.innerHTML = '<span class="searchjet-loading"></span> Testing...';
+                const existingNotice = document.querySelector('.searchjet-test-result');
+                if (existingNotice) existingNotice.remove();
                 
                 jQuery.post(ajaxurl, {
                     action: 'searchjet_automation_test_webhook',
@@ -316,7 +318,11 @@ class AutomationPage
                     const message = resp && resp.success 
                         ? 'Test successful! Response code: ' + (resp.data?.code || 'Unknown')
                         : 'Test failed: ' + (resp.data?.message || 'Unknown error');
-                    alert(message);
+                    const type = resp && resp.success ? 'success' : 'error';
+                    const notice = document.createElement('div');
+                    notice.className = 'searchjet-test-result notice notice-' + type + ' is-dismissible';
+                    notice.innerHTML = '<p>' + message + '</p>';
+                    btn.parentNode.insertBefore(notice, btn.nextSibling);
                 }).always(function() {
                     btn.disabled = false;
                     btn.textContent = originalText;

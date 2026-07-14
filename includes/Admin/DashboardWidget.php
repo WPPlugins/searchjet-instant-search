@@ -17,7 +17,7 @@ class DashboardWidget {
     public static function addDashboardWidget() {
         wp_add_dashboard_widget(
             'searchjet_dashboard_widget',
-            __('SearchJet Quick Guide', 'searchjet'),
+            __('SearchJet Quick Guide', 'searchjet-instant-search'),
             [self::class, 'renderWidget']
         );
     }
@@ -35,19 +35,19 @@ class DashboardWidget {
                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
                         </div>
                         <div class="sj-alert-content">
-                            <div class="sj-alert-title"><?php _e('Not Connected', 'searchjet'); ?></div>
-                            <div class="sj-alert-description"><?php _e('Connect your SearchJet API key to enable powerful AI search on your site.', 'searchjet'); ?></div>
+                            <div class="sj-alert-title"><?php _e('Not Connected', 'searchjet-instant-search'); ?></div>
+                            <div class="sj-alert-description"><?php _e('Connect your SearchJet API key to enable powerful AI search on your site.', 'searchjet-instant-search'); ?></div>
                         </div>
                     </div>
                     <div class="sj-widget-actions">
                         <a href="<?php echo admin_url('admin.php?page=searchjet'); ?>" class="sj-btn-primary full-width">
-                            <?php _e('Get Started with SearchJet', 'searchjet'); ?>
+                            <?php _e('Get Started with SearchJet', 'searchjet-instant-search'); ?>
                         </a>
                     </div>
                 <?php else: ?>
                     <div class="sj-loading-state">
                         <div class="sj-loader"></div>
-                        <span><?php _e('Fetching index status...', 'searchjet'); ?></span>
+                        <span><?php _e('Fetching index status...', 'searchjet-instant-search'); ?></span>
                     </div>
                 <?php endif; ?>
             </div>
@@ -75,11 +75,11 @@ class DashboardWidget {
                             if (response.success && response.data) {
                                 renderStats(response.data);
                             } else {
-                                showError('<?php _e('Failed to load status', 'searchjet'); ?>');
+                                showError('<?php _e('Failed to load status', 'searchjet-instant-search'); ?>');
                             }
                         },
                         error: function() {
-                            showError('<?php _e('API Connection Error', 'searchjet'); ?>');
+                            showError('<?php _e('API Connection Error', 'searchjet-instant-search'); ?>');
                         }
                     });
                 }
@@ -89,14 +89,14 @@ class DashboardWidget {
 
                     // Header
                     var statusState = stats.connection ? 'online' : 'offline';
-                    var statusLabel = stats.connection ? '<?php _e('Operational', 'searchjet'); ?>' : '<?php _e('Offline', 'searchjet'); ?>';
+                    var statusLabel = stats.connection ? '<?php _e('Operational', 'searchjet-instant-search'); ?>' : '<?php _e('Offline', 'searchjet-instant-search'); ?>';
                     
                     html += '<div class="sj-widget-status-bar">';
                     html += '<div class="sj-status-chip ' + statusState + '"><span class="sj-dot-pulse"></span>' + statusLabel + '</div>';
                     if (stats.pending_tasks > 0) {
-                        html += '<div class="text-[10px] font-bold text-blue-500 animate-pulse uppercase tracking-wider">' + stats.pending_tasks + ' <?php _e('Syncing', 'searchjet'); ?></div>';
+                        html += '<div class="text-[10px] font-bold text-blue-500 animate-pulse uppercase tracking-wider">' + stats.pending_tasks + ' <?php _e('Syncing', 'searchjet-instant-search'); ?></div>';
                     } else {
-                        html += '<div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"><?php _e('Steady State', 'searchjet'); ?></div>';
+                        html += '<div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider"><?php _e('Steady State', 'searchjet-instant-search'); ?></div>';
                     }
                     html += '</div>';
 
@@ -108,10 +108,10 @@ class DashboardWidget {
 
                     // Nav
                     html += '<div class="sj-widget-nav">';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-ui-settings'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><?php _e('UI Customizer', 'searchjet'); ?></a>';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-index-settings'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><?php _e('Index Rules', 'searchjet'); ?></a>';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-bulk-reindex'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><?php _e('Neural Sync', 'searchjet'); ?></a>';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-docs'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><?php _e('Help Center', 'searchjet'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-ui-settings'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><?php _e('UI Customizer', 'searchjet-instant-search'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-index-settings'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><?php _e('Index Rules', 'searchjet-instant-search'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-bulk-reindex'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><?php _e('Neural Sync', 'searchjet-instant-search'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-docs'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><?php _e('Help Center', 'searchjet-instant-search'); ?></a>';
                     html += '</div>';
 
                     html += '</div>';
@@ -121,15 +121,15 @@ class DashboardWidget {
                 function showError(message) {
                     var html = '<div class="sj-widget-container">';
                     html += '<div class="sj-widget-info-box" style="background: #fef2f2; border-color: #fecaca; color: #991b1b;">';
-                    html += '<strong><?php _e('Sync Interrupted', 'searchjet'); ?></strong><br>' + escapeHtml(message);
+                    html += '<strong><?php _e('Sync Interrupted', 'searchjet-instant-search'); ?></strong><br>' + escapeHtml(message);
                     html += '</div>';
-                    html += '<a href="#" id="sj-retry-btn" class="sj-btn-widget"><?php _e('Attempt Reconnection', 'searchjet'); ?></a>';
+                    html += '<a href="#" id="sj-retry-btn" class="sj-btn-widget"><?php _e('Attempt Reconnection', 'searchjet-instant-search'); ?></a>';
                     html += '</div>';
                     widget.html(html);
                     
                     $('#sj-retry-btn').on('click', function(e) {
                         e.preventDefault();
-                        widget.html('<div class="sj-w-loader-wrap"><div class="sj-w-spinner"></div><div class="text-[11px] text-slate-400 uppercase font-bold"><?php _e('Establishing link...', 'searchjet'); ?></div></div>');
+                        widget.html('<div class="sj-w-loader-wrap"><div class="sj-w-spinner"></div><div class="text-[11px] text-slate-400 uppercase font-bold"><?php _e('Establishing link...', 'searchjet-instant-search'); ?></div></div>');
                         fetchStats();
                     });
                 }
@@ -202,13 +202,13 @@ class DashboardWidget {
         check_ajax_referer(self::NONCE_KEY, 'nonce');
 
         if (!current_user_can('manage_options')) {
-            wp_send_json_error(__('Insufficient permissions', 'searchjet'));
+            wp_send_json_error(__('Insufficient permissions', 'searchjet-instant-search'));
         }
 
         // Fetch document count (known working endpoint)
         $indexed_docs = SearchJetRemoteClient::fetchDocumentCount();
         if ($indexed_docs === null) {
-            wp_send_json_error(__('Failed to load index stats', 'searchjet'));
+            wp_send_json_error(__('Failed to load index stats', 'searchjet-instant-search'));
         }
 
         // Get task statistics
