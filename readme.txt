@@ -2,8 +2,9 @@
 Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
-Tested up to: 7.0
-Stable tag: 1.5.2
+Tested up to: 6.8
+Requires PHP: 7.4
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -44,6 +45,7 @@ Get started with SearchJetEngine's generous free tier that includes 10,000 month
 * **Customizable UI** - Multiple themes, colors, and display options with live preview
 * **Smart Indexing** - Auto-sync with content updates, exclusion rules, and memory-efficient processing
 * **Developer Friendly** - REST API, webhooks, automation framework, and comprehensive error handling
+* **Multilingual Ready** - Automatic language detection via WPML with per-language search filtering
 * **Forever Free** - 10,000 searches/month, 1,000 pages, no credit card required
 
 **Perfect For:**
@@ -55,9 +57,9 @@ Get started with SearchJetEngine's generous free tier that includes 10,000 month
 
 **Advanced Features:**
 * AI-enhanced relevance scoring
-* Multilingual support (WPML/Polylang)
+* Automatic WPML language detection and per-language search filtering
+* Custom post type support (WooCommerce, CPTs, and all `show_ui` post types)
 * Zero-result burst detection
-* Custom post type support
 * Mobile-optimized interface
 * SEO-friendly implementation
 
@@ -99,7 +101,13 @@ Yes! You can exclude specific post types, post statuses (like drafts), password-
 SearchJet supports all public post types including WooCommerce products and custom content types.
 
 = Does this plugin support multilingual search? =
-Multilingual support is available via integration with compatible plugins like WPML or Polylang. We recommend using our Pro plan for advanced language handling.
+Yes! SearchJet automatically detects the language of each post via WPML or site locale and stores it in the `language` field. When a user visits your site with `?lang=fr`, the search API automatically filters results to that language. You can also filter by language via the API: `filters=language = "en"`. No configuration needed — it works out of the box with WPML.
+
+= What are the plan limits? =
+**Free Plan:** 10,000 searches/month, 1,000 indexed pages, 1 reindex/day, 50 AI answers/month.
+**Pro Plan ($19/mo):** 50,000 searches/month, 25,000 indexed pages, 8 reindexes/day, 500 AI answers/month, semantic search.
+**Growth Plan ($79/mo):** 250,000 searches/month, 100,000 indexed pages, 20 reindexes/day, 5,000 AI answers/month.
+**Enterprise ($299/mo):** Unlimited searches and pages, unlimited reindexes, 100,000 AI answers/month.
 
 = What are Automations and AI Agents? =
 Automations are workflows within SearchJet that use built-in events and triggers to automate tasks such as monitoring search performance or managing indexing. AI Agents are intelligent assistants designed to enable future integrations with external platforms like n8n, Zapier, or custom AI workflows to extend SearchJet's capabilities.
@@ -126,8 +134,23 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 
 == Changelog ==
 
+= 1.6.0 =
+* Improved UI Customization page with polished Live Preview matching frontend search styles
+* Added SVG icons throughout admin panel replacing emoji icons for consistency
+* Added connection status badge to API Connection tab showing Connected/Not Connected with plan info
+* Redesigned Documentation tab with external docs banner, quick link cards, and full API reference
+* Added "Explore All Advanced Features" and "View Full API Documentation" buttons with links
+* Improved API Key input field with key icon and eye toggle inside the field
+* Improved Recommendations section with horizontal card layout and SVG icons
+* Added method badges (GET/POST/JS) to API Reference endpoints
+* Updated Live Preview search icon to right side with SVG
+* Improved checkbox toggles, select dropdowns, and color picker styling
+* Added responsive design improvements for documentation and guidance sections
+* General UI/UX refinements and performance improvements
+
 = 1.5.2 =
 * **Fix** - Fixed Task History page spacing issues (reduced header padding, removed excessive margins, fixed min-height overflow).
+
 
 = 1.5.1 =
 * **WPML Fix** - Language filter now works correctly with `filters=language = "en"` syntax.

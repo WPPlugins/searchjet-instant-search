@@ -357,9 +357,7 @@ class EnhancedSettingsPage {
                             <?php if ($is_connected): ?>
                                 <div class="text-xs text-slate-500">
                                     <?php printf(__('Plan: %s', 'searchjet'), esc_html($client_info['plan'] ?? 'Free')); ?>
-                                    <?php print_r($client_info['plan']); ?>
                                 </div>
-                                
                             <?php endif; ?>
                         </div>
                     </div>
@@ -406,7 +404,18 @@ class EnhancedSettingsPage {
                             </div>
                         </div>
                     <?php endif; ?>
-                    
+                    <?php
+                        // Show plan notice for free tier
+                        if (!empty($client_info) && ($client_info['plan'] ?? 'free') === 'free') {
+                            echo '<div class="searchjet-alert searchjet-alert-info bg-gradient-to-r from-amber-100 via-yellow-100 to-orange-200 border border-amber-400 rounded-2xl p-5 mb-6 shadow-lg ring-2 ring-amber-300 transform transition-all duration-200 hover:shadow-xl">';
+                            echo '<div class="flex flex-col items-center gap-1"><strong class="text-amber-950 text-xl font-extrabold tracking-wide">' . esc_html__('Using Free Tier:', 'searchjet-instant-search') . '</strong><br>';
+                            echo '<span class="text-amber-800">' . esc_html__(' You are limited to 1,000 search queries and 200 indexed pages per month. For more features, upgrade at ', 'searchjet-instant-search');
+                            echo '<a href="https://searchjetengine.com/pricing" target="_blank" class="font-semibold text-amber-700 hover:text-amber-900 underline decoration-amber-400 hover:decoration-amber-600">SearchJet Pricing</a>.</span></div>';
+                            echo '</div>';
+                        }
+                    ?>
+                    <!-- Ongoing Guidance Section -->
+                    <?php self::renderOngoingGuidance($limits, $indexed_count, $client_info); ?>
                     <!-- Statistics Grid -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
                         <div class="bg-white rounded-xl p-6 text-center border border-blue-200 shadow-lg hover:shadow-xl transition-shadow">
@@ -464,21 +473,8 @@ class EnhancedSettingsPage {
                         </div>
                     </div>
                     
-                    <!-- Ongoing Guidance Section -->
-                    <?php self::renderOngoingGuidance($limits, $indexed_count, $client_info); ?>
+
                 <?php endif; ?>
-
-                <?php
-                // Show plan notice for free tier
-                if (!empty($client_info) && ($client_info['plan'] ?? 'free') === 'free') {
-                    echo '<div class="searchjet-alert searchjet-alert-info bg-gradient-to-r from-amber-100 via-yellow-100 to-orange-200 border border-amber-400 rounded-2xl p-5 mb-6 shadow-lg ring-2 ring-amber-300 transform transition-all duration-200 hover:shadow-xl">';
-                    echo '<div class="flex flex-col items-center gap-1"><strong class="text-amber-950 text-xl font-extrabold tracking-wide">' . esc_html__('Using Free Tier:', 'searchjet-instant-search') . '</strong><br>';
-                    echo '<span class="text-amber-800">' . esc_html__(' You are limited to 1,000 search queries and 200 indexed pages per month. For more features, upgrade at ', 'searchjet-instant-search');
-                    echo '<a href="https://searchjetengine.com/pricing" target="_blank" class="font-semibold text-amber-700 hover:text-amber-900 underline decoration-amber-400 hover:decoration-amber-600">SearchJet Pricing</a>.</span></div>';
-                    echo '</div>';
-                }
-                ?>
-
 
                 <!-- Navigation -->
                 <div class="searchjet-nav">
@@ -498,25 +494,31 @@ class EnhancedSettingsPage {
                     <!-- Connection Tab -->
                     <div id="connection" class="searchjet-tab-content active">
                         <div class="searchjet-card">
-                            <h2><?php _e('API Connection', 'searchjet'); ?></h2>
+                            <h2><?php _e('API Connection', 'searchjet'); ?>
+                                <div class="searchjet-connection-status">
+                                    <div class="searchjet-connection-indicator <?php echo $is_connected ? 'connected' : ''; ?>"></div>
+                                    <div>
+                                        <strong><?php echo $is_connected ? __('Connected', 'searchjet') : __('Not Connected', 'searchjet'); ?></strong>
+                                        <?php if ($is_connected): ?>
+                                            <div class="searchjet-connection-plan"><?php printf(__('Plan: %s', 'searchjet'), esc_html($client_info['plan'] ?? 'Free')); ?></div>
+                                        <?php endif; ?>
+                                    </div>
+                                </div>
+                            </h2>
                             
                             <div class="searchjet-form-group">
                                 <label for="searchjet_hosted_api_key"><?php _e('SearchJet API Key', 'searchjet'); ?></label>
                                 <div class="searchjet-api-key-group">
-                                    <input type="password" 
-                                           id="searchjet_hosted_api_key" 
-                                           name="searchjet_hosted_api_key" 
-                                           value="<?php echo esc_attr($api_key); ?>" 
+                                    <input type="password"
+                                           id="searchjet_hosted_api_key"
+                                           name="searchjet_hosted_api_key"
+                                           value="<?php echo esc_attr($api_key); ?>"
                                            class="searchjet-input"
                                            placeholder="<?php _e('Enter your API key from SearchJet dashboard', 'searchjet'); ?>">
-                                    <button type="button" class="searchjet-api-key-toggle" data-show="👁️" data-hide="🙈">
-                                        <svg class="searchjet-eye-icon searchjet-eye-open" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z" fill="currentColor"/>
-                                        </svg>
-                                        <svg class="searchjet-eye-icon searchjet-eye-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: none;">
-                                            <path d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7zM2 4.27l2.28 2.28.46.46C3.08 8.3 1.78 10.02 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27zM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2zm4.31-.78l3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01z" fill="currentColor"/>
-                                        </svg>
-                                    </button>
+                                    <span class="searchjet-api-key-toggle">
+                                        <svg class="searchjet-eye-icon searchjet-eye-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                                        <svg class="searchjet-eye-icon searchjet-eye-closed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                                    </span>
                                 </div>
                                 <?php if (empty($api_key)): ?>
                                     <div class="description">
@@ -722,8 +724,8 @@ class EnhancedSettingsPage {
                             </div>
                         </div>
                         
-                        <div class="searchjet-flex-row" style="display:flex; gap:24px; align-items:flex-start;">
-                            <div class="searchjet-card" style="flex:1;">
+                        <div class="searchjet-flex-row">
+                            <div class="searchjet-card">
                                 <h2><?php _e('Search UI Customization', 'searchjet'); ?></h2>
                                 
                                 <div class="searchjet-form-group">
@@ -805,33 +807,80 @@ class EnhancedSettingsPage {
                             </div>
 
                             <!-- Live Preview -->
-                            <div class="searchjet-card" style="flex:1; position:sticky; top:100px;">
-                                <h2><?php _e('Live Preview', 'searchjet'); ?></h2>
+                            <div class="searchjet-card">
+                                <h2><?php _e('Live Preview', 'searchjet'); ?>
+                                    <span class="searchjet-preview-live-icon">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg>
+                                    </span>
+                                </h2>
                                 <div class="searchjet-preview-container">
                                     <div class="searchjet-preview-search">
                                         <input type="text" placeholder="<?php _e('Search products...', 'searchjet'); ?>" class="searchjet-preview-input" readonly>
+                                        <span class="searchjet-preview-search-icon">
+                                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                        </span>
                                     </div>
                                     <div id="searchjet-preview-results" class="searchjet-preview-results" style="--searchjet-primary-color: <?php echo esc_attr(get_option('searchjet_primary_color', '#000000')); ?>">
-                                        <h3 class="searchjet-group-title"><?php _e('Products', 'searchjet'); ?></h3>
+                                        <h3 class="searchjet-group-title"><?php _e('Products', 'searchjet'); ?> (3)</h3>
                                         <a href="#" class="searchjet-hit product-hit" onclick="return false;">
                                             <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='%23ddd'%3E%3Crect width='48' height='48'/%3E%3C/svg%3E" alt="Product" class="product-image" style="display: <?php echo get_option('searchjet_show_thumbnails', 1) ? 'block' : 'none'; ?>">
                                             <div class="hit-details">
-                                                <div class="hit-title"><?php _e('Sample Product', 'searchjet'); ?></div>
-                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('This is a sample product description', 'searchjet'); ?></div>
+                                                <div class="hit-title"><?php _e('Wireless Headphones', 'searchjet'); ?></div>
+                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('Premium noise-cancelling wireless headphones', 'searchjet'); ?></div>
                                                 <div class="hit-meta" style="display: <?php echo get_option('searchjet_show_categories', 1) ? 'block' : 'none'; ?>"><?php _e('Electronics', 'searchjet'); ?></div>
                                                 <div class="hit-rating" style="display: <?php echo get_option('searchjet_show_rating', 1) ? 'block' : 'none'; ?>">★★★★☆ (4.2)</div>
                                                 <div class="hit-stock" style="display: <?php echo get_option('searchjet_show_stock', 1) ? 'block' : 'none'; ?>"><?php _e('In Stock', 'searchjet'); ?></div>
                                             </div>
-                                            <div class="hit-price" style="display: <?php echo get_option('searchjet_show_prices', 1) ? 'block' : 'none'; ?>">$29.99</div>
+                                            <div class="hit-price" style="display: <?php echo get_option('searchjet_show_prices', 1) ? 'block' : 'none'; ?>">$79.99</div>
                                         </a>
-                                        <h3 class="searchjet-group-title"><?php _e('Pages', 'searchjet'); ?></h3>
+                                        <a href="#" class="searchjet-hit product-hit" onclick="return false;">
+                                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='%23ddd'%3E%3Crect width='48' height='48'/%3E%3C/svg%3E" alt="Product" class="product-image" style="display: <?php echo get_option('searchjet_show_thumbnails', 1) ? 'block' : 'none'; ?>">
+                                            <div class="hit-details">
+                                                <div class="hit-title"><?php _e('Running Shoes', 'searchjet'); ?></div>
+                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('Lightweight running shoes with cushioned sole', 'searchjet'); ?></div>
+                                                <div class="hit-meta" style="display: <?php echo get_option('searchjet_show_categories', 1) ? 'block' : 'none'; ?>"><?php _e('Sports', 'searchjet'); ?></div>
+                                                <div class="hit-rating" style="display: <?php echo get_option('searchjet_show_rating', 1) ? 'block' : 'none'; ?>">★★★★★ (4.8)</div>
+                                                <div class="hit-stock" style="display: <?php echo get_option('searchjet_show_stock', 1) ? 'block' : 'none'; ?>"><?php _e('In Stock', 'searchjet'); ?></div>
+                                            </div>
+                                            <div class="hit-price" style="display: <?php echo get_option('searchjet_show_prices', 1) ? 'block' : 'none'; ?>">$129.99</div>
+                                        </a>
+                                        <a href="#" class="searchjet-hit product-hit" onclick="return false;">
+                                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' fill='%23ddd'%3E%3Crect width='48' height='48'/%3E%3C/svg%3E" alt="Product" class="product-image" style="display: <?php echo get_option('searchjet_show_thumbnails', 1) ? 'block' : 'none'; ?>">
+                                            <div class="hit-details">
+                                                <div class="hit-title"><?php _e('Coffee Maker', 'searchjet'); ?></div>
+                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('Programmable 12-cup coffee maker', 'searchjet'); ?></div>
+                                                <div class="hit-meta" style="display: <?php echo get_option('searchjet_show_categories', 1) ? 'block' : 'none'; ?>"><?php _e('Home & Kitchen', 'searchjet'); ?></div>
+                                                <div class="hit-rating" style="display: <?php echo get_option('searchjet_show_rating', 1) ? 'block' : 'none'; ?>">★★★☆☆ (3.5)</div>
+                                                <div class="hit-stock" style="display: <?php echo get_option('searchjet_show_stock', 1) ? 'block' : 'none'; ?>"><?php _e('In Stock', 'searchjet'); ?></div>
+                                            </div>
+                                            <div class="hit-price" style="display: <?php echo get_option('searchjet_show_prices', 1) ? 'block' : 'none'; ?>">$49.99</div>
+                                        </a>
+                                        <h3 class="searchjet-group-title"><?php _e('Pages', 'searchjet'); ?> (3)</h3>
                                         <a href="#" class="searchjet-hit page-hit" onclick="return false;">
                                             <div class="page-icon">
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
                                             </div>
                                             <div class="hit-details">
-                                                <div class="hit-title"><?php _e('Sample Page', 'searchjet'); ?></div>
-                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('This is a sample page description', 'searchjet'); ?></div>
+                                                <div class="hit-title"><?php _e('About Us', 'searchjet'); ?></div>
+                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('Learn more about our company history and team', 'searchjet'); ?></div>
+                                            </div>
+                                        </a>
+                                        <a href="#" class="searchjet-hit page-hit" onclick="return false;">
+                                            <div class="page-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+                                            </div>
+                                            <div class="hit-details">
+                                                <div class="hit-title"><?php _e('Shipping Policy', 'searchjet'); ?></div>
+                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('Shipping rates, delivery times, and tracking info', 'searchjet'); ?></div>
+                                            </div>
+                                        </a>
+                                        <a href="#" class="searchjet-hit page-hit" onclick="return false;">
+                                            <div class="page-icon">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6z"/></svg>
+                                            </div>
+                                            <div class="hit-details">
+                                                <div class="hit-title"><?php _e('Contact Us', 'searchjet'); ?></div>
+                                                <div class="hit-description" style="display: <?php echo get_option('searchjet_show_excerpts', 1) ? 'block' : 'none'; ?>"><?php _e('Get in touch with our support team', 'searchjet'); ?></div>
                                             </div>
                                         </a>
                                     </div>
@@ -865,8 +914,36 @@ class EnhancedSettingsPage {
                     <!-- Documentation Tab -->
                     <div id="documentation" class="searchjet-tab-content">
                         <div class="searchjet-card">
-                            <h2><?php _e('SearchJet Documentation', 'searchjet'); ?></h2>
-                            
+                            <h2><?php _e('Search Jet Engine Documentation', 'searchjet'); ?></h2>
+
+                            <a href="https://searchjetengine.com/docs/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-banner">
+                                <div class="searchjet-docs-banner-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+                                <div class="searchjet-docs-banner-text">
+                                    <strong><?php _e('Full Documentation & Guides', 'searchjet'); ?></strong>
+                                    <span><?php _e('Visit searchjetengine.com/docs for complete guides, API references, and integration tutorials.', 'searchjet'); ?></span>
+                                </div>
+                                <div class="searchjet-docs-banner-arrow">→</div>
+                            </a>
+
+                            <div class="searchjet-docs-quicklinks">
+                                <a href="https://searchjetengine.com/docs/guides/get-started/quick-start-guide/" target="_blank" class="searchjet-quicklink-card">
+                                    <span class="searchjet-quicklink-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg></span>
+                                    <span class="searchjet-quicklink-label"><?php _e('Quick Start', 'searchjet'); ?></span>
+                                </a>
+                                <a href="https://app.searchjetengine.com/api/documentation" target="_blank" class="searchjet-quicklink-card">
+                                    <span class="searchjet-quicklink-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                                    <span class="searchjet-quicklink-label"><?php _e('API Docs', 'searchjet'); ?></span>
+                                </a>
+                                <a href="https://searchjetengine.com/integrations/" target="_blank" class="searchjet-quicklink-card">
+                                    <span class="searchjet-quicklink-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6V8z"/></svg></span>
+                                    <span class="searchjet-quicklink-label"><?php _e('Integrations', 'searchjet'); ?></span>
+                                </a>
+                                <a href="https://searchjetengine.com/docs/guides/troubleshooting/" target="_blank" class="searchjet-quicklink-card">
+                                    <span class="searchjet-quicklink-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+                                    <span class="searchjet-quicklink-label"><?php _e('Troubleshooting', 'searchjet'); ?></span>
+                                </a>
+                            </div>
+
                             <div class="searchjet-docs-nav">
                                 <div class="searchjet-docs-tabs">
                                     <button type="button" class="searchjet-docs-tab active" data-tab="overview"><?php _e('Overview', 'searchjet'); ?></button>
@@ -879,84 +956,95 @@ class EnhancedSettingsPage {
                             <div class="searchjet-docs-content">
                                 <!-- Overview Tab -->
                                 <div id="docs-overview" class="searchjet-docs-section active">
-                                    <h3><?php _e('How SearchJet Works', 'searchjet'); ?></h3>
-                                    <p><?php _e('SearchJet transforms your content into a fast, intelligent search experience in three simple steps.', 'searchjet'); ?></p>
-                                    
-                                    <div class="searchjet-how-it-works grid gap-6 md:gap-8">
+                                    <h3><?php _e('How Search Jet Engine Works', 'searchjet'); ?></h3>
+                                    <p><?php _e('Search Jet Engine transforms your content into a fast, intelligent search experience in three simple steps.', 'searchjet'); ?></p>
 
-                                        <!-- Step 1 -->
-                                        <div class="searchjet-step-card bg-[#f8f9fa] p-6 rounded-2xl shadow-sm border border-gray-100">
-                                            <div class="flex items-center mb-3">
-                                                <div class="searchjet-step-icon text-xl leading-none mr-1">🔍</div>
-                                                <h4 class="text-xl font-semibold !my-0"><?php _e('1. Indexing Your Content', 'searchjet'); ?></h4>
-                                            </div>
-                                            <p class="text-gray-600 mb-3"><?php _e('When you install SearchJet, we automatically:', 'searchjet'); ?></p>
-                                            <ul class="space-y-2 text-gray-700 !pl-0">
-                                                <li>✔ <?php _e('Crawl your WordPress content (posts, pages, products)', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Extract and structure your data', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Build a search-optimized index', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Keep everything updated in real-time', 'searchjet'); ?></li>
+                                    <div class="searchjet-how-it-works">
+                                        <div class="searchjet-step-card">
+                                            <div class="searchjet-step-badge">1</div>
+                                            <div class="searchjet-step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></div>
+                                            <h4><?php _e('Indexing Your Content', 'searchjet'); ?></h4>
+                                            <p><?php _e('When you install SearchJet, we automatically:', 'searchjet'); ?></p>
+                                            <ul>
+                                                <li><?php _e('Crawl your WordPress content (posts, pages, products)', 'searchjet'); ?></li>
+                                                <li><?php _e('Extract and structure your data', 'searchjet'); ?></li>
+                                                <li><?php _e('Build a search-optimized index', 'searchjet'); ?></li>
+                                                <li><?php _e('Keep everything updated in real-time', 'searchjet'); ?></li>
                                             </ul>
                                         </div>
 
-                                        <!-- Step 2 -->
-                                        <div class="searchjet-step-card bg-[#f8f9fa] p-6 rounded-2xl shadow-sm border border-gray-100">
-                                            <div class="flex items-center mb-3">
-                                                <div class="searchjet-step-icon text-xl leading-none mr-1">🤖</div>
-                                                <h4 class="text-xl font-semibold !my-0"><?php _e('2. Processing Searches', 'searchjet'); ?></h4>
-                                            </div>
-                                            <p class="text-gray-600 mb-3"><?php _e('When a user searches, SearchJet:', 'searchjet'); ?></p>
-                                            <ul class="space-y-2 text-gray-700 !pl-0">
-                                                <li>✔ <?php _e('Understands the meaning behind queries', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Corrects spelling mistakes automatically', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Ranks results by relevance using AI', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Returns results in milliseconds', 'searchjet'); ?></li>
+                                        <div class="searchjet-step-connector"></div>
+
+                                        <div class="searchjet-step-card">
+                                            <div class="searchjet-step-badge">2</div>
+                                            <div class="searchjet-step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg></div>
+                                            <h4><?php _e('Processing Searches', 'searchjet'); ?></h4>
+                                            <p><?php _e('When a user searches, SearchJet:', 'searchjet'); ?></p>
+                                            <ul>
+                                                <li><?php _e('Understands the meaning behind queries', 'searchjet'); ?></li>
+                                                <li><?php _e('Corrects spelling mistakes automatically', 'searchjet'); ?></li>
+                                                <li><?php _e('Ranks results by relevance using AI', 'searchjet'); ?></li>
+                                                <li><?php _e('Returns results in milliseconds', 'searchjet'); ?></li>
                                             </ul>
                                         </div>
 
-                                        <!-- Step 3 -->
-                                        <div class="searchjet-step-card bg-[#f8f9fa] p-6 rounded-2xl shadow-sm border border-gray-100">
-                                            <div class="flex items-center mb-3">
-                                                <div class="searchjet-step-icon text-xl leading-none mr-1">🎯</div>
-                                                <h4 class="text-xl font-semibold !my-0"><?php _e('3. Displaying Results', 'searchjet'); ?></h4>
-                                            </div>
-                                            <p class="text-gray-600 mb-3"><?php _e('Results appear instantly with:', 'searchjet'); ?></p>
-                                            <ul class="space-y-2 text-gray-700 !pl-0">
-                                                <li>✔ <?php _e('Typo-tolerant matching', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Relevant highlighted text', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Smart filtering options', 'searchjet'); ?></li>
-                                                <li>✔ <?php _e('Mobile-optimized interface', 'searchjet'); ?></li>
+                                        <div class="searchjet-step-connector"></div>
+
+                                        <div class="searchjet-step-card">
+                                            <div class="searchjet-step-badge">3</div>
+                                            <div class="searchjet-step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
+                                            <h4><?php _e('Displaying Results', 'searchjet'); ?></h4>
+                                            <p><?php _e('Results appear instantly with:', 'searchjet'); ?></p>
+                                            <ul>
+                                                <li><?php _e('Typo-tolerant matching', 'searchjet'); ?></li>
+                                                <li><?php _e('Relevant highlighted text', 'searchjet'); ?></li>
+                                                <li><?php _e('Smart filtering options', 'searchjet'); ?></li>
+                                                <li><?php _e('Mobile-optimized interface', 'searchjet'); ?></li>
                                             </ul>
                                         </div>
                                     </div>
 
-                                    <!-- Getting Started Section -->
-                                    <div class="mt-10 p-6 bg-blue-50 rounded-2xl border border-blue-100">
-                                        <h4 class="text-xl font-semibold mb-4"><?php _e('Getting Started', 'searchjet'); ?></h4>
-                                        <ol class="searchjet-steps list-decimal pl-6 space-y-2 text-gray-700">
+                                    <div class="searchjet-getting-started">
+                                        <h4><?php _e('Getting Started', 'searchjet'); ?></h4>
+                                        <ol>
                                             <li><?php _e('Connect your site to SearchJet using your private key', 'searchjet'); ?></li>
                                             <li><?php _e('Run the initial content indexing', 'searchjet'); ?></li>
                                             <li><?php _e('Configure your search settings and exclusions', 'searchjet'); ?></li>
                                             <li><?php _e('Customize the search UI to match your theme', 'searchjet'); ?></li>
                                             <li><?php _e('Monitor performance through the analytics dashboard', 'searchjet'); ?></li>
                                         </ol>
+                                        <a href="https://searchjetengine.com/docs/guides/get-started/quick-start-guide/" target="_blank" class="searchjet-btn searchjet-btn-primary" style="margin-top:16px;"><?php _e('Read Full Quick Start Guide', 'searchjet'); ?> →</a>
                                     </div>
                                 </div>
 
                                 <!-- API Reference Tab -->
                                 <div id="docs-api" class="searchjet-docs-section">
-                                    <h3><?php _e('REST API Endpoints', 'searchjet'); ?></h3>
-                                    
+                                    <div class="searchjet-api-header">
+                                        <h3><?php _e('REST API Endpoints', 'searchjet'); ?></h3>
+                                        <a href="https://app.searchjetengine.com/api/documentation" target="_blank" class="searchjet-btn searchjet-btn-primary searchjet-btn-sm">
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                            <?php _e('Open Full API Docs', 'searchjet'); ?>
+                                        </a>
+                                    </div>
+
+                                    <p class="searchjet-api-intro"><?php _e('SearchJet provides a RESTful API for managing search, indexing, analytics, and AI agents. All endpoints use the namespace', 'searchjet'); ?> <code>searchjet/v1</code>.</p>
+
                                     <div class="searchjet-api-section">
-                                        <h4><?php _e('Health Check', 'searchjet'); ?></h4>
+                                        <div class="searchjet-api-section-header">
+                                            <span class="searchjet-api-method get">GET</span>
+                                            <h4><?php _e('Health Check', 'searchjet'); ?></h4>
+                                        </div>
                                         <div class="searchjet-code-block">
                                             <code>GET /wp-json/searchjet/v1/ping</code>
                                         </div>
-                                        <p><?php _e('Simple health check endpoint to verify the plugin is active.', 'searchjet'); ?></p>
+                                        <p><?php _e('Simple health check endpoint to verify the plugin is active and responding.', 'searchjet'); ?></p>
                                     </div>
 
                                     <div class="searchjet-api-section">
-                                        <h4><?php _e('Search Analytics', 'searchjet'); ?></h4>
+                                        <div class="searchjet-api-section-header">
+                                            <span class="searchjet-api-method post">POST</span>
+                                            <h4><?php _e('Search Analytics', 'searchjet'); ?></h4>
+                                        </div>
                                         <div class="searchjet-code-block">
                                             <code>POST /wp-json/searchjet/v1/log</code>
                                         </div>
@@ -964,7 +1052,11 @@ class EnhancedSettingsPage {
                                     </div>
 
                                     <div class="searchjet-api-section">
-                                        <h4><?php _e('AI Agents', 'searchjet'); ?></h4>
+                                        <div class="searchjet-api-section-header">
+                                            <span class="searchjet-api-method get">GET</span>
+                                            <span class="searchjet-api-method post">POST</span>
+                                            <h4><?php _e('AI Agents', 'searchjet'); ?></h4>
+                                        </div>
                                         <div class="searchjet-code-block">
                                             <code>GET /wp-json/searchjet/v1/ai-agents</code><br>
                                             <code>POST /wp-json/searchjet/v1/ai-agents</code>
@@ -973,7 +1065,11 @@ class EnhancedSettingsPage {
                                     </div>
 
                                     <div class="searchjet-api-section">
-                                        <h4><?php _e('Automations', 'searchjet'); ?></h4>
+                                        <div class="searchjet-api-section-header">
+                                            <span class="searchjet-api-method get">GET</span>
+                                            <span class="searchjet-api-method post">POST</span>
+                                            <h4><?php _e('Automations', 'searchjet'); ?></h4>
+                                        </div>
                                         <div class="searchjet-code-block">
                                             <code>GET /wp-json/searchjet/v1/automations</code><br>
                                             <code>POST /wp-json/searchjet/v1/automations/settings</code>
@@ -981,100 +1077,140 @@ class EnhancedSettingsPage {
                                         <p><?php _e('Configure and manage search automations and optimization rules.', 'searchjet'); ?></p>
                                     </div>
 
-                                    <h4><?php _e('JavaScript API', 'searchjet'); ?></h4>
-                                    <div class="searchjet-code-block">
-                                        <code>searchJet.search(query, options)</code><br>
-                                        <code>searchJet.logSearch(query, results, metadata)</code><br>
-                                        <code>searchJet.recordZeroResult(query)</code>
+                                    <div class="searchjet-api-section">
+                                        <div class="searchjet-api-section-header">
+                                            <span class="searchjet-api-method js">JS</span>
+                                            <h4><?php _e('JavaScript API', 'searchjet'); ?></h4>
+                                        </div>
+                                        <div class="searchjet-code-block">
+                                            <code>searchJet.search(query, options)</code><br>
+                                            <code>searchJet.logSearch(query, results, metadata)</code><br>
+                                            <code>searchJet.recordZeroResult(query)</code>
+                                        </div>
+                                        <p><?php _e('Client-side JavaScript methods for custom search integration.', 'searchjet'); ?></p>
                                     </div>
+
+                                    <a href="https://app.searchjetengine.com/api/documentation" target="_blank" class="searchjet-btn searchjet-btn-primary" style="margin-top:20px;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                        <?php _e('View Full API Documentation', 'searchjet'); ?> →
+                                    </a>
                                 </div>
 
                                 <!-- Features Tab -->
                                 <div id="docs-features" class="searchjet-docs-section">
                                     <h3><?php _e('Advanced Features', 'searchjet'); ?></h3>
-                                    
-                                    <div class="searchjet-feature-detail">
-                                        <h4><?php _e('Search Modes', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li>✔ <strong><?php _e('JavaScript Mode:', 'searchjet'); ?></strong> <?php _e('Instant search with real-time results as users type', 'searchjet'); ?></li>
-                                            <li>✔ <strong><?php _e('Template Mode:', 'searchjet'); ?></strong> <?php _e('Server-side rendering for better SEO and compatibility', 'searchjet'); ?></li>
-                                        </ul>
+
+                                    <div class="searchjet-features-grid">
+                                        <div class="searchjet-feature-detail">
+                                            <div class="searchjet-feature-header">
+                                                <span class="searchjet-feature-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                                                <h4><?php _e('Search Modes', 'searchjet'); ?></h4>
+                                            </div>
+                                            <ul>
+                                                <li><strong><?php _e('JavaScript Mode:', 'searchjet'); ?></strong> <?php _e('Instant search with real-time results as users type', 'searchjet'); ?></li>
+                                                <li><strong><?php _e('Template Mode:', 'searchjet'); ?></strong> <?php _e('Server-side rendering for better SEO and compatibility', 'searchjet'); ?></li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="searchjet-feature-detail">
+                                            <div class="searchjet-feature-header">
+                                                <span class="searchjet-feature-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg></span>
+                                                <h4><?php _e('Content Indexing', 'searchjet'); ?></h4>
+                                            </div>
+                                            <ul>
+                                                <li><?php _e('Automatic indexing of posts, pages, and custom post types', 'searchjet'); ?></li>
+                                                <li><?php _e('WooCommerce product support with pricing and inventory', 'searchjet'); ?></li>
+                                                <li><?php _e('Custom field and metadata indexing', 'searchjet'); ?></li>
+                                                <li><?php _e('Flexible exclusion rules and filters', 'searchjet'); ?></li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="searchjet-feature-detail">
+                                            <div class="searchjet-feature-header">
+                                                <span class="searchjet-feature-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg></span>
+                                                <h4><?php _e('AI Capabilities', 'searchjet'); ?></h4>
+                                            </div>
+                                            <ul>
+                                                <li><?php _e('Typo tolerance and fuzzy matching', 'searchjet'); ?></li>
+                                                <li><?php _e('Semantic search understanding', 'searchjet'); ?></li>
+                                                <li><?php _e('Auto-complete and search suggestions', 'searchjet'); ?></li>
+                                                <li><?php _e('Intelligent result ranking', 'searchjet'); ?></li>
+                                            </ul>
+                                        </div>
+
+                                        <div class="searchjet-feature-detail">
+                                            <div class="searchjet-feature-header">
+                                                <span class="searchjet-feature-emoji"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-6 6 6 6 0 0 1-6-6V8z"/></svg></span>
+                                                <h4><?php _e('Integrations', 'searchjet'); ?></h4>
+                                            </div>
+                                            <ul>
+                                                <li><?php _e('WooCommerce - Products, categories, and attributes', 'searchjet'); ?></li>
+                                                <li><?php _e('Advanced Custom Fields (ACF)', 'searchjet'); ?></li>
+                                                <li><?php _e('Elementor and page builders', 'searchjet'); ?></li>
+                                                <li><?php _e('WPML and multilingual support', 'searchjet'); ?></li>
+                                                <li><?php _e('SEO plugins (Yoast, RankMath)', 'searchjet'); ?></li>
+                                            </ul>
+                                        </div>
                                     </div>
 
-                                    <div class="searchjet-feature-detail">
-                                        <h4><?php _e('Content Indexing', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li>✔ <?php _e('Automatic indexing of posts, pages, and custom post types', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('WooCommerce product support with pricing and inventory', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Custom field and metadata indexing', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Flexible exclusion rules and filters', 'searchjet'); ?></li>
-                                        </ul>
-                                    </div>
-
-                                    <div class="searchjet-feature-detail">
-                                        <h4><?php _e('AI Capabilities', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li>✔ <?php _e('Typo tolerance and fuzzy matching', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Semantic search understanding', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Auto-complete and search suggestions', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Intelligent result ranking', 'searchjet'); ?></li>
-                                        </ul>
-                                    </div>
-
-                                    <div class="searchjet-feature-detail">
-                                        <h4><?php _e('Integrations', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li>✔ <?php _e('WooCommerce - Products, categories, and attributes', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Advanced Custom Fields (ACF)', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Elementor and page builders', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('WPML and multilingual support', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('SEO plugins (Yoast, RankMath)', 'searchjet'); ?></li>
-                                        </ul>
-                                    </div>
+                                    <a href="https://searchjetengine.com/features/" target="_blank" class="searchjet-btn searchjet-btn-primary" style="margin-top:20px;">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                                        <?php _e('Explore All Advanced Features', 'searchjet'); ?> →
+                                    </a>
                                 </div>
-
-                                <!-- Troubleshooting Tab -->
                                 <div id="docs-troubleshooting" class="searchjet-docs-section">
                                     <h3><?php _e('Common Issues & Solutions', 'searchjet'); ?></h3>
-                                    
+
                                     <div class="searchjet-troubleshoot-item">
                                         <h4><?php _e('Search not working', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li>✔ <?php _e('Verify API key is correctly entered and valid', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Check that content has been indexed', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Ensure search mode is properly configured', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Clear browser cache and try again', 'searchjet'); ?></li>
+                                        <ul>
+                                            <li><?php _e('Verify API key is correctly entered and valid', 'searchjet'); ?></li>
+                                            <li><?php _e('Check that content has been indexed', 'searchjet'); ?></li>
+                                            <li><?php _e('Ensure search mode is properly configured', 'searchjet'); ?></li>
+                                            <li><?php _e('Clear browser cache and try again', 'searchjet'); ?></li>
                                         </ul>
                                     </div>
 
                                     <div class="searchjet-troubleshoot-item">
                                         <h4><?php _e('Indexing issues', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li>✔ <?php _e('Check your plan limits for indexed pages', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Review exclusion settings for post types', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Verify content is published and accessible', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Try manual reindexing from the Indexing tab', 'searchjet'); ?></li>
+                                        <ul>
+                                            <li><?php _e('Check your plan limits for indexed pages', 'searchjet'); ?></li>
+                                            <li><?php _e('Review exclusion settings for post types', 'searchjet'); ?></li>
+                                            <li><?php _e('Verify content is published and accessible', 'searchjet'); ?></li>
+                                            <li><?php _e('Try manual reindexing from the Indexing tab', 'searchjet'); ?></li>
                                         </ul>
                                     </div>
 
                                     <div class="searchjet-troubleshoot-item">
                                         <h4><?php _e('Performance issues', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li>✔ <?php _e('Switch to JavaScript mode for faster results', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Reduce the number of indexed attributes', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Optimize your exclusion rules', 'searchjet'); ?></li>
-                                            <li>✔ <?php _e('Check for plugin conflicts', 'searchjet'); ?></li>
+                                        <ul>
+                                            <li><?php _e('Switch to JavaScript mode for faster results', 'searchjet'); ?></li>
+                                            <li><?php _e('Reduce the number of indexed attributes', 'searchjet'); ?></li>
+                                            <li><?php _e('Optimize your exclusion rules', 'searchjet'); ?></li>
+                                            <li><?php _e('Check for plugin conflicts', 'searchjet'); ?></li>
                                         </ul>
                                     </div>
 
-                                    <div class="searchjet-troubleshoot-item">
+                                    <div class="searchjet-troubleshoot-help">
                                         <h4><?php _e('Getting Help', 'searchjet'); ?></h4>
-                                        <ul class="!pl-0">
-                                            <li><a href="https://searchjetengine.com/docs" target="_blank"><?php _e('Official Documentation', 'searchjet'); ?></a></li>
-                                            <li><a href="https://demo.searchjetengine.com/" target="_blank"><?php _e('Live Demo', 'searchjet'); ?></a></li>
-                                            <li><a href="https://wordpress.org/support/plugin/searchjet/" target="_blank"><?php _e('WordPress Support Forum', 'searchjet'); ?></a></li>
-                                            <li><a href="https://searchjetengine.com/pricing" target="_blank"><?php _e('Upgrade Plans', 'searchjet'); ?></a></li>
-                                        </ul>
+                                        <div class="searchjet-help-links">
+                                            <a href="https://searchjetengine.com/docs/" target="_blank" class="searchjet-help-link">
+                                                <span class="searchjet-help-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+                                                <span><?php _e('Official Documentation', 'searchjet'); ?></span>
+                                            </a>
+                                            <a href="https://searchjetengine.com/vector-search-demo/" target="_blank" class="searchjet-help-link">
+                                                <span class="searchjet-help-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 9V3"/><path d="M14 9V3"/><path d="M6 21h12"/><path d="M10 9l-4 8h8l-4-8"/></svg></span>
+                                                <span><?php _e('Live Demo', 'searchjet'); ?></span>
+                                            </a>
+                                            <a href="https://searchjetengine.com/contact/" target="_blank" class="searchjet-help-link">
+                                                <span class="searchjet-help-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                                                <span><?php _e('WordPress Support Forum', 'searchjet'); ?></span>
+                                            </a>
+                                            <a href="https://searchjetengine.com/pricing" target="_blank" class="searchjet-help-link">
+                                                <span class="searchjet-help-link-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3l-9 6h18"/><path d="M2 9l9.5 13"/><path d="M22 9l-9.5 13"/><path d="M12 22V9"/></svg></span>
+                                                <span><?php _e('Upgrade Plans', 'searchjet'); ?></span>
+                                            </a>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -1101,13 +1237,17 @@ class EnhancedSettingsPage {
         function toggleApiKey() {
             const input = document.getElementById('searchjet_hosted_api_key');
             const button = document.querySelector('.searchjet-api-key-toggle');
-            
+            const eyeOpen = button.querySelector('.searchjet-eye-open');
+            const eyeClosed = button.querySelector('.searchjet-eye-closed');
+
             if (input.type === 'password') {
                 input.type = 'text';
-                button.innerHTML = '🙈';
+                eyeOpen.style.display = 'none';
+                eyeClosed.style.display = 'block';
             } else {
                 input.type = 'password';
-                button.innerHTML = '👁️';
+                eyeOpen.style.display = 'block';
+                eyeClosed.style.display = 'none';
             }
         }
 
@@ -2382,7 +2522,7 @@ class EnhancedSettingsPage {
         if ($search_limit && $search_used > ($search_limit * 0.8)) {
             $guidance_items[] = [
                 'type' => 'warning',
-                'icon' => '⚠️',
+                'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>',
                 'title' => __('High Usage Alert', 'searchjet'),
                 'message' => sprintf(__('You\'ve used %d%% of your monthly search quota. Consider upgrading your plan.', 'searchjet'), round(($search_used / $search_limit) * 100)),
                 'action' => [
@@ -2396,7 +2536,7 @@ class EnhancedSettingsPage {
         if ($searches_today > 50) {
             $guidance_items[] = [
                 'type' => 'success',
-                'icon' => '📈',
+                'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>',
                 'title' => __('Great Search Activity!', 'searchjet'),
                 'message' => sprintf(__('Your site had %d searches today. Users are actively engaging with your search.', 'searchjet'), $searches_today),
                 'action' => [
@@ -2410,7 +2550,7 @@ class EnhancedSettingsPage {
         if ($indexed_count > 0 && $searches_today < 5) {
             $guidance_items[] = [
                 'type' => 'info',
-                'icon' => '💡',
+                'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6L12 18l-3.7-3C6.3 13.7 5 11.5 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg>',
                 'title' => __('Boost Search Visibility', 'searchjet'),
                 'message' => __('Low search activity detected. Consider adding a prominent search box or promoting search features.', 'searchjet'),
                 'action' => [
@@ -2425,7 +2565,7 @@ class EnhancedSettingsPage {
         if ($plan === 'free' && $search_used > 500) {
             $guidance_items[] = [
                 'type' => 'info',
-                'icon' => '🚀',
+                'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>',
                 'title' => __('Ready to Scale?', 'searchjet'),
                 'message' => __('Your search usage suggests you might benefit from a paid plan with more features and higher limits.', 'searchjet'),
                 'action' => [
@@ -2440,7 +2580,7 @@ class EnhancedSettingsPage {
         if ($last_reindex && (time() - $last_reindex) > (7 * 24 * 60 * 60)) { // 7 days
             $guidance_items[] = [
                 'type' => 'info',
-                'icon' => '🔄',
+                'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
                 'title' => __('Content Refresh Recommended', 'searchjet'),
                 'message' => __('It\'s been a week since your last reindex. Consider refreshing your search index to include recent content.', 'searchjet'),
                 'action' => [
@@ -2455,7 +2595,7 @@ class EnhancedSettingsPage {
         if (empty($guidance_items)) {
             $tips = [
                 [
-                    'icon' => '🎨',
+                    'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
                     'title' => __('Customize Your Search', 'searchjet'),
                     'message' => __('Make your search interface match your brand with custom colors and themes.', 'searchjet'),
                     'action' => [
@@ -2465,7 +2605,7 @@ class EnhancedSettingsPage {
                     ]
                 ],
                 [
-                    'icon' => '📊',
+                    'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>',
                     'title' => __('Monitor Performance', 'searchjet'),
                     'message' => __('Track search queries and user behavior to optimize your content strategy.', 'searchjet'),
                     'action' => [
@@ -2474,7 +2614,7 @@ class EnhancedSettingsPage {
                     ]
                 ],
                 [
-                    'icon' => '⚡',
+                    'icon' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#667eea" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
                     'title' => __('Explore Automations', 'searchjet'),
                     'message' => __('Set up automated workflows to optimize search performance and user experience.', 'searchjet'),
                     'action' => [
@@ -2490,7 +2630,7 @@ class EnhancedSettingsPage {
         
         if (!empty($guidance_items)): ?>
             <div class="searchjet-guidance-section">
-                <h3><?php _e('💡 Recommendations', 'searchjet'); ?></h3>
+                <h3><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:6px;"><path d="M12 2a7 7 0 0 1 7 7c0 2.5-1.3 4.7-3.3 6L12 18l-3.7-3C6.3 13.7 5 11.5 5 9a7 7 0 0 1 7-7z"/><line x1="9" y1="21" x2="15" y2="21"/></svg> <?php _e('Recommendations', 'searchjet'); ?></h3>
                 <div class="searchjet-guidance-grid">
                     <?php foreach ($guidance_items as $item): ?>
                         <div class="searchjet-guidance-card searchjet-guidance-<?php echo esc_attr($item['type']); ?>">
