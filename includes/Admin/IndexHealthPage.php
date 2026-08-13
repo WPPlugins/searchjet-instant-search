@@ -18,20 +18,8 @@ class IndexHealthPage {
     const NONCE_KEY = 'searchjet_index_health_nonce';
 
     public static function init() {
-        add_action('admin_menu', [self::class, 'register_menu']);
         add_action('admin_enqueue_scripts', [self::class, 'enqueue_scripts']);
         add_action('wp_ajax_searchjet_run_index_health', [self::class, 'ajax_run_health']);
-    }
-
-    public static function register_menu() {
-        add_submenu_page(
-            'searchjet-instant-search',
-            __('Index Health', 'searchjet-instant-search'),
-            __('Index Health', 'searchjet-instant-search'),
-            'manage_options',
-            self::MENU_SLUG,
-            [self::class, 'render_page']
-        );
     }
 
     public static function enqueue_scripts($hook) {
@@ -43,7 +31,7 @@ class IndexHealthPage {
             'searchjet-admin-tailwind',
             SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
             [],
-            '1.0.0'
+            SEARCHJET_VERSION
         );
 
         wp_enqueue_style(
@@ -64,6 +52,7 @@ class IndexHealthPage {
         wp_localize_script('searchjet-index-health', 'searchjetIndexHealth', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce(self::NONCE_KEY),
+            'imgUrl' => SEARCHJET_PLUGIN_URL . 'assets/img/',
             'strings' => [
                 'running' => __('Running diagnostics...', 'searchjet-instant-search'),
                 'success' => __('All checks passed!', 'searchjet-instant-search'),
@@ -79,113 +68,100 @@ class IndexHealthPage {
 
         $nonce = wp_create_nonce(self::NONCE_KEY);
         ?>
-        <div class="sj-health-wrapper">
-            <div class="sj-header-wrapper">
-                <div class="sj-header-bg"></div>
-                <div class="sj-header-glow"></div>
-                <div class="sj-header-content">
-                    <div class="sj-badge-wrapper">
-                        <span class="sj-badge-icon">
-                            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                        </span>
-                        <span class="sj-badge-text"><?php _e('Diagnostics', 'searchjet-instant-search'); ?></span>
+        <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+            <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
+                <div class="max-w-6xl mx-auto flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl text-white mb-1"><?php _e('Index Health', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php _e('Monitor index status, check API connectivity, and diagnose synchronization issues.', 'searchjet-instant-search'); ?></p>
                     </div>
-                    <h1 class="sj-header-title"><?php _e('Index Health', 'searchjet-instant-search'); ?></h1>
-                    <p class="sj-header-description"><?php _e('Monitor index status, check API connectivity, and diagnose synchronization issues.', 'searchjet-instant-search'); ?></p>
-                </div>
-                <div class="sj-header-status">
-                    <div class="sj-status-indicator">
-                        <span class="sj-status-dot"></span>
-                        <span class="sj-status-text"><?php _e('Ready', 'searchjet-instant-search'); ?></span>
+                    <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg">
+                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <strong class="text-sm text-[#152A53]"><?php _e('Ready', 'searchjet-instant-search'); ?></strong>
                     </div>
                 </div>
             </div>
 
-            <div class="sj-main-container">
-                <div class="sj-content-grid">
-                    <div class="sj-main-column">
-                        <div class="sj-card">
-                            <div class="sj-card-header">
-                                <div class="sj-card-icon sj-icon-indigo">
-                                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
-                                </div>
-                                <div class="sj-card-title-group">
-                                    <h3><?php _e('Health Checks', 'searchjet-instant-search'); ?></h3>
-                                    <p><?php _e('Run diagnostics to verify index status', 'searchjet-instant-search'); ?></p>
-                                </div>
-                            </div>
-                            <div class="sj-card-body">
-                                <button id="run-diagnostics-btn" class="sj-btn-primary sj-btn-lg">
-                                    <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                    <?php _e('Run Diagnostics', 'searchjet-instant-search'); ?>
-                                </button>
-                            </div>
-                        </div>
+            <div class="searchjet-content max-w-6xl mx-auto">
 
-                        <div id="health-loading" class="sj-card sj-loading-card hidden">
-                            <div class="sj-loading-content">
-                                <div class="sj-spinner">
-                                    <svg viewBox="0 0 50 50">
-                                        <circle cx="25" cy="25" r="20" fill="none" stroke-width="4"></circle>
-                                    </svg>
-                                </div>
-                                <h3><?php _e('Running Diagnostics...', 'searchjet-instant-search'); ?></h3>
-                                <p><?php _e('Checking API connectivity, document counts, and indexing status.', 'searchjet-instant-search'); ?></p>
-                                <div class="sj-progress-bar">
-                                    <div class="sj-progress-fill"></div>
-                                </div>
-                            </div>
-                        </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-indexing')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Indexing', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-bulk-reindex')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Bulk Re-Index', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-index-settings')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-sliders-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Index Settings', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-task-history')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-clock-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Task History', 'searchjet-instant-search'); ?>
+                    </a>
+                </div>
 
-                        <div id="health-results" class="sj-results-grid hidden">
-                        </div>
+                <div class="searchjet-card">
+                    <h2>
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/health-clipboard-indigo.svg'); ?>" alt="" width="20" height="20" style="display:block;flex-shrink:0;">
+                        <?php _e('Health Checks', 'searchjet-instant-search'); ?>
+                    </h2>
+                    <p class="description" style="margin-top:-12px;margin-bottom:24px;"><?php _e('Run diagnostics to verify index status', 'searchjet-instant-search'); ?></p>
+                    <button id="run-diagnostics-btn" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-white.svg'); ?>" alt="" width="20" height="20" style="display:block;margin-right:6px;">
+                        <?php _e('Run Diagnostics', 'searchjet-instant-search'); ?>
+                    </button>
+                </div>
 
-                        <div id="health-empty" class="sj-card sj-empty-card">
-                            <div class="sj-empty-icon">
-                                <svg width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                            </div>
-                            <h4><?php _e('Ready to Scan', 'searchjet-instant-search'); ?></h4>
-                            <p><?php _e('Click "Run Diagnostics" to check your index health and identify any issues.', 'searchjet-instant-search'); ?></p>
+                <div id="health-loading" class="searchjet-card hidden" style="text-align:center;">
+                    <div style="display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px 0;">
+                        <div class="searchjet-spinner">
+                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/health-spinner.svg'); ?>" alt="">
+                        </div>
+                        <div>
+                            <h3 style="font-size:20px;font-weight:700;color:#212529;margin:0 0 8px;"><?php _e('Running Diagnostics...', 'searchjet-instant-search'); ?></h3>
+                            <p style="font-size:14px;color:#6c757d;margin:0;"><?php _e('Checking API connectivity, document counts, and indexing status.', 'searchjet-instant-search'); ?></p>
+                        </div>
+                        <div class="searchjet-progress" style="width:100%;max-width:300px;">
+                            <div class="searchjet-progress-bar" style="width:70%;"></div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="sj-sidebar">
-                        <div class="sj-card">
-                            <div class="sj-card-header sj-header-compact">
-                                <div class="sj-card-icon sj-icon-green">
-                                    <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-                                </div>
-                                <div class="sj-card-title-group">
-                                    <h3><?php _e('Quick Status', 'searchjet-instant-search'); ?></h3>
-                                </div>
-                            </div>
-                            <div class="sj-card-body">
-                                <div class="sj-quick-stats">
-                                    <div class="sj-quick-stat">
-                                        <span class="sj-quick-stat-label"><?php _e('API Status', 'searchjet-instant-search'); ?></span>
-                                        <span class="sj-quick-stat-value sj-status-ok"><?php _e('Connected', 'searchjet-instant-search'); ?></span>
-                                    </div>
-                                    <div class="sj-quick-stat">
-                                        <span class="sj-quick-stat-label"><?php _e('Last Scan', 'searchjet-instant-search'); ?></span>
-                                        <span class="sj-quick-stat-value"><?php _e('Never', 'searchjet-instant-search'); ?></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <div id="health-results" class="hidden">
+                </div>
 
-                        <div class="sj-card sj-card-tip">
-                            <div class="sj-card-body sj-body-dark">
-                                <div class="sj-tip-icon">
-                                    <svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-                                </div>
-                                <h4><?php _e('Optimization Tip', 'searchjet-instant-search'); ?></h4>
-                                <p><?php _e('Run diagnostics regularly to ensure your search index stays in sync with your content.', 'searchjet-instant-search'); ?></p>
-                                <a href="<?php echo admin_url('admin.php?page=searchjet-bulk-reindex'); ?>" class="sj-docs-link">
-                                    <?php _e('Sync Settings', 'searchjet-instant-search'); ?>
-                                    <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-                                </a>
-                            </div>
+                <div id="health-empty" class="searchjet-card" style="text-align:center;border:2px dashed #e9ecef;background:#f8f9fa;">
+                    <div style="padding:40px 24px;">
+                        <div class="searchjet-tip-icon" style="width:80px;height:80px;margin:0 auto 20px;">
+                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/health-shield-indigo.svg'); ?>" alt="" width="48" height="48" style="display:block;">
                         </div>
+                        <h4 style="font-size:18px;font-weight:700;color:#495057;margin:0 0 8px;"><?php _e('Ready to Scan', 'searchjet-instant-search'); ?></h4>
+                        <p style="font-size:14px;color:#6c757d;margin:0;"><?php _e('Click "Run Diagnostics" to check your index health and identify any issues.', 'searchjet-instant-search'); ?></p>
+                    </div>
+                </div>
+
+                <div class="searchjet-grid searchjet-grid-3">
+                    <div class="searchjet-stat-card">
+                        <div class="searchjet-stat-number" style="font-size:24px;line-height:1.3;color:#28a745;"><?php _e('Connected', 'searchjet-instant-search'); ?></div>
+                        <div class="searchjet-stat-label"><?php _e('API Status', 'searchjet-instant-search'); ?></div>
+                    </div>
+                    <div class="searchjet-stat-card">
+                        <div class="searchjet-stat-number" style="font-size:24px;line-height:1.3;"><?php _e('Never', 'searchjet-instant-search'); ?></div>
+                        <div class="searchjet-stat-label"><?php _e('Last Scan', 'searchjet-instant-search'); ?></div>
+                    </div>
+                    <div class="searchjet-stat-card" style="text-align:left;">
+                        <div class="searchjet-tip-icon">
+                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-lightbulb-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
+                        </div>
+                        <div style="font-size:15px;font-weight:600;color:#212529;margin-bottom:6px;"><?php _e('Optimization Tip', 'searchjet-instant-search'); ?></div>
+                        <p class="description" style="margin:0 0 12px;"><?php _e('Run diagnostics regularly to ensure your search index stays in sync with your content.', 'searchjet-instant-search'); ?></p>
+                        <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-bulk-reindex')); ?>" class="searchjet-btn searchjet-btn-secondary searchjet-btn-sm" style="justify-content:center;">
+                            <?php _e('Sync Settings', 'searchjet-instant-search'); ?>
+                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/health-chevron-right-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-left:6px;">
+                        </a>
                     </div>
                 </div>
             </div>
@@ -217,15 +193,14 @@ class IndexHealthPage {
         }
 
         // 2. Document Count
-        $wp_posts = wp_count_posts();
-        $wp_total = $wp_posts->publish ?? 0;
+        $wp_total = self::count_indexable_documents();
         $diff = abs($wp_total - $indexed_docs);
         $doc_status = $diff <= 5 ? 'success' : ($diff <= 20 ? 'warning' : 'error');
         $checks[] = [
             'title' => __('Document Count', 'searchjet-instant-search'),
             'status' => $doc_status,
             'message' => sprintf(
-                __('Indexed: %d, Published: %d (diff: %d)', 'searchjet-instant-search'),
+                __('Indexed: %d, Expected: %d (diff: %d)', 'searchjet-instant-search'),
                 $indexed_docs,
                 $wp_total,
                 $diff
@@ -289,5 +264,53 @@ class IndexHealthPage {
         ];
 
         wp_send_json_success(['checks' => $checks]);
+    }
+
+    /**
+     * Count the number of indexable documents in WordPress.
+     *
+     * Mirrors the criteria used by the Reindexer so the health check compares
+     * the index against an accurate expected count (all indexable post types
+     * across all indexable statuses, not just published "post" entries).
+     *
+     * @return int Expected number of indexed documents.
+     */
+    private static function count_indexable_documents() {
+        global $wpdb;
+
+        $indexable_types = apply_filters(
+            'searchjet_indexable_post_types',
+            get_post_types(['show_ui' => true], 'names')
+        );
+
+        $include_attachments = (bool) get_option('searchjet_index_attachments', false);
+        if (!$include_attachments && isset($indexable_types['attachment'])) {
+            unset($indexable_types['attachment']);
+        }
+
+        $excluded_types = array_filter(array_map('trim', explode(',', (string) get_option('searchjet_exclude_post_types', ''))));
+        $indexable_types = array_values(array_diff($indexable_types, $excluded_types));
+
+        $indexable_statuses = apply_filters(
+            'searchjet_indexable_post_statuses',
+            array_filter(array_map('trim', explode(',', get_option('searchjet_include_status', 'publish'))))
+        );
+        if (empty($indexable_statuses)) {
+            $indexable_statuses = ['publish'];
+        }
+
+        if (empty($indexable_types)) {
+            return 0;
+        }
+
+        $type_placeholders = implode(',', array_fill(0, count($indexable_types), '%s'));
+        $status_placeholders = implode(',', array_fill(0, count($indexable_statuses), '%s'));
+
+        $sql = $wpdb->prepare(
+            "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders})",
+            array_merge(array_values($indexable_types), array_values($indexable_statuses))
+        );
+
+        return (int) $wpdb->get_var($sql);
     }
 }

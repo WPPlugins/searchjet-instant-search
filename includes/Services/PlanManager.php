@@ -25,7 +25,11 @@ class PlanManager {
 	 * @return array|null Client info or null if unavailable.
 	 */
 	public static function get_client_info( $force_refresh = false ) {
-		return SearchJetRemoteClient::fetchClientInfo( null, $force_refresh );
+		$info = SearchJetRemoteClient::fetchClientInfo( null, $force_refresh );
+		if ( $info === null ) {
+			$info = get_option( 'searchjet_client_info', null );
+		}
+		return $info;
 	}
 
 	/**
@@ -49,12 +53,28 @@ class PlanManager {
 	public static function get_plan_limits() {
 		$client_info = self::get_client_info();
 
-		if ( ! $client_info || ! isset( $client_info['plan_limits'] ) ) {
-			// Fallback to free plan defaults if backend unavailable.
-			return self::get_free_plan_defaults();
+		if ( $client_info && isset( $client_info['plan_limits'] ) ) {
+			return $client_info['plan_limits'];
 		}
 
-		return $client_info['plan_limits'];
+		// Fallback: limits may be in usage_limits (current API shape)
+		if ( $client_info && isset( $client_info['usage_limits'] ) ) {
+			$limits = $client_info['usage_limits'];
+			// Extract only the limit keys (not usage counters)
+			$limit_keys = [ 'search_queries_per_month', 'max_indexed_pages', 'reindexing_per_day', 'ai_answers_per_month', 'analytics_retention_days', 'max_api_keys_per_site' ];
+			$plan = [];
+			foreach ( $limit_keys as $key ) {
+				if ( isset( $limits[ $key ] ) ) {
+					$plan[ $key ] = $limits[ $key ];
+				}
+			}
+			// Check if this plan has semantic search
+			$plan['semantic_search'] = $client_info['plan'] === 'pro' || $client_info['plan'] === 'enterprise';
+			return $plan;
+		}
+
+		// Ultimate fallback to free plan defaults if backend unavailable.
+		return self::get_free_plan_defaults();
 	}
 
 	/**
@@ -438,6 +458,51 @@ class PlanManager {
 			delete_transient( $cache_key );
 		}
 		delete_option( 'searchjet_client_info' );
+	}
+
+	/**
+	 * Get effective number of reindexes used today.
+	 *
+	 * The backend's `reindexes_today` counter is used as the source of truth,
+	 * but some backends fail to reset it at midnight (the counter keeps a stale
+	 * value for days), which wrongly exhausts the daily limit. To stay correct,
+	 * the backend count only counts toward today's limit when the last full
+	 * reindex (`last_reindexed`) actually happened today. A local per-day
+	 * counter is kept as a reliable fallback that always resets at UTC midnight.
+	 *
+	 * @return int
+	 */
+	public static function get_reindexes_today() {
+		$limits = get_transient( 'searchjet_usage_limits' ) ?: [];
+		$client_info = get_option( 'searchjet_client_info', [] );
+		if ( empty( $limits ) && ! empty( $client_info['usage_limits'] ) ) {
+			$limits = $client_info['usage_limits'];
+		}
+
+		$api_count = (int) ( $limits['reindexes_today'] ?? 0 );
+		$last_reindexed = (string) ( $limits['last_reindexed'] ?? '' );
+		$today = gmdate( 'Y-m-d' );
+
+		// Only trust the backend counter when the last reindex happened today.
+		if ( $api_count > 0 && substr( $last_reindexed, 0, 10 ) !== $today ) {
+			$api_count = 0;
+		}
+
+		// Local per-day counter, always reset at UTC midnight.
+		$local = get_option( 'searchjet_reindex_daily', array( 'date' => '', 'count' => 0 ) );
+		$local_count = ( (string) ( $local['date'] ?? '' ) === $today ) ? (int) ( $local['count'] ?? 0 ) : 0;
+
+		return max( 0, $api_count, $local_count );
+	}
+
+	/**
+	 * Record that a full reindex was performed today (local per-day counter).
+	 */
+	public static function record_reindex_today() {
+		$today = gmdate( 'Y-m-d' );
+		$local = get_option( 'searchjet_reindex_daily', array( 'date' => '', 'count' => 0 ) );
+		$local_count = ( (string) ( $local['date'] ?? '' ) === $today ) ? (int) ( $local['count'] ?? 0 ) : 0;
+		update_option( 'searchjet_reindex_daily', array( 'date' => $today, 'count' => $local_count + 1 ), false );
 	}
 
 	/**

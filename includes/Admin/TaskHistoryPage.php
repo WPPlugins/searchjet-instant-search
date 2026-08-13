@@ -17,21 +17,9 @@ class TaskHistoryPage {
     const NONCE_KEY = 'searchjet_task_history_nonce';
 
     public static function init() {
-        add_action('admin_menu', [self::class, 'register_menu']);
         add_action('admin_enqueue_scripts', [self::class, 'enqueue_scripts']);
         add_action('wp_ajax_searchjet_get_task_history', [self::class, 'ajax_get_history']);
         add_action('wp_ajax_searchjet_cleanup_task_history', [self::class, 'ajax_cleanup']);
-    }
-
-    public static function register_menu() {
-        add_submenu_page(
-            'searchjet-instant-search',
-            __('Task History', 'searchjet-instant-search'),
-            __('Task History', 'searchjet-instant-search'),
-            'manage_options',
-            self::MENU_SLUG,
-            [self::class, 'render_page']
-        );
     }
 
     public static function enqueue_scripts($hook) {
@@ -50,6 +38,7 @@ class TaskHistoryPage {
         wp_localize_script('searchjet-task-history', 'searchjetTaskHistory', [
             'ajaxUrl' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce(self::NONCE_KEY),
+            'imgUrl' => SEARCHJET_PLUGIN_URL . 'assets/img/',
             'strings' => [
                 'loading' => __('Loading tasks...', 'searchjet-instant-search'),
                 'noTasks' => __('No tasks found', 'searchjet-instant-search'),
@@ -63,13 +52,6 @@ class TaskHistoryPage {
             'searchjet-admin-tailwind',
             SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
             [],
-            '1.0.0'
-        );
-
-        wp_enqueue_style(
-            'searchjet-medium-features',
-            SEARCHJET_PLUGIN_URL . 'assets/css/admin-medium-features.css',
-            [],
             SEARCHJET_VERSION
         );
 
@@ -77,7 +59,7 @@ class TaskHistoryPage {
             'searchjet-task-history',
             SEARCHJET_PLUGIN_URL . 'assets/css/task-history.css',
             [],
-            '1.0.0'
+            SEARCHJET_VERSION
         );
     }
 
@@ -86,114 +68,131 @@ class TaskHistoryPage {
             wp_die(__('Insufficient permissions', 'searchjet-instant-search'));
         }
         ?>
-        <div class="searchjet-task-history-wrapper">
-            <!-- Header -->
-            <div class="searchjet-task-header">
-                <div class="sj-task-header-inner">
-                    <div class="sj-badge-task"><?php _e('Activity Log', 'searchjet-instant-search'); ?></div>
-                    <h1><?php _e('Task History', 'searchjet-instant-search'); ?></h1>
-                    <p><?php _e('Monitor background operations and track the status of indexing tasks.', 'searchjet-instant-search'); ?></p>
+        <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+            <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
+                <div class="max-w-6xl mx-auto flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl text-white mb-1"><?php _e('Task History', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php _e('Monitor background operations and track the status of indexing tasks.', 'searchjet-instant-search'); ?></p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg">
+                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <strong class="text-sm text-[#152A53]"><?php _e('Live', 'searchjet-instant-search'); ?></strong>
+                    </div>
                 </div>
             </div>
 
-            <div class="searchjet-task-main">
-                <div class="searchjet-task-grid animate-fade-in">
-                    <!-- Content Area -->
-                    <div class="sj-task-content-area">
-                        <!-- Stats Grid -->
-                        <div id="searchjet-task-stats" class="sj-task-stats-grid mb-8">
-                            <div class="sj-task-stat-card">
-                                <span class="sj-w-stat-label"><?php _e('Total Tasks', 'searchjet-instant-search'); ?></span>
-                                <div class="sj-w-stat-value">—</div>
+            <div class="searchjet-content max-w-6xl mx-auto">
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-automations')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/agents-activity-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Automations', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-agents')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-user-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('AI Agents', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-analytics')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-chart-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Analytics', 'searchjet-instant-search'); ?>
+                    </a>
+                </div>
+
+                <!-- Stats Grid -->
+                <div id="searchjet-task-stats" class="searchjet-grid searchjet-grid-4 mb-8">
+                    <div class="searchjet-stat-card">
+                        <div class="searchjet-stat-number">—</div>
+                        <div class="searchjet-stat-label"><?php _e('Total Tasks', 'searchjet-instant-search'); ?></div>
+                    </div>
+                    <div class="searchjet-stat-card">
+                        <div class="searchjet-stat-number" style="color:#28a745;">—</div>
+                        <div class="searchjet-stat-label"><?php _e('Success Rate', 'searchjet-instant-search'); ?></div>
+                    </div>
+                    <div class="searchjet-stat-card">
+                        <div class="searchjet-stat-number" style="color:#667eea;">—</div>
+                        <div class="searchjet-stat-label"><?php _e('Active Tasks', 'searchjet-instant-search'); ?></div>
+                    </div>
+                    <div class="searchjet-stat-card">
+                        <div class="searchjet-stat-number" style="color:#dc3545;">—</div>
+                        <div class="searchjet-stat-label"><?php _e('Failed Tasks', 'searchjet-instant-search'); ?></div>
+                    </div>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="searchjet-card" style="margin-bottom:16px;">
+                    <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between;">
+                        <div style="display:flex;flex-wrap:wrap;gap:16px;">
+                            <div class="searchjet-form-group" style="margin:0;">
+                                <label><?php _e('Status', 'searchjet-instant-search'); ?></label>
+                                <select id="status-filter" class="searchjet-select" style="min-width:180px;">
+                                    <option value=""><?php _e('All Statuses', 'searchjet-instant-search'); ?></option>
+                                    <option value="completed"><?php _e('Completed', 'searchjet-instant-search'); ?></option>
+                                    <option value="pending"><?php _e('Pending', 'searchjet-instant-search'); ?></option>
+                                    <option value="processing"><?php _e('Processing', 'searchjet-instant-search'); ?></option>
+                                    <option value="failed"><?php _e('Failed', 'searchjet-instant-search'); ?></option>
+                                    <option value="canceled"><?php _e('Canceled', 'searchjet-instant-search'); ?></option>
+                                </select>
                             </div>
-                            <div class="sj-task-stat-card">
-                                <span class="sj-w-stat-label"><?php _e('Success Rate', 'searchjet-instant-search'); ?></span>
-                                <div class="sj-w-stat-value text-emerald-500">—</div>
-                            </div>
-                            <div class="sj-task-stat-card">
-                                <span class="sj-w-stat-label"><?php _e('Active Tasks', 'searchjet-instant-search'); ?></span>
-                                <div class="sj-w-stat-value text-blue-500">—</div>
-                            </div>
-                            <div class="sj-task-stat-card">
-                                <span class="sj-w-stat-label"><?php _e('Failed Tasks', 'searchjet-instant-search'); ?></span>
-                                <div class="sj-w-stat-value text-rose-500">—</div>
+                            <div class="searchjet-form-group" style="margin:0;">
+                                <label><?php _e('Task Type', 'searchjet-instant-search'); ?></label>
+                                <select id="type-filter" class="searchjet-select" style="min-width:180px;">
+                                    <option value=""><?php _e('All Types', 'searchjet-instant-search'); ?></option>
+                                    <option value="reindex"><?php _e('Reindex', 'searchjet-instant-search'); ?></option>
+                                    <option value="update"><?php _e('Update', 'searchjet-instant-search'); ?></option>
+                                    <option value="delete"><?php _e('Delete', 'searchjet-instant-search'); ?></option>
+                                    <option value="settings"><?php _e('Settings', 'searchjet-instant-search'); ?></option>
+                                </select>
                             </div>
                         </div>
-
-                        <!-- Filter Bar -->
-                        <div class="sj-card-v3 mb-6">
-                            <div class="p-6 flex flex-wrap gap-4 items-end justify-between">
-                                <div class="flex flex-wrap gap-4">
-                                    <div class="sj-input-group mb-0">
-                                        <label class="sj-filter-label"><?php _e('Status', 'searchjet-instant-search'); ?></label>
-                                        <select id="status-filter" class="sj-select-v3">
-                                            <option value=""><?php _e('All Statuses', 'searchjet-instant-search'); ?></option>
-                                            <option value="completed"><?php _e('Completed', 'searchjet-instant-search'); ?></option>
-                                            <option value="pending"><?php _e('Pending', 'searchjet-instant-search'); ?></option>
-                                            <option value="processing"><?php _e('Processing', 'searchjet-instant-search'); ?></option>
-                                            <option value="failed"><?php _e('Failed', 'searchjet-instant-search'); ?></option>
-                                            <option value="canceled"><?php _e('Canceled', 'searchjet-instant-search'); ?></option>
-                                        </select>
-                                    </div>
-                                    <div class="sj-input-group mb-0">
-                                        <label class="sj-filter-label"><?php _e('Task Type', 'searchjet-instant-search'); ?></label>
-                                        <select id="type-filter" class="sj-select-v3">
-                                            <option value=""><?php _e('All Types', 'searchjet-instant-search'); ?></option>
-                                            <option value="reindex"><?php _e('Reindex', 'searchjet-instant-search'); ?></option>
-                                            <option value="update"><?php _e('Update', 'searchjet-instant-search'); ?></option>
-                                            <option value="delete"><?php _e('Delete', 'searchjet-instant-search'); ?></option>
-                                            <option value="settings"><?php _e('Settings', 'searchjet-instant-search'); ?></option>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="flex gap-2">
-                                    <button id="refresh-btn" class="sj-btn-secondary-v3">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                                        <span><?php _e('Refresh', 'searchjet-instant-search'); ?></span>
-                                    </button>
-                                    <button id="cleanup-btn" class="sj-btn-danger-v3">
-                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                                        <span><?php _e('Clear Old Tasks', 'searchjet-instant-search'); ?></span>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Task Table Card -->
-                        <div class="sj-card-v3 overflow-hidden">
-                            <div id="task-loading" class="p-20 text-center">
-                                <div class="sj-w-spinner mb-4 mx-auto"></div>
-                                <div class="sj-loading-text"><?php _e('Loading tasks...', 'searchjet-instant-search'); ?></div>
-                            </div>
-                            
-                            <div id="task-content" class="hidden">
-                                <table class="sj-task-table">
-                                    <thead>
-                                        <tr>
-                                            <th><?php _e('Task ID', 'searchjet-instant-search'); ?></th>
-                                            <th><?php _e('Type', 'searchjet-instant-search'); ?></th>
-                                            <th><?php _e('Status', 'searchjet-instant-search'); ?></th>
-                                            <th><?php _e('Created', 'searchjet-instant-search'); ?></th>
-                                            <th><?php _e('Duration', 'searchjet-instant-search'); ?></th>
-                                            <th><?php _e('Details', 'searchjet-instant-search'); ?></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="task-tbody">
-                                        <!-- Populated via JS -->
-                                    </tbody>
-                                </table>
-                            </div>
-
-                            <div id="no-tasks" class="hidden p-20 text-center">
-                                <div class="sj-empty-icon">📋</div>
-                                <h3 class="sj-empty-title"><?php _e('No Tasks Found', 'searchjet-instant-search'); ?></h3>
-                                <p class="sj-empty-description"><?php _e('No tasks match the selected filters.', 'searchjet-instant-search'); ?></p>
-                            </div>
-                            
-                            <!-- Inline notification container -->
-                            <div id="task-notification" class="sj-task-notification hidden"></div>
+                        <div style="display:flex;gap:8px;">
+                            <button id="refresh-btn" class="searchjet-btn searchjet-btn-secondary" type="button">
+                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;">
+                                <span><?php _e('Refresh', 'searchjet-instant-search'); ?></span>
+                            </button>
+                            <button id="cleanup-btn" class="searchjet-btn searchjet-btn-danger" type="button">
+                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/task-trash-white.svg'); ?>" alt="" width="14" height="14" style="display:block;">
+                                <span><?php _e('Clear Old Tasks', 'searchjet-instant-search'); ?></span>
+                            </button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Task Table Card -->
+                <div class="searchjet-card" style="padding:0;overflow:hidden;">
+                    <div id="task-loading" style="text-align:center;padding:60px 24px;">
+                        <div class="sj-w-spinner" style="margin:0 auto 16px;"></div>
+                        <div class="sj-loading-text"><?php _e('Loading tasks...', 'searchjet-instant-search'); ?></div>
+                    </div>
+
+                    <div id="task-content" class="hidden">
+                        <table class="sj-task-table">
+                            <thead>
+                                <tr>
+                                    <th><?php _e('Task ID', 'searchjet-instant-search'); ?></th>
+                                    <th><?php _e('Type', 'searchjet-instant-search'); ?></th>
+                                    <th><?php _e('Status', 'searchjet-instant-search'); ?></th>
+                                    <th><?php _e('Created', 'searchjet-instant-search'); ?></th>
+                                    <th><?php _e('Duration', 'searchjet-instant-search'); ?></th>
+                                    <th><?php _e('Details', 'searchjet-instant-search'); ?></th>
+                                </tr>
+                            </thead>
+                            <tbody id="task-tbody">
+                                <!-- Populated via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div id="no-tasks" class="hidden" style="text-align:center;padding:60px 24px;">
+                        <div class="sj-empty-icon">
+                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/task-clipboard-gray.svg'); ?>" alt="" width="56" height="56" style="display:block;margin:0 auto;">
+                        </div>
+                        <h3 class="sj-empty-title"><?php _e('No Tasks Found', 'searchjet-instant-search'); ?></h3>
+                        <p class="sj-empty-description"><?php _e('No tasks match the selected filters.', 'searchjet-instant-search'); ?></p>
+                    </div>
+
+                    <!-- Inline notification container -->
+                    <div id="task-notification" class="sj-task-notification hidden"></div>
                 </div>
             </div>
         </div>

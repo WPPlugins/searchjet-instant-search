@@ -1,208 +1,6 @@
-.searchjet-task-history-wrapper {
-    margin: -1px -20px 0 -20px;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background: #f8fafc;
-    min-height: 100vh;
-}
-
-.searchjet-task-header {
-    background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #475569 100%);
-    padding: 48px 40px;
-    color: white;
-    border-bottom: 1px solid rgba(255,255,255,0.1);
-}
-
-.sj-task-header-inner {
-    max-width: 1200px;
-    margin: 0 auto;
-}
-
-.sj-badge-task {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    background: rgba(56, 189, 248, 0.15);
-    color: #7dd3fc;
-    padding: 6px 14px;
-    border-radius: 20px;
-    font-weight: 600;
-    font-size: 11px;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-    letter-spacing: 0.08em;
-    border: 1px solid rgba(56, 189, 248, 0.25);
-}
-
-.sj-badge-task::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    background: #38bdf8;
-    border-radius: 50%;
-    animation: sj-pulse-dot 2s infinite;
-}
-
-@keyframes sj-pulse-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-}
-
-.searchjet-task-header h1 {
-    font-size: 36px;
-    margin: 0 0 12px;
-    font-weight: 800;
-    color: white !important;
-    letter-spacing: -0.02em;
-}
-
-.searchjet-task-header p {
-    font-size: 17px;
-    opacity: 0.75;
-    max-width: 700px;
-    line-height: 1.6;
-    color: white !important;
-    margin: 0;
-}
-
-.searchjet-task-main {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 32px 24px 60px;
-}
-
-.searchjet-task-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 28px;
-}
-
-/* Stats Grid */
-.sj-task-stats-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-}
-
-.sj-task-stat-card {
-    background: white;
-    padding: 24px 20px;
-    border-radius: 16px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: all 0.2s ease;
-}
-
-.sj-task-stat-card:hover {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    transform: translateY(-2px);
-}
-
-.sj-w-stat-label {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    color: #94a3b8;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-bottom: 10px;
-}
-
-.sj-w-stat-value {
-    font-size: 32px;
-    font-weight: 700;
-    color: #1e293b;
-    line-height: 1;
-}
-
-/* Cards */
-.sj-card-v3 {
-    background: white;
-    border-radius: 16px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-/* Filter Controls */
-.sj-filter-label {
-    display: block;
-    font-size: 11px;
-    font-weight: 600;
-    color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    margin-bottom: 8px;
-}
-
-.sj-select-v3 {
-    background: white;
-    border: 1px solid #e2e8f0;
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-size: 13px;
-    font-weight: 500;
-    color: #334155;
-    min-width: 180px;
-    transition: all 0.15s ease;
-    cursor: pointer;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 12px center;
-    padding-right: 36px;
-}
-
-.sj-select-v3:hover {
-    border-color: #cbd5e1;
-}
-
-.sj-select-v3:focus {
-    border-color: #3b82f6;
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
-}
-
-/* Buttons */
-.sj-btn-secondary-v3,
-.sj-btn-danger-v3 {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-weight: 600;
-    font-size: 13px;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    border: none;
-    line-height: 1;
-}
-
-.sj-btn-secondary-v3 {
-    background: #f1f5f9;
-    color: #475569;
-    border: 1px solid #e2e8f0;
-}
-
-.sj-btn-secondary-v3:hover {
-    background: #e2e8f0;
-    color: #1e293b;
-}
-
-.sj-btn-danger-v3 {
-    background: #fef2f2;
-    color: #dc2626;
-    border: 1px solid #fecaca;
-}
-
-.sj-btn-danger-v3:hover {
-    background: #fee2e2;
-    color: #b91c1c;
-}
-
-.sj-btn-loading {
-    opacity: 0.7;
-    pointer-events: none;
-}
+/* Task History - compact companion
+   Styles only the JS-injected / JS-toggled classes.
+   Static layout uses the shared design system (admin-style-enhanced + tailwind). */
 
 /* Table */
 .sj-task-table {
@@ -234,7 +32,7 @@
     border-bottom: none;
 }
 
-.sj-task-table tr:hover td {
+.sj-task-table tbody tr:hover td {
     background: #f8fafc;
 }
 
@@ -361,7 +159,7 @@
     color: #7c3aed;
 }
 
-/* Error Box */
+/* Error Box / Row */
 .sj-task-error-box {
     background: #fef2f2;
     border: 1px solid #fecaca;
@@ -376,7 +174,6 @@
     line-height: 1.5;
 }
 
-/* Error Row */
 .sj-error-row td {
     padding: 0 !important;
     background: #fef2f2 !important;
@@ -493,65 +290,19 @@
     flex-shrink: 0;
 }
 
-/* Animation */
-.animate-fade-in {
-    animation: sjFadeIn 0.5s ease forwards;
-}
-
-@keyframes sjFadeIn {
-    from { opacity: 0; transform: translateY(16px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-/* Layout */
-.sj-task-content-area {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-}
-
-.sj-input-group {
-    margin-bottom: 0;
+/* Button loading state (JS toggles on cleanup button) */
+.sj-btn-loading {
+    opacity: 0.7;
+    pointer-events: none;
 }
 
 .hidden {
     display: none !important;
 }
 
-/* Responsive */
-@media (max-width: 1024px) {
-    .sj-task-stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
 @media (max-width: 768px) {
-    .searchjet-task-header {
-        padding: 32px 20px;
-    }
-
-    .searchjet-task-header h1 {
-        font-size: 28px;
-    }
-
-    .searchjet-task-header p {
-        font-size: 15px;
-    }
-
-    .sj-task-stats-grid {
-        grid-template-columns: 1fr;
-    }
-
     .sj-task-table {
         display: block;
         overflow-x: auto;
-    }
-
-    .sj-card-v3 {
-        border-radius: 12px;
-    }
-
-    .sj-select-v3 {
-        min-width: 160px;
     }
 }

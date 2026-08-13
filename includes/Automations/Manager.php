@@ -112,7 +112,7 @@ final class Manager
     {
         // Master toggle
         register_setting(
-            'searchjet_settings',
+            'searchjet_automations',
             self::OPTION_ENABLED,
             [
                 'type'              => 'boolean',
@@ -124,7 +124,7 @@ final class Manager
 
         // Webhook URL & Secret used by Automations\Webhooks
         register_setting(
-            'searchjet_settings',
+            'searchjet_automations',
             self::OPTION_WEBHOOK_URL,
             [
                 'type'              => 'string',
@@ -135,7 +135,7 @@ final class Manager
         );
 
         register_setting(
-            'searchjet_settings',
+            'searchjet_automations',
             self::OPTION_WEBHOOK_SECRET,
             [
                 'type'              => 'string',
@@ -147,7 +147,7 @@ final class Manager
 
         // Optional filter list of enabled built-ins
         register_setting(
-            'searchjet_settings',
+            'searchjet_automations',
             self::OPTION_FILTERS,
             [
                 'type'              => 'array',
@@ -162,7 +162,7 @@ final class Manager
 
         // Security for REST events
         register_setting(
-            'searchjet_settings',
+            'searchjet_automations',
             self::OPTION_REQUIRE_NONCE,
             [
                 'type'              => 'boolean',

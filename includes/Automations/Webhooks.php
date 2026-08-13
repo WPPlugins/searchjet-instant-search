@@ -86,7 +86,7 @@ class Webhooks
             'timeout' => 12,
         ];
 
-        $resp = wp_remote_post($webhook_url, $args);
+        $resp = wp_safe_remote_post($webhook_url, $args);
         if (is_wp_error($resp)) {
             return [
                 'ok' => false,
@@ -102,7 +102,7 @@ class Webhooks
 
         // One immediate retry on 5xx
         if ($code >= 500) {
-            $resp = wp_remote_post($webhook_url, $args);
+            $resp = wp_safe_remote_post($webhook_url, $args);
             if (!is_wp_error($resp)) {
                 $code = (int) wp_remote_retrieve_response_code($resp);
                 $body = (string) wp_remote_retrieve_body($resp);

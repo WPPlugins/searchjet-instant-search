@@ -299,7 +299,7 @@ h2.searchjet-page-title {
 .searchjet-group-title {
   font-size: var(--searchjet-font-size);
   font-weight: 600;
-  color: var(--searchjet-text-secondary);
+  color: var(--searchjet-text-color);
   padding: var(--searchjet-spacing) var(--searchjet-spacing) calc(var(--searchjet-spacing) / 2) var(--searchjet-spacing);
   margin: 0;
   text-transform: capitalize;
@@ -737,7 +737,7 @@ h2.searchjet-page-title {
 
 .searchjet-page-hit .hit-title a {
   text-decoration: none;
-  color: #1d1d1f;
+  color: var(--searchjet-text-color, #1d1d1f);
 }
 
 .searchjet-page-hit .hit-title a:hover {

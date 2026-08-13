@@ -1,0 +1,9 @@
+{
+    "redefinable-internals": [
+        "session_id",
+        "defined",
+        "class_exists",
+        "constant",
+        "time"
+    ]
+}

@@ -4,7 +4,7 @@ Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 6.8
 Requires PHP: 7.4
-Stable tag: 1.7.1
+Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -63,7 +63,7 @@ Get started with SearchJetEngine's generous free tier that includes 10,000 month
 * Mobile-optimized interface
 * SEO-friendly implementation
 
-🔎 [Live Demo](https://www.searchjetengine.com/vector-search-demo/) | 📘 [Documentation](https://searchjetengine.com/docs/guides/get-started/what-is-searchjet/)
+🔎 [Live Demo](https://searchjetengine.com/vector-search-demo/) | 📘 [Documentation](https://searchjetengine.com/docs/guides/get-started/what-is-searchjet/)
 
 == Privacy ==
 
@@ -133,6 +133,35 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+
+= 2.0.0 =
+* **BREAKING** - Complete admin panel reorganization: new Dashboard, Settings, Search UI, and Indexing pages
+* **BREAKING** - EnhancedSettingsPage gutted (2,992→221 lines; settings registration only, all render methods moved)
+* **BREAKING** - Old SearchUISettingsPage removed (dead code)
+* **NEW** - DashboardPage with System Status Bar, Feature Usage cards, Recent Activity, Search Health, Environment Info
+* **NEW** - SettingsPage with 3-step onboarding wizard for new users and "Connected Successfully!" card for connected users
+* **NEW** - SearchUIPage with theme dropdown, color picker, max results, display toggles with Pro tags, and live preview
+* **NEW** - IndexingPage with reindex button, attributes builder, and sub-navigation
+* **NEW** - Quick Access section on Dashboard with 7 SVG icon cards linking to hidden pages
+* **NEW** - Floating chatbot on all admin pages with 16 FAQ entries, word-score search, and docs fallback
+* **NEW** - Breadcrumb navigation and related links on all hidden sub-pages (Bulk Re-Index, Index Settings, Index Health, Automations, AI Agents, Task History, Documentation)
+* **NEW** - Agent category metadata (configuration, content, analysis, merchandising) in AgentRegistry
+* **FIX** - Broken admin page URLs fixed: replaced remove_submenu_page() with CSS display:none to keep pages accessible
+* **FIX** - Fixed Analytics page missing CSS: added enqueueAssets() to EnhancedSettingsPage
+* **FIX** - Fixed BulkReindexPage scope cards using invalid <label> → <div>, replaced emoji with SVG icons
+* **FIX** - Fixed orphaned submenu parent slugs (searchjet-instant-search → searchjet)
+* **IMPROVEMENT** - Admin menu consolidated: DashboardPage registers all 12 submenu items
+* **IMPROVEMENT** - Setup wizard redesigned with gradient header, progress steps, branded benefit cards, localStorage key transfer
+* **IMPROVEMENT** - Agents page redesigned with status badges, category tags, toggle switches, SVG icons
+* **IMPROVEMENT** - Agent tester with dark-themed JSON textarea, colored result panel, debug badges, copy-to-clipboard
+* **IMPROVEMENT** - Restyled remaining admin pages (Automations, AI Agents, Task History, Documentation, Bulk Re-Index, Index Settings, Index Health) to match the new Dashboard design system
+* **IMPROVEMENT** - Converted all inline SVG and emoji icons to standalone SVG files in assets/img/ across every admin surface (Dashboard, Bulk Re-Index, Index Settings, Index Health, Automations, AI Agents, Task History, Indexing, Settings, Analytics, Search UI, Dashboard Widget)
+* **IMPROVEMENT** - Replaced remaining status glyphs (✓/✕/⚠/📋) and onboarding emoji with SVG icons; added white/checked-state variants for scope cards and primary buttons
+* **IMPROVEMENT** - Converted health-check spinner to standalone SVG with CSS rotation; scope-card icons flip to white when selected via CSS filter
+* **IMPROVEMENT** - Added imgUrl localization to admin scripts (bulk-reindex, index-settings, index-health, task-history, dashboard widget) for dynamic SVG rendering
+* **FIX** - Search UI preview search icon now uses standalone SVG; theme-dynamic page icons kept inline to preserve live primary-color preview
+
 
 = 1.7.1 =
 * **FIX** - Fixed critical bug in BatchDeleteHelper::deleteByPostType() using wrong variable (getApiBaseUrl instead of $type)

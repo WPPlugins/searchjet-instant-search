@@ -5,6 +5,7 @@
         ajaxUrl: searchjetBulkReindex.ajaxUrl,
         nonce: searchjetBulkReindex.nonce,
         strings: searchjetBulkReindex.strings,
+        reindexLimit: searchjetBulkReindex.reindexLimit || null,
         currentTaskUid: null,
         progressInterval: null,
 
@@ -17,6 +18,15 @@
             var self = this;
 
             $('#start-reindex-btn').on('click', function() {
+                // Pre-check daily reindex limit
+                if (self.reindexLimit) {
+                    var used = self.reindexLimit.used || 0;
+                    var max = self.reindexLimit.max || 1;
+                    if (used >= max) {
+                        alert(self.strings.limitReached);
+                        return;
+                    }
+                }
                 if (!confirm(self.strings.confirm)) {
                     return;
                 }
@@ -36,11 +46,7 @@
                 function updateState() {
                     var isChecked = input.prop('checked');
                     
-                    if (isChecked) {
-                        card.addClass('active');
-                    } else {
-                        card.removeClass('active');
-                    }
+                    card.toggleClass('active', isChecked);
 
                     if (select.length) {
                         select.prop('disabled', !isChecked);
@@ -51,11 +57,13 @@
                 }
 
                 input.on('change', updateState);
+
                 card.on('click', function(e) {
-                    if (e.target !== input[0] && e.target.tagName !== 'SELECT' && e.target.tagName !== 'INPUT') {
-                        input.prop('checked', true);
-                        updateState();
-                    }
+                    if ($(e.target).is('select, input, option')) return;
+                    input.prop('checked', true);
+                    scopeOptions.removeClass('active');
+                    card.addClass('active');
+                    updateState();
                 });
 
                 updateState();
@@ -170,24 +178,24 @@
             if (data.status === 'completed') {
                 resultDiv.html(
                     '<div class="sj-result-success">' +
-                    '<svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+                    '<img src="' + searchjetBulkReindex.imgUrl + 'bulk-check-circle-green.svg" alt="" width="24" height="24" style="display:block;margin-right:10px;">' +
                     '<div>' +
                     '<strong>Reindex Completed</strong>' +
                     '<span>' + this.escapeHtml(this.strings.success) + '</span>' +
                     '</div>' +
                     '</div>' +
-                    '<a href="' + window.location.href + '" class="sj-btn-secondary mt-4">' + this.escapeHtml('Start Another Reindex') + '</a>'
+                    '<a href="' + window.location.href + '" class="searchjet-btn searchjet-btn-secondary mt-4">' + this.escapeHtml('Start Another Reindex') + '</a>'
                 );
             } else if (data.status === 'failed') {
                 resultDiv.html(
                     '<div class="sj-result-error">' +
-                    '<svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+                    '<img src="' + searchjetBulkReindex.imgUrl + 'bulk-x-circle-red.svg" alt="" width="24" height="24" style="display:block;margin-right:10px;">' +
                     '<div>' +
                     '<strong>Reindex Failed</strong>' +
                     '<span>' + this.escapeHtml(data.message || this.strings.error) + '</span>' +
                     '</div>' +
                     '</div>' +
-                    '<a href="' + window.location.href + '" class="sj-btn-secondary mt-4">' + this.escapeHtml('Try Again') + '</a>'
+                    '<a href="' + window.location.href + '" class="searchjet-btn searchjet-btn-secondary mt-4">' + this.escapeHtml('Try Again') + '</a>'
                 );
             }
         },
@@ -198,13 +206,13 @@
             
             $('#result-message').removeClass('hidden').show().html(
                 '<div class="sj-result-error">' +
-                '<svg width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>' +
+                '<img src="' + searchjetBulkReindex.imgUrl + 'bulk-x-circle-red.svg" alt="" width="24" height="24" style="display:block;margin-right:10px;">' +
                 '<div>' +
                 '<strong>Error</strong>' +
                 '<span>' + this.escapeHtml(message) + '</span>' +
                 '</div>' +
                 '</div>' +
-                '<a href="' + window.location.href + '" class="sj-btn-secondary mt-4">' + this.escapeHtml('Try Again') + '</a>'
+                '<a href="' + window.location.href + '" class="searchjet-btn searchjet-btn-secondary mt-4">' + this.escapeHtml('Try Again') + '</a>'
             );
         },
 

@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 1.7.1
+ * Version: 2.0.0
  * Author: Maidul
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
@@ -22,16 +22,15 @@
 if (!defined('ABSPATH')) {
     exit;
 }
-
 // Define plugin constants
-define('SEARCHJET_VERSION', '1.7.1');
+define('SEARCHJET_VERSION', '2.0.0');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));
 define('SEARCHJET_API_BASE_URL', 'https://app.searchjetengine.com');
 
 // Autoload classes
-require_once SEARCHJET_PLUGIN_DIR . 'vendor/autoload.php';
+require_once SEARCHJET_PLUGIN_DIR . 'autoload.php';
 
 /**
  * Main SearchJet Plugin Class
@@ -89,6 +88,10 @@ class SearchJet_Plugin {
         // Initialize admin panel
         if (is_admin()) {
             \SearchJet\Admin\EnhancedSettingsPage::init();
+            \SearchJet\Admin\DashboardPage::init();
+            \SearchJet\Admin\SettingsPage::init();
+            \SearchJet\Admin\SearchUIPage::init();
+            \SearchJet\Admin\IndexingPage::init();
         }
     }
     
@@ -147,7 +150,7 @@ class SearchJet_Plugin {
             'searchjet_automations_enabled' => 1,
             'searchjet_zr_threshold' => 5,
             'searchjet_zr_window' => 600,
-            'searchjet_require_event_nonce' => 0,
+            'searchjet_require_event_nonce' => 1,
             'searchjet_ui_options' => [
                 'show_thumbnail' => 1,
                 'show_price' => 1,
@@ -248,28 +251,7 @@ function searchjet_plugin_row_meta($links, $file) {
 }
 add_filter('plugin_row_meta', 'searchjet_plugin_row_meta', 10, 2);
 
-/**
- * AJAX handler for admin dashboard widgets
- */
-function searchjet_ajax_dashboard_stats() {
-    check_ajax_referer('searchjet_admin_nonce', 'nonce');
-    
-    if (!current_user_can('manage_options')) {
-        wp_die(__('Insufficient permissions', 'searchjet-instant-search'));
-    }
-    
-    $stats = [
-        'searches_today' => get_transient('searchjet_searches_today') ?: 0,
-        'indexed_documents' => (function() {
-            delete_transient('searchjet_document_count');
-            return \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount() ?: 0;
-        })(),
-        'connection_status' => !empty(get_option('searchjet_hosted_api_key')) ? 'connected' : 'disconnected',
-    ];
-    
-    wp_send_json_success($stats);
-}
-add_action('wp_ajax_searchjet_dashboard_stats', 'searchjet_ajax_dashboard_stats');
+
 
 /**
  * Add SearchJet to WordPress admin bar
@@ -309,6 +291,13 @@ function searchjet_admin_styles() {
     
     if ($screen && strpos($screen->id, 'searchjet') !== false) {
         wp_enqueue_style(
+            'searchjet-admin-tailwind',
+            SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
+            [],
+            SEARCHJET_VERSION
+        );
+
+        wp_enqueue_style(
             'searchjet-admin-global',
             SEARCHJET_PLUGIN_URL . 'assets/css/admin-style-enhanced.css',
             [],
@@ -339,64 +328,3 @@ function searchjet_register_rest_routes() {
 }
 add_action('rest_api_init', 'searchjet_register_rest_routes');
 
-/**
- * Add custom dashboard widget
- */
-function searchjet_add_dashboard_widget() {
-    if (!current_user_can('manage_options')) {
-        return;
-    }
-    
-    wp_add_dashboard_widget(
-        'searchjet_dashboard_widget',
-        __('SearchJet Overview', 'searchjet-instant-search'),
-        'searchjet_dashboard_widget_content'
-    );
-}
-add_action('wp_dashboard_setup', 'searchjet_add_dashboard_widget');
-
-/**
- * Dashboard widget content
- */
-function searchjet_dashboard_widget_content() {
-    $api_key = get_option('searchjet_hosted_api_key', '');
-    $client_info = get_option('searchjet_client_info', []);
-    delete_transient('searchjet_document_count');
-    $indexed_count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount() ?: 0;
-    
-    ?>
-    <div class="searchjet-dashboard-widget">
-        <?php if (empty($api_key)): ?>
-            <p><?php _e('SearchJet is not configured yet.', 'searchjet-instant-search'); ?></p>
-            <a href="<?php echo admin_url('admin.php?page=searchjet-enhanced'); ?>" class="button button-primary">
-                <?php _e('Configure SearchJet', 'searchjet-instant-search'); ?>
-            </a>
-        <?php else: ?>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-                <div>
-                    <strong><?php echo number_format($indexed_count); ?></strong><br>
-                    <small><?php _e('Indexed Documents', 'searchjet-instant-search'); ?></small>
-                </div>
-                <div>
-                    <strong><?php echo esc_html($client_info['plan'] ?? 'Free'); ?></strong><br>
-                    <small><?php _e('Current Plan', 'searchjet-instant-search'); ?></small>
-                </div>
-            </div>
-            <p>
-                <a href="<?php echo admin_url('admin.php?page=searchjet-enhanced'); ?>"><?php _e('Manage Settings', 'searchjet-instant-search'); ?></a> |
-                <a href="<?php echo admin_url('admin.php?page=searchjet-analytics'); ?>"><?php _e('View Analytics', 'searchjet-instant-search'); ?></a>
-            </p>
-        <?php endif; ?>
-    </div>
-    
-    <style>
-    .searchjet-dashboard-widget {
-        font-size: 13px;
-    }
-    .searchjet-dashboard-widget strong {
-        font-size: 18px;
-        color: #667eea;
-    }
-    </style>
-    <?php
-}

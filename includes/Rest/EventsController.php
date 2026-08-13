@@ -55,7 +55,7 @@ class EventsController
      */
     public static function permission(WP_REST_Request $request): bool
     {
-        $require_nonce = (int) get_option('searchjet_require_event_nonce', 0) === 1;
+        $require_nonce = (int) get_option('searchjet_require_event_nonce', 1) === 1;
         if (!$require_nonce) {
             return true; // public endpoint for anonymous search logging
         }

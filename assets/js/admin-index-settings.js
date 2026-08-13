@@ -42,6 +42,8 @@
                         this.renderSettings();
                         $loading.hide();
                         $content.removeClass('hidden').fadeIn();
+                    } else {
+                        $loading.html('<div class="sj-error-message">' + (response.data || searchjetIndexSettings.strings.error) + '</div>');
                     }
                 },
                 error: () => {
@@ -93,9 +95,7 @@
                     <div class="sj-tag" data-value="${this.escapeHtml(attr)}">
                         <span>${this.escapeHtml(attr)}</span>
                         <span class="sj-tag-remove">
-                            <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                            </svg>
+                            <img src="${searchjetIndexSettings.imgUrl}index-x-gray.svg" alt="" width="12" height="12" style="display:block;">
                         </span>
                     </div>
                 `);
@@ -121,9 +121,7 @@
                 <div class="sj-tag sj-input-mode">
                     <input type="text" class="sj-tag-input" placeholder="Attribute name..." />
                     <span class="sj-tag-add">
-                        <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
-                        </svg>
+                        <img src="${searchjetIndexSettings.imgUrl}index-plus-indigo.svg" alt="" width="12" height="12" style="display:block;">
                     </span>
                 </div>
             `);
@@ -145,9 +143,7 @@
                         <div class="sj-tag" data-value="${this.escapeHtml(val)}">
                             <span>${this.escapeHtml(val)}</span>
                             <span class="sj-tag-remove">
-                                <svg width="12" height="12" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                                </svg>
+                                <img src="${searchjetIndexSettings.imgUrl}index-x-gray.svg" alt="" width="12" height="12" style="display:block;">
                             </span>
                         </div>
                     `);
@@ -186,7 +182,7 @@
             const $btn = $('#searchjet-index-settings-form button[type="submit"]');
             const originalHtml = $btn.html();
 
-            $btn.prop('disabled', true).html('<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="animate-spin"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Saving...');
+            $btn.prop('disabled', true).html('<img src="' + searchjetIndexSettings.imgUrl + 'bulk-refresh-white.svg" alt="" width="18" height="18" style="display:inline-block;vertical-align:middle;margin-right:6px;" class="animate-spin"> Saving...');
 
             $.ajax({
                 url: searchjetIndexSettings.ajaxUrl,
@@ -195,10 +191,10 @@
                 success: (response) => {
                     if (response.success) {
                         $('#last-saved').text('Saved at ' + new Date().toLocaleTimeString());
-                        $btn.html('<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Saved!').removeClass('sj-btn-primary').addClass('sj-btn-success');
+                        $btn.html('<img src="' + searchjetIndexSettings.imgUrl + 'bulk-check-white.svg" alt="" width="18" height="18" style="display:inline-block;vertical-align:middle;margin-right:6px;"> Saved!').removeClass('searchjet-btn-primary').addClass('searchjet-btn-success');
                         
                         setTimeout(() => {
-                            $btn.html(originalHtml).prop('disabled', false).removeClass('sj-btn-success').addClass('sj-btn-primary');
+                            $btn.html(originalHtml).prop('disabled', false).removeClass('searchjet-btn-success').addClass('searchjet-btn-primary');
                         }, 2000);
                     } else {
                         alert(response.data || searchjetIndexSettings.strings.error);

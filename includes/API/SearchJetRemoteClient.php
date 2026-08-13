@@ -57,9 +57,57 @@ class SearchJetRemoteClient {
         ]);
 
         if (is_wp_error($response)) {
-            // Clear cache on error
+            error_log('[SearchJet] fetchClientInfo WP_Error: ' . $response->get_error_message());
             delete_transient($cache_key);
-            delete_option('searchjet_client_info');
+            return null;
+        }
+
+        $code = wp_remote_retrieve_response_code($response);
+        $body = wp_remote_retrieve_body($response);
+
+        if ($code === 401 || $code === 403) {
+            error_log('[SearchJet] fetchClientInfo auth failure: HTTP ' . $code);
+            delete_transient($cache_key);
+            return null;
+        }
+
+        if ($code !== 200) {
+            error_log('[SearchJet] fetchClientInfo non-200: HTTP ' . $code . ' body=' . substr($body, 0, 200));
+            delete_transient($cache_key);
+            return null;
+        }
+
+        $data = json_decode($body, true);
+        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            error_log('[SearchJet] fetchClientInfo bad JSON: error=' . json_last_error_msg() . ' body=' . substr($body, 0, 200));
+            delete_transient($cache_key);
+            return null;
+        }
+
+        // Cache for 1 minute
+        set_transient($cache_key, $data, 60);
+        error_log('[SearchJet] fetchClientInfo OK. usage_limits keys: ' . (isset($data['usage_limits']) ? implode(', ', array_keys($data['usage_limits'])) : 'NONE'));
+        error_log('[SearchJet] fetchClientInfo OK. plan_limits keys: ' . (isset($data['plan_limits']) ? implode(', ', array_keys($data['plan_limits'])) : 'NONE'));
+        return $data;
+    }
+
+    public static function getTaskStatus($taskUid) {
+        $url = self::getApiBaseUrl() . '/v1/tasks/' . $taskUid;
+
+        if (empty($url) || empty(self::getApiKey())) {
+            return null;
+        }
+
+        $response = wp_remote_get($url, [
+            'headers' => [
+                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Content-Type'  => 'application/json',
+                'Accept'        => 'application/json',
+            ],
+            'timeout' => 10,
+        ]);
+
+        if (is_wp_error($response)) {
             return null;
         }
 
@@ -67,22 +115,14 @@ class SearchJetRemoteClient {
         $body = wp_remote_retrieve_body($response);
 
         if ($code !== 200) {
-            // Clear cache on API error
-            delete_transient($cache_key);
-            delete_option('searchjet_client_info');
             return null;
         }
 
         $data = json_decode($body, true);
-        if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
-            // Clear cache on invalid data
-            delete_transient($cache_key);
-            delete_option('searchjet_client_info');
+        if (json_last_error() !== JSON_ERROR_NONE) {
             return null;
         }
 
-        // Cache for 1 minute
-        set_transient($cache_key, $data, 60);
         return $data;
     }
 
@@ -161,12 +201,16 @@ class SearchJetRemoteClient {
     public static function fetchDocumentCount() {
         $cached = get_transient('searchjet_document_count');
         if ($cached !== false && $cached !== null) {
+            error_log('[SearchJet] fetchDocumentCount: returning cached value=' . $cached);
             return (int) $cached;
         }
 
         $url = self::getApiBaseUrl() . '/v1/index/count';
+        $api_key = self::getApiKey();
+        error_log('[SearchJet] fetchDocumentCount: url=' . $url . ' api_key=' . (!empty($api_key) ? 'SET' : 'EMPTY'));
 
-        if (empty($url) || empty(self::getApiKey())) {
+        if (empty($url) || empty($api_key)) {
+            error_log('[SearchJet] fetchDocumentCount: returning null (empty url or key)');
             return null;
         }
 
@@ -192,11 +236,14 @@ class SearchJetRemoteClient {
 
         $data = json_decode($body, true);
         if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+            error_log('[SearchJet] fetchDocumentCount: bad JSON error=' . json_last_error_msg());
             return null;
         }
 
-        $count = $data['total_indexed_documents'] ?? $data['numberOfDocuments'] ?? null;
+        $count = $data['total_indexed_documents'] ?? $data['numberOfDocuments'] ?? $data['total'] ?? $data['count'] ?? null;
         if ($count === null) {
+            error_log('[SearchJet] fetchDocumentCount: no known key found. Response keys: ' . implode(', ', array_keys($data)));
+            error_log('[SearchJet] fetchDocumentCount: full response: ' . substr($body, 0, 500));
             return null;
         }
 
@@ -877,6 +924,10 @@ class SearchJetRemoteClient {
         $body = wp_remote_retrieve_body($response);
 
         if ($code !== 200) {
+            // 404 means no settings document exists yet (fresh index / shared index).
+            if ($code === 404) {
+                return [];
+            }
             return null;
         }
 
@@ -902,7 +953,7 @@ class SearchJetRemoteClient {
         }
 
         $response = wp_remote_request($url, [
-            'method'  => 'PATCH',
+            'method'  => 'POST',
             'headers' => [
                 'Authorization' => 'Bearer ' . self::getApiKey(),
                 'Content-Type'  => 'application/json',

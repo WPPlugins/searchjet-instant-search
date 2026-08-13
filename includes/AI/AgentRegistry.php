@@ -121,6 +121,9 @@ class AgentRegistry
     public static function setEnabled(string $id, bool $enabled): bool
     {
         $id = sanitize_key($id);
+        if (!isset(self::$items[$id])) {
+            return false;
+        }
         $all = self::enabledIds();
         $had = in_array($id, $all, true);
         if ($enabled && !$had) {

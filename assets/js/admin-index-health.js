@@ -69,11 +69,11 @@
             html += '<div class="sj-card sj-result-card ' + bannerClass + '">';
             html += '  <div class="sj-result-icon ' + bannerClass + '">';
             if (bannerClass === 'success') {
-                html += '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+                html += '<img src="' + searchjetIndexHealth.imgUrl + 'health-check-green.svg" alt="" width="20" height="20" style="display:block;">';
             } else if (bannerClass === 'warning') {
-                html += '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+                html += '<img src="' + searchjetIndexHealth.imgUrl + 'health-warning-amber.svg" alt="" width="20" height="20" style="display:block;">';
             } else {
-                html += '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+                html += '<img src="' + searchjetIndexHealth.imgUrl + 'health-x-red.svg" alt="" width="20" height="20" style="display:block;">';
             }
             html += '  </div>';
             html += '  <div class="sj-result-content">';
@@ -89,11 +89,11 @@
                 var iconSvg = '';
                 
                 if (statusClass === 'success') {
-                    iconSvg = '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+                    iconSvg = '<img src="' + searchjetIndexHealth.imgUrl + 'health-check-green.svg" alt="" width="20" height="20" style="display:block;">';
                 } else if (statusClass === 'warning') {
-                    iconSvg = '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>';
+                    iconSvg = '<img src="' + searchjetIndexHealth.imgUrl + 'health-warning-amber.svg" alt="" width="20" height="20" style="display:block;">';
                 } else {
-                    iconSvg = '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+                    iconSvg = '<img src="' + searchjetIndexHealth.imgUrl + 'health-x-red.svg" alt="" width="20" height="20" style="display:block;">';
                 }
 
                 html += '<div class="sj-result-card ' + statusClass + '">';
@@ -113,7 +113,7 @@
         showError: function (message) {
             var html = '<div class="sj-card sj-result-card error">';
             html += '  <div class="sj-result-icon error">';
-            html += '<svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>';
+            html += '<img src="' + searchjetIndexHealth.imgUrl + 'health-x-red.svg" alt="" width="20" height="20" style="display:block;">';
             html += '  </div>';
             html += '  <div class="sj-result-content">';
             html += '    <h4 class="sj-result-title">Scan Failed</h4>';

@@ -13,21 +13,21 @@ class AgentsPage
 
     public static function enqueueAssets($hook): void
     {
-        if (strpos($hook, 'searchjet-agents') === false) {
+        if ($hook !== 'searchjet_page_searchjet-agents') {
             return;
         }
-        
+
         wp_enqueue_style(
-            'searchjet-admin-tailwind',
+            'searchjet-admin-tw',
             SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
             [],
-            '1.0.0'
+            SEARCHJET_VERSION
         );
         wp_enqueue_style(
             'searchjet-admin-enhanced',
-            plugin_dir_url(dirname(__DIR__)) . 'assets/css/admin-style-enhanced.css',
+            SEARCHJET_PLUGIN_URL . 'assets/css/admin-style-enhanced.css',
             [],
-            '1.0.0'
+            SEARCHJET_VERSION
         );
     }
 
@@ -92,15 +92,36 @@ class AgentsPage
         $categories = array_unique(array_map(fn($a) => $a['category'] ?? 'general', $agents));
 
         ?>
-        <div class="searchjet-admin-wrap">
-            <div class="searchjet-header bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
-            <div class="max-w-6xl mx-auto flex items-center justify-between">    
-            <h1 class="text-3xl text-white mb-1"><?php _e('AI Agents', 'searchjet-instant-search'); ?></h1>
-                <div class="subtitle text-blue-100 text-xl"><?php _e('Intelligent search optimization powered by AI agents', 'searchjet-instant-search'); ?></div>
-            </div>
+        <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+            <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
+                <div class="max-w-6xl mx-auto flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl text-white mb-1"><?php _e('AI Agents', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php _e('Intelligent search optimization powered by AI agents', 'searchjet-instant-search'); ?></p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg">
+                        <span class="w-2 h-2 <?php echo $enabled ? 'bg-green-500' : 'bg-yellow-500'; ?> rounded-full"></span>
+                        <strong class="text-sm text-[#152A53]"><?php echo $enabled ? __('Enabled', 'searchjet-instant-search') : __('Disabled', 'searchjet-instant-search'); ?></strong>
+                    </div>
+                </div>
             </div>
 
-            <div class="searchjet-content">
+            <div class="searchjet-content max-w-6xl mx-auto">
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-automations')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/agents-activity-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Automations', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-task-history')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-clock-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Task History', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-analytics')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-chart-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Analytics', 'searchjet-instant-search'); ?>
+                    </a>
+                </div>
                 <div class="searchjet-nav">
                     <div class="nav-tab-wrapper">
                         <a href="<?php echo $nav('overview'); ?>" class="nav-tab <?php echo $tab === 'overview' ? 'nav-tab-active' : ''; ?>"><?php _e('Overview', 'searchjet-instant-search'); ?></a>
@@ -133,19 +154,19 @@ class AgentsPage
                             <div class="searchjet-feature-list">
                                 <div class="searchjet-feature-item">
                                     <span class="searchjet-agent-category-icon analysis" style="width:32px;height:32px;font-size:14px;">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/agents-search-purple.svg'); ?>" alt="" width="16" height="16" style="display:block;">
                                     </span>
                                     <span><?php _e('Pattern recognition', 'searchjet-instant-search'); ?></span>
                                 </div>
                                 <div class="searchjet-feature-item">
                                     <span class="searchjet-agent-category-icon content" style="width:32px;height:32px;font-size:14px;">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/agents-file-amber.svg'); ?>" alt="" width="16" height="16" style="display:block;">
                                     </span>
                                     <span><?php _e('Content gap analysis', 'searchjet-instant-search'); ?></span>
                                 </div>
                                 <div class="searchjet-feature-item">
                                     <span class="searchjet-agent-category-icon configuration" style="width:32px;height:32px;font-size:14px;">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/agents-code-green.svg'); ?>" alt="" width="16" height="16" style="display:block;">
                                     </span>
                                     <span><?php _e('Synonym suggestions', 'searchjet-instant-search'); ?></span>
                                 </div>
@@ -324,7 +345,7 @@ class AgentsPage
                         
                         <div style="margin-bottom: 16px;">
                             <button class="searchjet-copy-btn" id="sj-debug-copy" type="button">
-                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/agents-copy-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;">
                                 <?php _e('Copy to Clipboard', 'searchjet-instant-search'); ?>
                             </button>
                         </div>

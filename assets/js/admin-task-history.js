@@ -57,21 +57,21 @@
             var successRate = total > 0 ? (((total - failed) / total) * 100).toFixed(1) : '100';
 
             $('#searchjet-task-stats').html(
-                '<div class="sj-task-stat-card">' +
-                '<span class="sj-w-stat-label">Total Tasks</span>' +
-                '<div class="sj-w-stat-value">' + total.toLocaleString() + '</div>' +
+                '<div class="searchjet-stat-card">' +
+                '<div class="searchjet-stat-number">' + total.toLocaleString() + '</div>' +
+                '<div class="searchjet-stat-label">Total Tasks</div>' +
                 '</div>' +
-                '<div class="sj-task-stat-card">' +
-                '<span class="sj-w-stat-label">Success Rate</span>' +
-                '<div class="sj-w-stat-value text-emerald-500">' + successRate + '%</div>' +
+                '<div class="searchjet-stat-card">' +
+                '<div class="searchjet-stat-number" style="color:#28a745;">' + successRate + '%</div>' +
+                '<div class="searchjet-stat-label">Success Rate</div>' +
                 '</div>' +
-                '<div class="sj-task-stat-card">' +
-                '<span class="sj-w-stat-label">Active Tasks</span>' +
-                '<div class="sj-w-stat-value text-blue-500">' + (stats.total_active || 0) + '</div>' +
+                '<div class="searchjet-stat-card">' +
+                '<div class="searchjet-stat-number" style="color:#667eea;">' + (stats.total_active || 0) + '</div>' +
+                '<div class="searchjet-stat-label">Active Tasks</div>' +
                 '</div>' +
-                '<div class="sj-task-stat-card">' +
-                '<span class="sj-w-stat-label">Failed Tasks</span>' +
-                '<div class="sj-w-stat-value text-rose-500">' + failed.toLocaleString() + '</div>' +
+                '<div class="searchjet-stat-card">' +
+                '<div class="searchjet-stat-number" style="color:#dc3545;">' + failed.toLocaleString() + '</div>' +
+                '<div class="searchjet-stat-label">Failed Tasks</div>' +
                 '</div>'
             );
 
@@ -185,7 +185,7 @@
                 .addClass('sj-notification-' + type)
                 .html(
                     '<div class="sj-notification-content">' +
-                    '<span class="sj-notification-icon">' + (type === 'success' ? '✓' : '✕') + '</span>' +
+                    '<span class="sj-notification-icon">' + (type === 'success' ? '<img src="' + searchjetTaskHistory.imgUrl + 'bulk-check-white.svg" alt="" width="12" height="12" style="display:block;">' : '<img src="' + searchjetTaskHistory.imgUrl + 'task-x-white.svg" alt="" width="12" height="12" style="display:block;">') + '</span>' +
                     '<span class="sj-notification-message">' + escapeHtml(message) + '</span>' +
                     '</div>'
                 );
@@ -198,7 +198,7 @@
         showError: function (message) {
             $('#task-loading').html(
                 '<div class="sj-error-state">' +
-                '<div class="sj-error-icon">⚠️</div>' +
+                '<div class="sj-error-icon"><img src="' + searchjetTaskHistory.imgUrl + 'task-warning-amber.svg" alt="" width="48" height="48" style="display:block;margin:0 auto;"></div>' +
                 '<div class="sj-error-title">Error</div>' +
                 '<div class="sj-error-message">' + escapeHtml(message) + '</div>' +
                 '</div>'

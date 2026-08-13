@@ -95,7 +95,7 @@ class ZapierClient
             'body'        => $json,
         ];
 
-        $res = wp_remote_post($url, $args);
+        $res = wp_safe_remote_post($url, $args);
 
         if (is_wp_error($res)) {
             return [

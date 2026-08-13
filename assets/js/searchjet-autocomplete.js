@@ -139,4 +139,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // Start the search
     search.start();
+
+    // Apply the configured "Max Results" setting to the dropdown
+    const maxResults = parseInt(SearchJetSettings.ui && SearchJetSettings.ui.maxResults, 10);
+    if (search.helper && maxResults > 0) {
+        search.helper.state.hitsPerPage = maxResults;
+    }
 });

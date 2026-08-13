@@ -41,7 +41,7 @@ class Runner
     {
         if (!isset($schedules['searchjet_daily'])) {
             $schedules['searchjet_daily'] = [
-                'interval' => DAY_IN_SECONDS,
+                'interval' => \DAY_IN_SECONDS,
                 'display'  => __('SearchJet – Daily', 'searchjet-instant-search'),
             ];
         }
@@ -87,9 +87,9 @@ class Runner
     {
         $now     = current_time('timestamp');
         $today   = gmdate('Y-m-d', $now + (get_option('gmt_offset') * HOUR_IN_SECONDS));
-        $target  = strtotime("$today $hour:$minute:00") - (get_option('gmt_offset') * HOUR_IN_SECONDS);
+        $target  = strtotime("$today $hour:$minute:00") - (get_option('gmt_offset') * \HOUR_IN_SECONDS);
         if ($target <= $now) {
-            $target += DAY_IN_SECONDS;
+            $target += \DAY_IN_SECONDS;
         }
         return $target;
     }

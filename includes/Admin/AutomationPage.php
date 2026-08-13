@@ -73,14 +73,14 @@ class AutomationPage
 
     public static function enqueueAssets(string $hook): void
     {
-        if (strpos((string) $hook, 'searchjet-automations') === false && (empty($_GET['page']) || $_GET['page'] !== 'searchjet-automations')) {
+        if ($hook !== 'searchjet_page_searchjet-automations') {
             return;
         }
         wp_enqueue_style(
-            'searchjet-admin-tailwind',
-            SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
+            'searchjet-automations',
+            SEARCHJET_PLUGIN_URL . 'assets/css/automations.css',
             [],
-            '1.0.0'
+            SEARCHJET_VERSION
         );
         wp_enqueue_style(
             'searchjet-admin-automations',
@@ -175,15 +175,37 @@ class AutomationPage
         }
         $builtin = class_exists(AutomationsRegistry::class) ? AutomationsRegistry::all() : [];
         ?>
-        <div class="searchjet-admin-wrap">
-            <div class="searchjet-header bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
-            <div class="max-w-6xl mx-auto flex items-center justify-between">    
-            <h1 class="text-3xl text-white mb-1"><?php _e('Automations', 'searchjet-instant-search'); ?></h1>
-                <div class="subtitle text-blue-100 text-xl"><?php _e('Intelligent search optimization and automated improvements', 'searchjet-instant-search'); ?></div>
-            </div>
+        <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
+            <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
+                <div class="max-w-6xl mx-auto flex items-center justify-between">
+                    <div>
+                        <h1 class="text-3xl text-white mb-1"><?php _e('Automations', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php _e('Intelligent search optimization and automated improvements', 'searchjet-instant-search'); ?></p>
+                    </div>
+                    <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg">
+                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
+                        <strong class="text-sm text-[#152A53]"><?php _e('Ready', 'searchjet-instant-search'); ?></strong>
+                    </div>
+                </div>
             </div>
 
-            <div class="searchjet-content">
+            <div class="searchjet-content max-w-6xl mx-auto">
+
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-agents')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-user-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('AI Agents', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-task-history')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-clock-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Task History', 'searchjet-instant-search'); ?>
+                    </a>
+                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-analytics')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
+                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-chart-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
+                        <?php _e('Analytics', 'searchjet-instant-search'); ?>
+                    </a>
+                </div>
+
                 <div class="searchjet-alert searchjet-alert-info">
                     <div>
                         <strong><?php _e('Smart Automations', 'searchjet-instant-search'); ?></strong><br>

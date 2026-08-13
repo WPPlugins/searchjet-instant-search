@@ -92,12 +92,12 @@ class N8nClient
             'body'        => $json,
         ];
 
-        $res = wp_remote_post($url, $args);
+        $res = wp_safe_remote_post($url, $args);
         $ok  = (!is_wp_error($res) && (int) wp_remote_retrieve_response_code($res) < 500);
 
         // Simple one-time retry on 5xx
         if (!$ok && !is_wp_error($res) && (int) wp_remote_retrieve_response_code($res) >= 500) {
-            $res = wp_remote_post($url, $args);
+            $res = wp_safe_remote_post($url, $args);
         }
 
         if (is_wp_error($res)) {

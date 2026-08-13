@@ -32,7 +32,7 @@ class DashboardWidget {
                 <?php if (!$is_connected): ?>
                     <div class="sj-widget-alert sj-alert-info">
                         <div class="sj-alert-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/widget-info-blue.svg'); ?>" alt="" width="20" height="20" style="display:block;">
                         </div>
                         <div class="sj-alert-content">
                             <div class="sj-alert-title"><?php _e('Not Connected', 'searchjet-instant-search'); ?></div>
@@ -61,6 +61,7 @@ class DashboardWidget {
             $(document).ready(function() {
                 var widget = $('#searchjet-widget-content');
                 var nonce = '<?php echo $nonce; ?>';
+                var searchjetWidgetImgUrl = '<?php echo esc_js(SEARCHJET_PLUGIN_URL . 'assets/img/'); ?>';
 
                 function fetchStats() {
                     $.ajax({
@@ -108,10 +109,10 @@ class DashboardWidget {
 
                     // Nav
                     html += '<div class="sj-widget-nav">';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-ui-settings'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg><?php _e('UI Customizer', 'searchjet-instant-search'); ?></a>';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-index-settings'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg><?php _e('Index Rules', 'searchjet-instant-search'); ?></a>';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-bulk-reindex'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg><?php _e('Neural Sync', 'searchjet-instant-search'); ?></a>';
-                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-docs'); ?>" class="sj-w-nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><?php _e('Help Center', 'searchjet-instant-search'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-search-ui'); ?>" class="sj-w-nav-link"><img src="' + searchjetWidgetImgUrl + 'widget-ui-customizer.svg" alt="" width="14" height="14" style="display:block;"><?php _e('UI Customizer', 'searchjet-instant-search'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-index-settings'); ?>" class="sj-w-nav-link"><img src="' + searchjetWidgetImgUrl + 'widget-index-rules.svg" alt="" width="14" height="14" style="display:block;"><?php _e('Index Rules', 'searchjet-instant-search'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-bulk-reindex'); ?>" class="sj-w-nav-link"><img src="' + searchjetWidgetImgUrl + 'widget-neural-sync.svg" alt="" width="14" height="14" style="display:block;"><?php _e('Neural Sync', 'searchjet-instant-search'); ?></a>';
+                    html += '<a href="<?php echo admin_url('admin.php?page=searchjet-docs'); ?>" class="sj-w-nav-link"><img src="' + searchjetWidgetImgUrl + 'widget-help-center.svg" alt="" width="14" height="14" style="display:block;"><?php _e('Help Center', 'searchjet-instant-search'); ?></a>';
                     html += '</div>';
 
                     html += '</div>';

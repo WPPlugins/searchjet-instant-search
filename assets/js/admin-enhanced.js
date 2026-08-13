@@ -265,6 +265,20 @@
                 return;
             }
 
+            // Pre-check daily reindex limit
+            if (adminData.reindex_limit) {
+                var used = adminData.reindex_limit.used || 0;
+                var max = adminData.reindex_limit.max || 1;
+                if (used >= max) {
+                    SearchJetAdminApp.showNotification(
+                        adminData.strings.limit_reached || 'Daily reindex limit reached.',
+                        'error',
+                        true
+                    );
+                    return;
+                }
+            }
+
             var $btn = $('#searchjet-reindex-btn');
             var $progress = $('#searchjet-reindex-progress');
             var $progressBar = $('#searchjet-progress-bar');
@@ -292,6 +306,22 @@
                             $el.text(countFormatted);
                         }
                     });
+
+                    // Update reindexes today counter
+                    if (response.data.reindexes_today !== undefined) {
+                        adminData.reindex_limit.used = response.data.reindexes_today;
+                        $('.text-4xl').each(function() {
+                            var $el = $(this);
+                            if ($el.next().filter('.text-gray-600').text().indexOf('Reindexes Today') !== -1) {
+                                $el.text(response.data.reindexes_today);
+                            }
+                        });
+                        // Disable button if limit now reached
+                        if (adminData.reindex_limit.used >= adminData.reindex_limit.max) {
+                            $btn.prop('disabled', true).removeClass('searchjet-btn-success').addClass('searchjet-btn-primary').html('Reindex All Content');
+                            $progressText.text('Daily reindex limit reached. The limit resets tomorrow.');
+                        }
+                    }
 
                     SearchJetAdminApp.showNotification(
                         (response.data.message || 'Reindexing completed!') + ' (' + countFormatted + ' documents)',
@@ -328,6 +358,42 @@
                         .text('Reindex All Content');
                     $progress.hide();
                 }, 5000);
+});
+        },
+
+        // Save attributes via AJAX
+        handleSaveAttributes: function() {
+            var adminData = window.SearchJetAdmin;
+            if (!adminData || !adminData.ajax_url || !adminData.attributes_nonce) {
+                SearchJetAdminApp.showNotification('SearchJet configuration is missing. Try refreshing the page.', 'error');
+                return;
+            }
+            var attributesField = document.getElementById('searchjet_attributes');
+            if (!attributesField) {
+                SearchJetAdminApp.showNotification('Attributes field not found.', 'error');
+                return;
+            }
+            var $btn = $('#searchjet-save-attributes-btn');
+            $btn.prop('disabled', true).html('<span class="searchjet-loading"></span> Saving...');
+            $.post(adminData.ajax_url, {
+                action: 'searchjet_save_attributes',
+                nonce: adminData.attributes_nonce,
+                attributes: attributesField.value
+            })
+            .done(function(response) {
+                if (response.success) {
+                    adminData.attributes = response.data.attributes || [];
+                    SearchJetAdminApp.showNotification(response.data.message || 'Attributes saved successfully', 'success', true);
+                } else {
+                    var message = response.data && response.data.message ? response.data.message : 'Failed to save attributes.';
+                    SearchJetAdminApp.showNotification(message, 'error', true);
+                }
+            })
+            .fail(function() {
+                SearchJetAdminApp.showNotification('Failed to save attributes. Please try again.', 'error', true);
+            })
+            .always(function() {
+                $btn.prop('disabled', false).text('Save Attributes');
             });
         }
     };
@@ -335,6 +401,7 @@
     // Initialize when document is ready
     $(document).ready(function() {
         SearchJetAdminApp.init();
+        initAttributesBuilder();
         
         // Restore active tab from localStorage
         const activeTab = localStorage.getItem('searchjet_active_tab');
@@ -346,6 +413,9 @@
         
         // Bind reindex button
         $(document).on('click', '#searchjet-reindex-btn', SearchJetAdminApp.handleReindex);
+        
+        // Bind save attributes button
+        $(document).on('click', '#searchjet-save-attributes-btn', SearchJetAdminApp.handleSaveAttributes);
         
         // Fallback for API key toggle if jQuery binding fails
         document.addEventListener('click', function(e) {
@@ -395,6 +465,134 @@
 
     // Expose SearchJetAdmin globally
     window.SearchJetAdminApp = SearchJetAdminApp;
+
+    // Quick Presets & Attributes Builder
+    const attributesPresets = {
+        basic: ['id', 'title', 'url', 'type', 'excerpt'],
+        woocommerce: ['id', 'title', 'url', 'type', 'excerpt', 'image', 'price', 'sku', 'stock_status', 'categories'],
+        advanced: ['id', 'title', 'url', 'type', 'excerpt', 'image', 'price', 'sku', 'stock_status', 'categories', 'tags', 'meta', 'author']
+    };
+
+    let selectedAttributes = [];
+    let attributesInitialized = false;
+
+    function initAttributesBuilder() {
+        if (attributesInitialized) return;
+        const attributesField = document.getElementById('searchjet_attributes');
+        if (!attributesField) return;
+        attributesInitialized = true;
+        const currentValue = attributesField.value;
+        selectedAttributes = currentValue ? currentValue.split(',').map(function(attr) { return attr.trim(); }).filter(function(attr) { return attr; }) : [];
+        // Default to "basic" preset if no attributes are saved
+        if (selectedAttributes.length === 0) {
+            applyPreset('basic');
+        } else {
+            renderAttributesList();
+        }
+        bindAttributeEvents();
+    }
+
+    function renderAttributesList() {
+        const container = document.getElementById('searchjet-attributes-list');
+        if (!container) return;
+        container.innerHTML = '';
+        selectedAttributes.forEach(function(attr, index) {
+            const item = document.createElement('div');
+            item.className = 'searchjet-attribute-item';
+            const name = document.createElement('span');
+            name.className = 'searchjet-attribute-name';
+            name.textContent = attr;
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'searchjet-remove-attr';
+            removeButton.dataset.index = String(index);
+            removeButton.textContent = '\u00d7';
+            item.appendChild(name);
+            item.appendChild(removeButton);
+            container.appendChild(item);
+        });
+        updateHiddenField();
+        updatePresetActiveState();
+    }
+
+    function updateHiddenField() {
+        const attributesField = document.getElementById('searchjet_attributes');
+        if (attributesField) {
+            attributesField.value = selectedAttributes.join(',');
+        }
+    }
+
+    function applyPreset(presetName) {
+        if (!attributesPresets[presetName]) return;
+        selectedAttributes = attributesPresets[presetName].slice();
+        renderAttributesList();
+    }
+
+    function addAttribute(attr) {
+        if (attr && selectedAttributes.indexOf(attr) === -1) {
+            selectedAttributes.push(attr);
+            renderAttributesList();
+        }
+    }
+
+    function removeAttribute(index) {
+        selectedAttributes.splice(index, 1);
+        renderAttributesList();
+    }
+
+    function updatePresetActiveState() {
+        document.querySelectorAll('.searchjet-preset-btn').forEach(function(btn) {
+            const preset = btn.getAttribute('data-preset');
+            const presetAttributes = attributesPresets[preset] || [];
+            const isActive = presetAttributes.length === selectedAttributes.length
+                && presetAttributes.every(function(attr, i) { return attr === selectedAttributes[i]; });
+            btn.classList.toggle('active', isActive);
+            btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+    }
+
+    function bindAttributeEvents() {
+        document.querySelectorAll('.searchjet-preset-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const preset = this.getAttribute('data-preset');
+                applyPreset(preset);
+            });
+        });
+
+        const addButton = document.getElementById('searchjet-add-btn');
+        if (addButton) {
+            addButton.addEventListener('click', function() {
+                const input = document.getElementById('searchjet-new-attribute');
+                if (!input) return;
+                const value = input.value.trim();
+                if (value) {
+                    addAttribute(value);
+                    input.value = '';
+                }
+            });
+        }
+
+        const newAttrInput = document.getElementById('searchjet-new-attribute');
+        if (newAttrInput) {
+            newAttrInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    var addBtn = document.getElementById('searchjet-add-btn');
+                    if (addBtn) addBtn.click();
+                }
+            });
+        }
+
+        const attributesList = document.getElementById('searchjet-attributes-list');
+        if (attributesList) {
+            attributesList.addEventListener('click', function(e) {
+                if (e.target.classList.contains('searchjet-remove-attr')) {
+                    var index = parseInt(e.target.getAttribute('data-index'), 10);
+                    removeAttribute(index);
+                }
+            });
+        }
+    }
 
 })(jQuery);
 

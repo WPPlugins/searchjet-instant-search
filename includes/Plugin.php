@@ -113,7 +113,7 @@ class Plugin {
             update_option('searchjet_zr_window', 600); // 10 minutes
         }
         if (get_option('searchjet_require_event_nonce', null) === null) {
-            update_option('searchjet_require_event_nonce', 0); // public by default
+            update_option('searchjet_require_event_nonce', 1); // require nonce by default
         }
         // Set defaults for searchjet_ui_options if not already defined
         if (get_option('searchjet_ui_options', null) === null) {
@@ -282,7 +282,7 @@ class Plugin {
                 'highlightTerms'  => (bool) ($opts['highlight_term'] ?? true),
                 'viewAllLink'     => (bool) ($opts['view_all_link'] ?? true),
                 'theme'           => get_option('searchjet_theme', 'default'),
-                'primaryColor'    => get_option('searchjet_primary_color', '#007aff'),
+                'primaryColor'    => get_option('searchjet_primary_color', '#000000'),
                 'maxResults'      => (int) get_option('searchjet_max_results', 10),
             ],
             'integrations' => [
@@ -301,11 +301,12 @@ class Plugin {
     public static function outputInlineStyles() {
         $opts = get_option('searchjet_ui_options', []);
         $theme = get_option('searchjet_theme', 'default');
-        $primaryColor = get_option('searchjet_primary_color', '#007aff');
+        $primaryColor = get_option('searchjet_primary_color', '#000000');
         ?>
         <style id="searchjet-inline-style">
             :root {
                 --searchjet-primary-color: <?= esc_attr($primaryColor) ?>;
+                --searchjet-text-color: <?= esc_attr($primaryColor) ?>;
             }
             <?php if ($theme && $theme !== 'default'): ?>
             #searchjet-results {
