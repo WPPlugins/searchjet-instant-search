@@ -595,7 +595,7 @@ The `language` field is always indexed. With WPML, it contains the post's langua
 
 - **Plugin URI:** https://searchjetengine.com/
 - **Documentation:** https://searchjetengine.com/docs
-- **Live Demo:** https://demo.searchjetengine.com/
+- **Live Demo:** https://searchjetengine.com/vector-search-demo/
 - **Support:** Contact through WordPress.org plugin page
 
 ---
