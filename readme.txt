@@ -2,9 +2,9 @@
 Contributors: maidulcu
 Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
-Tested up to: 6.8
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.1
+Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,9 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 2.0.2 =
+* **IMPROVEMENT** - Prepared for WordPress 7.1 (tested up to 7.1)
 
 = 2.0.1 =
 * **FIX** - Update Demo link to working URL (https://searchjetengine.com/vector-search-demo/)
