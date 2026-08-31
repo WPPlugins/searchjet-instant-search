@@ -172,7 +172,7 @@ class DashboardPage {
 
     public static function render(): void {
         if (!current_user_can('manage_options')) {
-            wp_die(__('You do not have sufficient permissions to access this page.', 'searchjet-instant-search'));
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'searchjet-instant-search'));
         }
 
         // Auto-validate if key exists but client_info is missing
@@ -226,15 +226,15 @@ class DashboardPage {
             <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
                 <div class="max-w-6xl mx-auto flex items-center justify-between">
                     <div>
-                        <h1 class="text-3xl text-white mb-1"><?php _e('Dashboard', 'searchjet-instant-search'); ?></h1>
-                        <p class="text-blue-100 text-xl"><?php _e('SearchJet AI-Powered Instant Search', 'searchjet-instant-search'); ?></p>
+                        <h1 class="text-3xl text-white mb-1"><?php esc_html_e('Dashboard', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php esc_html_e('SearchJet AI-Powered Instant Search', 'searchjet-instant-search'); ?></p>
                     </div>
                     <div class="searchjet-connection-status flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg border-2 border-yellow-400">
                         <div class="searchjet-connection-indicator w-2 h-2 bg-green-500 rounded-full animate-pulse <?php echo $is_connected ? 'connected' : ''; ?>"></div>
                         <div>
-                            <strong class="text-sm text-[#152A53]"><?php echo $is_connected ? __('Connected', 'searchjet-instant-search') : __('Not Connected', 'searchjet-instant-search'); ?></strong>
+                            <strong class="text-sm text-[#152A53]"><?php echo $is_connected ? esc_html__('Connected', 'searchjet-instant-search') : esc_html__('Not Connected', 'searchjet-instant-search'); ?></strong>
                             <?php if ($is_connected): ?>
-                                <div class="text-xs text-slate-500"><?php printf(__('Plan: %s', 'searchjet-instant-search'), esc_html(PlanManager::get_plan_display_name($plan))); ?></div>
+                                <div class="text-xs text-slate-500"><?php printf(esc_html__('Plan: %s', 'searchjet-instant-search'), esc_html(PlanManager::get_plan_display_name($plan))); ?></div>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -246,10 +246,10 @@ class DashboardPage {
                 <?php if (!$is_connected): ?>
                     <div class="searchjet-setup-banner">
                         <div class="searchjet-setup-content">
-                            <h2><?php _e('Get Started with SearchJet', 'searchjet-instant-search'); ?></h2>
-                            <p><?php _e('Enable AI-powered instant search in 2 minutes', 'searchjet-instant-search'); ?></p>
+                            <h2><?php esc_html_e('Get Started with SearchJet', 'searchjet-instant-search'); ?></h2>
+                            <p><?php esc_html_e('Enable AI-powered instant search in 2 minutes', 'searchjet-instant-search'); ?></p>
                             <button type="button" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg" id="searchjet-start-setup">
-                                <?php _e('Start Setup Wizard', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Start Setup Wizard', 'searchjet-instant-search'); ?>
                             </button>
                         </div>
                     </div>
@@ -261,48 +261,48 @@ class DashboardPage {
                     <div class="searchjet-card" style="display:flex;flex-wrap:wrap;gap:16px;padding:16px 24px;align-items:center;">
                         <div style="display:flex;align-items:center;gap:8px;font-size:14px;">
                             <span style="width:10px;height:10px;border-radius:50%;display:inline-block;background:<?php echo $is_connected ? '#28a745' : '#dc3545'; ?>;"></span>
-                            <strong><?php echo $is_connected ? __('API Connected', 'searchjet-instant-search') : __('API Disconnected', 'searchjet-instant-search'); ?></strong>
+                            <strong><?php echo $is_connected ? esc_html__('API Connected', 'searchjet-instant-search') : esc_html__('API Disconnected', 'searchjet-instant-search'); ?></strong>
                         </div>
                         <div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#6c757d;">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-file-gray.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                            <span><?php printf(__('%d Indexed', 'searchjet-instant-search'), $indexed_count); ?></span>
+                            <span><?php printf(esc_html__('%d Indexed', 'searchjet-instant-search'), (int) $indexed_count); ?></span>
                         </div>
                         <div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#6c757d;">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-refresh-gray.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                            <span><?php echo $reindex_age ? sprintf(__('Last reindex: %s ago', 'searchjet-instant-search'), $reindex_age) : __('Not yet indexed', 'searchjet-instant-search'); ?></span>
+                            <span><?php echo $reindex_age ? esc_html(sprintf(__('Last reindex: %s ago', 'searchjet-instant-search'), $reindex_age)) : esc_html__('Not yet indexed', 'searchjet-instant-search'); ?></span>
                         </div>
                         <?php if ($has_woocommerce): ?>
                             <div style="display:flex;align-items:center;gap:8px;font-size:14px;background:#d4edda;color:#155724;padding:4px 10px;border-radius:12px;">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-check-green-dark.svg'); ?>" alt="" width="14" height="14" style="display:block;">
-                                <span><?php _e('WooCommerce', 'searchjet-instant-search'); ?></span>
+                                <span><?php esc_html_e('WooCommerce', 'searchjet-instant-search'); ?></span>
                             </div>
                         <?php endif; ?>
                         <div style="flex:1;text-align:right;font-size:13px;color:#6c757d;">
-                            <?php printf(_n('%d active task', '%d active tasks', $task_stats['total_active'] ?? 0, 'searchjet-instant-search'), $task_stats['total_active'] ?? 0); ?>
+                            <?php printf(esc_html(_n('%d active task', '%d active tasks', (int) ($task_stats['total_active'] ?? 0), 'searchjet-instant-search')), (int) ($task_stats['total_active'] ?? 0)); ?>
                         </div>
                     </div>
 
                     <?php if ($indexed_count === 0): ?>
                         <div class="bg-gradient-to-r from-blue-900 to-blue-600 rounded-xl p-6 mb-8 text-white">
-                            <h3 class="text-xl text-white font-bold mb-4"><?php _e('Great! You\'re connected to SearchJet', 'searchjet-instant-search'); ?></h3>
-                            <p class="text-blue-100 mb-6"><?php _e('Complete these steps to activate your search:', 'searchjet-instant-search'); ?></p>
+                            <h3 class="text-xl text-white font-bold mb-4"><?php esc_html_e('Great! You\'re connected to SearchJet', 'searchjet-instant-search'); ?></h3>
+                            <p class="text-blue-100 mb-6"><?php esc_html_e('Complete these steps to activate your search:', 'searchjet-instant-search'); ?></p>
                             <div class="space-y-4">
                                 <div class="flex items-center space-x-4 bg-white/20 rounded-lg p-4">
                                     <span class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-status-check-white.svg'); ?>" alt="" width="16" height="16" style="display:block;"></span>
-                                    <span class="text-white/90"><?php _e('Connected to SearchJet', 'searchjet-instant-search'); ?></span>
+                                    <span class="text-white/90"><?php esc_html_e('Connected to SearchJet', 'searchjet-instant-search'); ?></span>
                                 </div>
                                 <div class="flex items-center justify-between bg-white/10 rounded-lg p-4">
                                     <div class="flex items-center space-x-4">
                                         <span class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-status-clock-white.svg'); ?>" alt="" width="16" height="16" style="display:block;"></span>
-                                        <span class="text-white/90"><?php _e('Index your content', 'searchjet-instant-search'); ?></span>
+                                        <span class="text-white/90"><?php esc_html_e('Index your content', 'searchjet-instant-search'); ?></span>
                                     </div>
                                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-indexing')); ?>" class="bg-white text-blue-600 px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-50 transition-colors">
-                                        <?php _e('Index Now', 'searchjet-instant-search'); ?>
+                                        <?php esc_html_e('Index Now', 'searchjet-instant-search'); ?>
                                     </a>
                                 </div>
                                 <div class="flex items-center space-x-4 bg-white/10 rounded-lg p-4">
                                     <span class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-status-clock-white.svg'); ?>" alt="" width="16" height="16" style="display:block;"></span>
-                                    <span class="text-white/90"><?php _e('Test search functionality', 'searchjet-instant-search'); ?></span>
+                                    <span class="text-white/90"><?php esc_html_e('Test search functionality', 'searchjet-instant-search'); ?></span>
                                 </div>
                             </div>
                         </div>
@@ -326,16 +326,16 @@ class DashboardPage {
                             <div class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent">
                                 <?php echo number_format($search_used); ?>
                             </div>
-                            <div class="text-gray-600 text-sm mb-3"><?php _e('Searches This Month', 'searchjet-instant-search'); ?></div>
+                            <div class="text-gray-600 text-sm mb-3"><?php esc_html_e('Searches This Month', 'searchjet-instant-search'); ?></div>
                             <?php if ($search_limit): ?>
                                 <div class="w-full bg-gray-200 rounded-full h-2 mb-1">
-                                    <div class="bg-gradient-to-r from-blue-900 to-blue-600 h-2 rounded-full" style="width: <?php echo min(100, $search_pct); ?>%"></div>
+                                    <div class="bg-gradient-to-r from-blue-900 to-blue-600 h-2 rounded-full" style="width: <?php echo (int) min(100, $search_pct); ?>%"></div>
                                 </div>
                                 <div class="text-xs <?php echo $search_pct > 80 ? 'text-red-500 font-semibold' : 'text-gray-500'; ?>">
-                                    <?php printf(__('%s of %s used', 'searchjet-instant-search'), number_format($search_used), number_format($search_limit)); ?>
+                                    <?php printf(esc_html__('%s of %s used', 'searchjet-instant-search'), number_format($search_used), number_format($search_limit)); ?>
                                 </div>
                             <?php else: ?>
-                                <div class="text-xs text-gray-500"><?php _e('Unlimited', 'searchjet-instant-search'); ?></div>
+                                <div class="text-xs text-gray-500"><?php esc_html_e('Unlimited', 'searchjet-instant-search'); ?></div>
                             <?php endif; ?>
                         </div>
 
@@ -343,39 +343,39 @@ class DashboardPage {
                             <div class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent">
                                 <?php echo number_format($indexed_count); ?>
                             </div>
-                            <div class="text-gray-600 text-sm mb-3"><?php _e('Indexed Documents', 'searchjet-instant-search'); ?></div>
+                            <div class="text-gray-600 text-sm mb-3"><?php esc_html_e('Indexed Documents', 'searchjet-instant-search'); ?></div>
                             <?php
                             $max_pages = \SearchJet\Services\PlanManager::get_limit('max_indexed_pages');
                             ?>
                             <?php if ($indexed_count === 0): ?>
                                 <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-indexing')); ?>" class="bg-blue-600 text-white px-3 py-1.5 rounded-lg text-xs font-medium hover:bg-blue-700 transition-colors inline-block">
-                                    <?php _e('Start Indexing', 'searchjet-instant-search'); ?>
+                                    <?php esc_html_e('Start Indexing', 'searchjet-instant-search'); ?>
                                 </a>
                             <?php elseif ($max_pages > 0): ?>
                                 <div class="w-full bg-gray-200 rounded-full h-2 mb-1">
-                                    <div class="bg-gradient-to-r from-blue-900 to-blue-600 h-2 rounded-full" style="width: <?php echo min(100, ($indexed_count / $max_pages) * 100); ?>%"></div>
+                                    <div class="bg-gradient-to-r from-blue-900 to-blue-600 h-2 rounded-full" style="width: <?php echo (int) min(100, ($indexed_count / $max_pages) * 100); ?>%"></div>
                                 </div>
                                 <div class="text-xs text-gray-500">
-                                    <?php printf(__('%s of %s', 'searchjet-instant-search'), number_format($indexed_count), number_format($max_pages)); ?>
+                                    <?php printf(esc_html__('%s of %s', 'searchjet-instant-search'), number_format($indexed_count), number_format($max_pages)); ?>
                                 </div>
                             <?php else: ?>
-                                <div class="text-xs text-gray-500"><?php _e('Unlimited', 'searchjet-instant-search'); ?></div>
+                                <div class="text-xs text-gray-500"><?php esc_html_e('Unlimited', 'searchjet-instant-search'); ?></div>
                             <?php endif; ?>
                         </div>
 
                         <div class="bg-white rounded-xl p-6 text-center border border-blue-200 shadow-lg hover:shadow-xl transition-shadow">
                             <div class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-900 to-blue-600 bg-clip-text text-transparent">
-                                <?php echo \SearchJet\Services\PlanManager::get_reindexes_today(); ?>
+                                <?php echo (int) \SearchJet\Services\PlanManager::get_reindexes_today(); ?>
                             </div>
-                            <div class="text-gray-600 text-sm mb-3"><?php _e('Reindexes Today', 'searchjet-instant-search'); ?></div>
+                            <div class="text-gray-600 text-sm mb-3"><?php esc_html_e('Reindexes Today', 'searchjet-instant-search'); ?></div>
                             <?php $reindex_limit = \SearchJet\Services\PlanManager::get_limit('reindexing_per_day'); ?>
                             <?php if ($reindex_limit > 0): ?>
                                 <div class="text-xs text-gray-500">
-                                    <?php printf(__('Limit: %s/day', 'searchjet-instant-search'), $reindex_limit); ?>
+                                    <?php printf(esc_html__('Limit: %s/day', 'searchjet-instant-search'), esc_html($reindex_limit)); ?>
                                 </div>
                             <?php endif; ?>
                             <?php if ($reindex_age): ?>
-                                <div class="text-xs text-gray-400 mt-1"><?php printf(__('Last: %s ago', 'searchjet-instant-search'), $reindex_age); ?></div>
+                                <div class="text-xs text-gray-400 mt-1"><?php printf(esc_html__('Last: %s ago', 'searchjet-instant-search'), esc_html($reindex_age)); ?></div>
                             <?php endif; ?>
                         </div>
 
@@ -383,11 +383,11 @@ class DashboardPage {
                             <div class="text-4xl font-bold mb-2" style="color:#2563eb;">
                                 <?php echo esc_html(ucfirst(PlanManager::get_plan_display_name($plan))); ?>
                             </div>
-                            <div class="text-gray-600 text-sm mb-3"><?php _e('Current Plan', 'searchjet-instant-search'); ?></div>
+                            <div class="text-gray-600 text-sm mb-3"><?php esc_html_e('Current Plan', 'searchjet-instant-search'); ?></div>
                             <div class="text-xs text-gray-500">
                                 <?php echo $is_free_plan
-                                    ? '<a href="https://searchjetengine.com/pricing" target="_blank" class="text-blue-600 font-medium hover:underline">' . __('Upgrade for more', 'searchjet-instant-search') . '</a>'
-                                    : __('All features active', 'searchjet-instant-search'); ?>
+                                    ? '<a href="https://searchjetengine.com/pricing" target="_blank" class="text-blue-600 font-medium hover:underline">' . esc_html__('Upgrade for more', 'searchjet-instant-search') . '</a>'
+                                    : esc_html__('All features active', 'searchjet-instant-search'); ?>
                             </div>
                         </div>
                     </div>
@@ -397,7 +397,7 @@ class DashboardPage {
                     <div class="searchjet-card mb-8">
                         <h2 style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-clock-indigo.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                            <?php _e('Recent Activity', 'searchjet-instant-search'); ?>
+                            <?php esc_html_e('Recent Activity', 'searchjet-instant-search'); ?>
                         </h2>
                         <div style="display:flex;flex-direction:column;gap:8px;">
                             <?php foreach ($task_history as $task):
@@ -413,24 +413,24 @@ class DashboardPage {
                                 $time_ago = isset($task['updated_at']) ? human_time_diff($task['updated_at']) : (isset($task['created_at']) ? human_time_diff($task['created_at']) : '');
                                 $type_label = ucfirst($task['type'] ?? __('unknown', 'searchjet-instant-search'));
                             ?>
-                                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#f8f9fa;border-radius:8px;border-left:3px solid <?php echo $status_color; ?>;">
+                                <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#f8f9fa;border-radius:8px;border-left:3px solid <?php echo esc_attr($status_color); ?>;">
                                     <span style="display:inline-flex;align-items:center;justify-content:center;"><img src="<?php echo esc_url($status_icon); ?>" alt="" width="16" height="16" style="display:block;"></span>
                                     <div style="flex:1;">
                                         <strong style="font-size:14px;color:#212529;"><?php echo esc_html($type_label); ?></strong>
-                                        <span style="font-size:13px;color:#6c757d;margin-left:8px;"><?php echo $time_ago ? sprintf(__('%s ago', 'searchjet-instant-search'), $time_ago) : ''; ?></span>
+                                        <span style="font-size:13px;color:#6c757d;margin-left:8px;"><?php echo $time_ago ? esc_html(sprintf(__('%s ago', 'searchjet-instant-search'), $time_ago)) : ''; ?></span>
                                     </div>
-                                    <span style="font-size:12px;padding:2px 8px;border-radius:10px;background:<?php echo $status_color; ?>20;color:<?php echo $status_color; ?>;font-weight:500;">
+                                    <span style="font-size:12px;padding:2px 8px;border-radius:10px;background:<?php echo esc_attr($status_color); ?>20;color:<?php echo esc_attr($status_color); ?>;font-weight:500;">
                                         <?php echo esc_html(ucfirst($task['status'])); ?>
                                     </span>
                                     <?php if (!empty($task['metadata']['post_count'])): ?>
-                                        <span style="font-size:12px;color:#6c757d;"><?php printf(__('%d posts', 'searchjet-instant-search'), $task['metadata']['post_count']); ?></span>
+                                        <span style="font-size:12px;color:#6c757d;"><?php printf(esc_html__('%d posts', 'searchjet-instant-search'), (int) $task['metadata']['post_count']); ?></span>
                                     <?php endif; ?>
                                 </div>
                             <?php endforeach; ?>
                         </div>
                         <div style="margin-top:12px;">
                             <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-task-history')); ?>" class="searchjet-btn searchjet-btn-sm searchjet-btn-secondary">
-                                <?php _e('View All Tasks', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('View All Tasks', 'searchjet-instant-search'); ?>
                             </a>
                         </div>
                     </div>
@@ -441,25 +441,25 @@ class DashboardPage {
                     <div class="searchjet-card mb-8">
                         <h2 style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-zap-indigo.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                            <?php _e('Search Health', 'searchjet-instant-search'); ?>
+                            <?php esc_html_e('Search Health', 'searchjet-instant-search'); ?>
                         </h2>
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div class="bg-white rounded-lg p-4 border border-gray-100 text-center">
                                 <div class="text-2xl font-bold text-blue-600"><?php echo esc_html($health['total_searches'] ?? 0); ?></div>
-                                <div class="text-xs text-gray-500 mt-1"><?php _e('Total Searches', 'searchjet-instant-search'); ?></div>
+                                <div class="text-xs text-gray-500 mt-1"><?php esc_html_e('Total Searches', 'searchjet-instant-search'); ?></div>
                             </div>
                             <div class="bg-white rounded-lg p-4 border border-gray-100 text-center">
                                 <div class="text-2xl font-bold text-amber-500"><?php echo esc_html($health['zero_results'] ?? 0); ?></div>
-                                <div class="text-xs text-gray-500 mt-1"><?php _e('Zero-Result Queries', 'searchjet-instant-search'); ?></div>
+                                <div class="text-xs text-gray-500 mt-1"><?php esc_html_e('Zero-Result Queries', 'searchjet-instant-search'); ?></div>
                             </div>
                             <div class="bg-white rounded-lg p-4 border border-gray-100 text-center">
                                 <div class="text-2xl font-bold text-green-600"><?php echo esc_html($searches_today); ?></div>
-                                <div class="text-xs text-gray-500 mt-1"><?php _e('Searches Today', 'searchjet-instant-search'); ?></div>
+                                <div class="text-xs text-gray-500 mt-1"><?php esc_html_e('Searches Today', 'searchjet-instant-search'); ?></div>
                             </div>
                         </div>
                         <?php if (!empty($health['top_queries'])): ?>
                             <div style="margin-top:16px;">
-                                <strong style="font-size:14px;color:#212529;"><?php _e('Top Queries', 'searchjet-instant-search'); ?></strong>
+                                <strong style="font-size:14px;color:#212529;"><?php esc_html_e('Top Queries', 'searchjet-instant-search'); ?></strong>
                                 <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
                                     <?php foreach (array_slice($health['top_queries'], 0, 5) as $q): ?>
                                         <span style="padding:4px 12px;background:#e9ecef;border-radius:12px;font-size:13px;color:#495057;"><?php echo esc_html(is_string($q) ? $q : ($q['query'] ?? '')); ?></span>
@@ -476,7 +476,7 @@ class DashboardPage {
                 <div class="searchjet-card mb-8">
                     <h2 style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-chart-indigo.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                        <?php _e('Quick Access', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Quick Access', 'searchjet-instant-search'); ?>
                     </h2>
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
                         <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-bulk-reindex')); ?>" class="searchjet-quick-card">
@@ -484,8 +484,8 @@ class DashboardPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-refresh-blue.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div>
-                                <strong><?php _e('Bulk Re-Index', 'searchjet-instant-search'); ?></strong>
-                                <span><?php _e('Full or targeted content reindexing', 'searchjet-instant-search'); ?></span>
+                                <strong><?php esc_html_e('Bulk Re-Index', 'searchjet-instant-search'); ?></strong>
+                                <span><?php esc_html_e('Full or targeted content reindexing', 'searchjet-instant-search'); ?></span>
                             </div>
                         </a>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-index-settings')); ?>" class="searchjet-quick-card">
@@ -493,8 +493,8 @@ class DashboardPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-sliders-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div>
-                                <strong><?php _e('Index Settings', 'searchjet-instant-search'); ?></strong>
-                                <span><?php _e('Configure post types, taxonomies & fields', 'searchjet-instant-search'); ?></span>
+                                <strong><?php esc_html_e('Index Settings', 'searchjet-instant-search'); ?></strong>
+                                <span><?php esc_html_e('Configure post types, taxonomies & fields', 'searchjet-instant-search'); ?></span>
                             </div>
                         </a>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-index-health')); ?>" class="searchjet-quick-card">
@@ -502,8 +502,8 @@ class DashboardPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-zap-red.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div>
-                                <strong><?php _e('Index Health', 'searchjet-instant-search'); ?></strong>
-                                <span><?php _e('Monitor index status & errors', 'searchjet-instant-search'); ?></span>
+                                <strong><?php esc_html_e('Index Health', 'searchjet-instant-search'); ?></strong>
+                                <span><?php esc_html_e('Monitor index status & errors', 'searchjet-instant-search'); ?></span>
                             </div>
                         </a>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-automations')); ?>" class="searchjet-quick-card">
@@ -511,8 +511,8 @@ class DashboardPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-chart-amber.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div>
-                                <strong><?php _e('Automations', 'searchjet-instant-search'); ?></strong>
-                                <span><?php _e('Workflows, n8n & Zapier integrations', 'searchjet-instant-search'); ?></span>
+                                <strong><?php esc_html_e('Automations', 'searchjet-instant-search'); ?></strong>
+                                <span><?php esc_html_e('Workflows, n8n & Zapier integrations', 'searchjet-instant-search'); ?></span>
                             </div>
                         </a>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-agents')); ?>" class="searchjet-quick-card">
@@ -520,8 +520,8 @@ class DashboardPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-pin-green.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div>
-                                <strong><?php _e('AI Agents', 'searchjet-instant-search'); ?></strong>
-                                <span><?php _e('Manage AI search & content agents', 'searchjet-instant-search'); ?></span>
+                                <strong><?php esc_html_e('AI Agents', 'searchjet-instant-search'); ?></strong>
+                                <span><?php esc_html_e('Manage AI search & content agents', 'searchjet-instant-search'); ?></span>
                             </div>
                         </a>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-task-history')); ?>" class="searchjet-quick-card">
@@ -529,8 +529,8 @@ class DashboardPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-clock-purple.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div>
-                                <strong><?php _e('Task History', 'searchjet-instant-search'); ?></strong>
-                                <span><?php _e('View past reindex & automation tasks', 'searchjet-instant-search'); ?></span>
+                                <strong><?php esc_html_e('Task History', 'searchjet-instant-search'); ?></strong>
+                                <span><?php esc_html_e('View past reindex & automation tasks', 'searchjet-instant-search'); ?></span>
                             </div>
                         </a>
                         <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-docs')); ?>" class="searchjet-quick-card">
@@ -538,8 +538,8 @@ class DashboardPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-chip-gray.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div>
-                                <strong><?php _e('Documentation', 'searchjet-instant-search'); ?></strong>
-                                <span><?php _e('Guides, API reference & changelog', 'searchjet-instant-search'); ?></span>
+                                <strong><?php esc_html_e('Documentation', 'searchjet-instant-search'); ?></strong>
+                                <span><?php esc_html_e('Guides, API reference & changelog', 'searchjet-instant-search'); ?></span>
                             </div>
                         </a>
                     </div>
@@ -549,12 +549,12 @@ class DashboardPage {
                 <div class="searchjet-card mb-8" style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px;">
                     <div style="display:flex;align-items:center;gap:10px;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-search-navy.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                        <span style="font-size:14px;font-weight:600;color:#152A53;"><?php _e('How It Works', 'searchjet-instant-search'); ?></span>
-                        <span style="font-size:13px;color:#6c757d;"><?php _e('See how AI-powered search works on your site', 'searchjet-instant-search'); ?></span>
+                        <span style="font-size:14px;font-weight:600;color:#152A53;"><?php esc_html_e('How It Works', 'searchjet-instant-search'); ?></span>
+                        <span style="font-size:13px;color:#6c757d;"><?php esc_html_e('See how AI-powered search works on your site', 'searchjet-instant-search'); ?></span>
                     </div>
                     <button type="button" class="searchjet-btn searchjet-btn-secondary" id="searchjet-show-how-it-works" style="white-space:nowrap;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-help-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('View Demo', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('View Demo', 'searchjet-instant-search'); ?>
                     </button>
                 </div>
 
@@ -562,20 +562,20 @@ class DashboardPage {
                 <div class="searchjet-card mb-8">
                     <h2 style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="var e=document.getElementById('env-details');e.style.display=e.style.display==='none'?'block':'none';">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-help-indigo.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                        <?php _e('System Information', 'searchjet-instant-search'); ?>
-                        <span style="font-size:12px;color:#6c757d;font-weight:400;"><?php _e('(click to expand)', 'searchjet-instant-search'); ?></span>
+                        <?php esc_html_e('System Information', 'searchjet-instant-search'); ?>
+                        <span style="font-size:12px;color:#6c757d;font-weight:400;"><?php esc_html_e('(click to expand)', 'searchjet-instant-search'); ?></span>
                     </h2>
                     <div id="env-details" style="display:none;margin-top:12px;">
                         <table class="searchjet-table" style="width:100%;border-collapse:collapse;">
                             <tbody>
-                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;width:200px;"><?php _e('Site URL', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><?php echo esc_html(home_url('/')); ?></td></tr>
-                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php _e('WordPress', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-debug-badge"><?php echo esc_html(get_bloginfo('version')); ?></span></td></tr>
-                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php _e('PHP', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-debug-badge"><?php echo esc_html(PHP_VERSION); ?></span></td></tr>
-                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php _e('Plugin Version', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-debug-badge"><?php echo esc_html(SEARCHJET_VERSION); ?></span></td></tr>
-                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php _e('WooCommerce', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><?php echo $has_woocommerce ? '<span style="color:#28a745;"><img src="' . esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-status-check-green.svg') . '" alt="" width="14" height="14" style="display:inline-block;vertical-align:-2px;margin-right:4px;"> ' . __('Active', 'searchjet-instant-search') . '</span>' : '<span style="color:#6c757d;">' . __('Not detected', 'searchjet-instant-search') . '</span>'; ?></td></tr>
+                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;width:200px;"><?php esc_html_e('Site URL', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><?php echo esc_html(home_url('/')); ?></td></tr>
+                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php esc_html_e('WordPress', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-debug-badge"><?php echo esc_html(get_bloginfo('version')); ?></span></td></tr>
+                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php esc_html_e('PHP', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-debug-badge"><?php echo esc_html(PHP_VERSION); ?></span></td></tr>
+                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php esc_html_e('Plugin Version', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-debug-badge"><?php echo esc_html(SEARCHJET_VERSION); ?></span></td></tr>
+                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php esc_html_e('WooCommerce', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><?php echo $has_woocommerce ? '<span style="color:#28a745;"><img src="' . esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-status-check-green.svg') . '" alt="" width="14" height="14" style="display:inline-block;vertical-align:-2px;margin-right:4px;"> ' . esc_html__('Active', 'searchjet-instant-search') . '</span>' : '<span style="color:#6c757d;">' . esc_html__('Not detected', 'searchjet-instant-search') . '</span>'; ?></td></tr>
                                 <?php if ($is_connected): ?>
-                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php _e('Plan', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-status <?php echo $is_free_plan ? 'searchjet-status-warning' : 'searchjet-status-connected'; ?>"><?php echo esc_html(PlanManager::get_plan_display_name($plan)); ?></span></td></tr>
-                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php _e('Task Status', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><?php printf(__('%d active, %d completed', 'searchjet-instant-search'), $task_stats['total_active'] ?? 0, $task_stats['total_completed'] ?? 0); ?></td></tr>
+                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php esc_html_e('Plan', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><span class="searchjet-status <?php echo $is_free_plan ? 'searchjet-status-warning' : 'searchjet-status-connected'; ?>"><?php echo esc_html(PlanManager::get_plan_display_name($plan)); ?></span></td></tr>
+                                <tr><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#6c757d;"><?php esc_html_e('Task Status', 'searchjet-instant-search'); ?></td><td style="padding:8px 12px;border-bottom:1px solid #f1f3f5;font-size:13px;color:#212529;"><?php printf(esc_html__('%d active, %d completed', 'searchjet-instant-search'), (int) ($task_stats['total_active'] ?? 0), (int) ($task_stats['total_completed'] ?? 0)); ?></td></tr>
                                 <?php endif; ?>
                             </tbody>
                         </table>
@@ -978,11 +978,11 @@ class DashboardPage {
                     btn.textContent = '<?php echo esc_js(__('Saving...', 'searchjet-instant-search')); ?>';
                     jQuery.post(ajaxurl, {
                         action: 'searchjet_save_api_key',
-                        nonce: '<?php echo wp_create_nonce('searchjet_wizard_nonce'); ?>',
+                        nonce: '<?php echo esc_js(wp_create_nonce('searchjet_wizard_nonce')); ?>',
                         api_key: key
                     }, function(response) {
                         if (response.success) {
-                            window.location.href = '<?php echo admin_url('admin.php?page=searchjet-settings'); ?>';
+                            window.location.href = '<?php echo esc_js(admin_url('admin.php?page=searchjet-settings')); ?>';
                         } else {
                             btn.disabled = false;
                             btn.textContent = '<?php echo esc_js(__('Save & Go to Settings', 'searchjet-instant-search')); ?>';
@@ -1098,12 +1098,12 @@ class DashboardPage {
             <div class="searchjet-guidance-section mb-8">
                 <h3 style="font-size:18px;font-weight:600;margin-bottom:16px;color:#152A53;">
                     <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-pin-navy.svg'); ?>" alt="" width="22" height="22" style="display:inline-block;vertical-align:middle;margin-right:6px;">
-                    <?php _e('Recommendations', 'searchjet-instant-search'); ?>
+                    <?php esc_html_e('Recommendations', 'searchjet-instant-search'); ?>
                 </h3>
                 <div class="searchjet-guidance-grid">
                     <?php foreach ($guidance_items as $item): ?>
                         <div class="searchjet-guidance-card searchjet-guidance-<?php echo esc_attr($item['type']); ?>">
-                            <div class="searchjet-guidance-icon"><?php echo $item['icon']; ?></div>
+                            <div class="searchjet-guidance-icon"><?php echo wp_kses_post($item['icon']); ?></div>
                             <div class="searchjet-guidance-content">
                                 <h4 class="mb-1 text-[#152A53]"><?php echo esc_html($item['title']); ?></h4>
                                 <p class="text-sm text-slate-600 mb-3"><?php echo esc_html($item['message']); ?></p>
@@ -1199,8 +1199,8 @@ class DashboardPage {
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-search-white.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                     </div>
                     <div>
-                        <h3><?php _e('SearchJet AI Bot', 'searchjet-instant-search'); ?></h3>
-                        <span class="sj-chatbot-status"><?php _e('Ask me anything about SearchJet', 'searchjet-instant-search'); ?></span>
+                        <h3><?php esc_html_e('SearchJet AI Bot', 'searchjet-instant-search'); ?></h3>
+                        <span class="sj-chatbot-status"><?php esc_html_e('Ask me anything about SearchJet', 'searchjet-instant-search'); ?></span>
                     </div>
                     <button class="searchjet-chatbot-close" id="searchjet-chatbot-close">&times;</button>
                 </div>
@@ -1209,26 +1209,26 @@ class DashboardPage {
                         <div class="avatar sj-avatar-bot">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-search-white.svg'); ?>" alt="" width="16" height="16" style="display:block;">
                         </div>
-                        <div class="bubble"><?php _e('Hi! I\'m SearchJet Assistant. How can I help you today?', 'searchjet-instant-search'); ?></div>
+                        <div class="bubble"><?php esc_html_e('Hi! I\'m SearchJet Assistant. How can I help you today?', 'searchjet-instant-search'); ?></div>
                     </div>
                     <div class="sj-quick-questions" id="sj-quick-questions">
                         <button class="sj-quick-btn" data-query="How do I get started?">
-                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-rocket.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php _e('Getting Started', 'searchjet-instant-search'); ?>
+                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-rocket.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php esc_html_e('Getting Started', 'searchjet-instant-search'); ?>
                         </button>
                         <button class="sj-quick-btn" data-query="How do I index content?">
-                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-package.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php _e('Indexing', 'searchjet-instant-search'); ?>
+                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-package.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php esc_html_e('Indexing', 'searchjet-instant-search'); ?>
                         </button>
                         <button class="sj-quick-btn" data-query="What plans are available?">
-                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-gem.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php _e('Plans & Pricing', 'searchjet-instant-search'); ?>
+                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-gem.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php esc_html_e('Plans & Pricing', 'searchjet-instant-search'); ?>
                         </button>
                         <button class="sj-quick-btn" data-query="How do I customize search UI?">
-                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-palette.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php _e('Customize UI', 'searchjet-instant-search'); ?>
+                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-palette.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php esc_html_e('Customize UI', 'searchjet-instant-search'); ?>
                         </button>
                         <button class="sj-quick-btn" data-query="WooCommerce integration">
-                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-cart.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php _e('WooCommerce', 'searchjet-instant-search'); ?>
+                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-cart.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php esc_html_e('WooCommerce', 'searchjet-instant-search'); ?>
                         </button>
                         <button class="sj-quick-btn" data-query="How do I contact support?">
-                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-chat.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php _e('Support', 'searchjet-instant-search'); ?>
+                            <span class="sj-quick-icon"><img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-chat.svg'); ?>" alt="" width="13" height="13" style="display:block;"></span> <?php esc_html_e('Support', 'searchjet-instant-search'); ?>
                         </button>
                     </div>
                     <div id="searchjet-chatbot-matches"></div>
@@ -1237,41 +1237,41 @@ class DashboardPage {
                             <div class="avatar sj-avatar-bot">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-help-white.svg'); ?>" alt="" width="16" height="16" style="display:block;">
                             </div>
-                            <div class="bubble"><?php _e('I couldn\'t find a specific answer. Try these resources:', 'searchjet-instant-search'); ?></div>
+                            <div class="bubble"><?php esc_html_e('I couldn\'t find a specific answer. Try these resources:', 'searchjet-instant-search'); ?></div>
                         </div>
                         <div class="searchjet-chatbot-links">
                             <a href="https://searchjetengine.com/docs/" target="_blank" class="searchjet-chatbot-link">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-book-blue.svg'); ?>" alt="" width="18" height="18" style="display:block;flex-shrink:0;">
-                                <?php _e('Full Documentation', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Full Documentation', 'searchjet-instant-search'); ?>
                             </a>
                             <a href="https://searchjetengine.com/contact" target="_blank" class="searchjet-chatbot-link">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-phone-blue.svg'); ?>" alt="" width="18" height="18" style="display:block;flex-shrink:0;">
-                                <?php _e('Contact Support', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Contact Support', 'searchjet-instant-search'); ?>
                             </a>
                             <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-docs')); ?>" class="searchjet-chatbot-link">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-help-blue.svg'); ?>" alt="" width="18" height="18" style="display:block;flex-shrink:0;">
-                                <?php _e('Plugin Docs Hub', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Plugin Docs Hub', 'searchjet-instant-search'); ?>
                             </a>
                         </div>
                     </div>
                 </div>
                 <div class="searchjet-chatbot-panel-footer">
-                    <input type="text" id="searchjet-chatbot-input" placeholder="<?php _e('Type your question...', 'searchjet-instant-search'); ?>" autocomplete="off">
+                    <input type="text" id="searchjet-chatbot-input" placeholder="<?php esc_attr_e('Type your question...', 'searchjet-instant-search'); ?>" autocomplete="off">
                     <button id="searchjet-chatbot-send">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-send-white.svg'); ?>" alt="" width="16" height="16" style="display:block;">
                     </button>
                 </div>
             </div>
-            <div class="searchjet-chatbot-tooltip" id="searchjet-chatbot-tooltip"><?php _e('Need help? I\'m here for you!', 'searchjet-instant-search'); ?></div>
-            <button class="searchjet-chatbot-btn" id="searchjet-chatbot-btn" aria-label="<?php _e('Open help chat', 'searchjet-instant-search'); ?>">
+            <div class="searchjet-chatbot-tooltip" id="searchjet-chatbot-tooltip"><?php esc_html_e('Need help? I\'m here for you!', 'searchjet-instant-search'); ?></div>
+            <button class="searchjet-chatbot-btn" id="searchjet-chatbot-btn" aria-label="<?php esc_attr_e('Open help chat', 'searchjet-instant-search'); ?>">
                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/dash-message-white.svg'); ?>" alt="" width="24" height="24" style="display:block;">
                 <span class="sj-chatbot-badge" id="sj-chatbot-badge">1</span>
             </button>
         </div>
 
         <script>
-        var searchjetFAQ = <?php echo json_encode($faqs, JSON_UNESCAPED_UNICODE); ?>;
-        var searchjetAdminUrl = <?php echo json_encode(admin_url('/')); ?>;
+        var searchjetFAQ = <?php echo wp_json_encode($faqs, JSON_UNESCAPED_UNICODE); ?>;
+        var searchjetAdminUrl = <?php echo wp_json_encode(admin_url('/')); ?>;
         </script>
         <script>
         document.addEventListener('DOMContentLoaded', function() {

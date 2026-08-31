@@ -154,7 +154,7 @@ class Runner
     public static function handleManualRun(): void
     {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions.', 'searchjet-instant-search'));
+            wp_die(esc_html__('Insufficient permissions.', 'searchjet-instant-search'));
         }
         check_admin_referer('searchjet_run_automations');
         self::runDaily();

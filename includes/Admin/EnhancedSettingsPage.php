@@ -294,7 +294,7 @@ class EnhancedSettingsPage {
 
     public static function renderAnalytics() {
         if (!current_user_can('manage_options')) {
-            wp_die(__('You do not have sufficient permissions to access this page.', 'searchjet-instant-search'));
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'searchjet-instant-search'));
         }
 
         // Auto-validate if key exists but client_info is missing
@@ -325,9 +325,9 @@ class EnhancedSettingsPage {
                 <div class="max-w-6xl mx-auto" style="position: relative; z-index: 1;">
                     <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 4px;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/enhanced-chart-white.svg'); ?>" alt="" width="32" height="32" style="display:block;">
-                        <h1 class="text-3xl text-white"><?php _e('Analytics', 'searchjet-instant-search'); ?></h1>
+                        <h1 class="text-3xl text-white"><?php esc_html_e('Analytics', 'searchjet-instant-search'); ?></h1>
                     </div>
-                    <p class="text-blue-100 text-xl"><?php _e('Search performance and usage statistics', 'searchjet-instant-search'); ?></p>
+                    <p class="text-blue-100 text-xl"><?php esc_html_e('Search performance and usage statistics', 'searchjet-instant-search'); ?></p>
                 </div>
             </div>
 
@@ -336,9 +336,9 @@ class EnhancedSettingsPage {
                     <div class="searchjet-alert searchjet-alert-info" style="margin-top: 24px;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/enhanced-info-teal.svg'); ?>" alt="" width="20" height="20" style="flex-shrink:0; margin-top:2px;display:block;">
                         <div>
-                            <strong><?php _e('Not Connected', 'searchjet-instant-search'); ?></strong><br>
-                            <?php _e('Connect your API key in Settings to view analytics.', 'searchjet-instant-search'); ?>
-                            <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-settings')); ?>" style="margin-left: 4px;"><?php _e('Go to Settings', 'searchjet-instant-search'); ?> &rarr;</a>
+                            <strong><?php esc_html_e('Not Connected', 'searchjet-instant-search'); ?></strong><br>
+                            <?php esc_html_e('Connect your API key in Settings to view analytics.', 'searchjet-instant-search'); ?>
+                            <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-settings')); ?>" style="margin-left: 4px;"><?php esc_html_e('Go to Settings', 'searchjet-instant-search'); ?> &rarr;</a>
                         </div>
                     </div>
                 <?php else: ?>
@@ -355,28 +355,28 @@ class EnhancedSettingsPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/enhanced-search-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div class="searchjet-stat-number"><?php echo number_format($limits['used_search_queries'] ?? 0); ?></div>
-                            <div class="searchjet-stat-label"><?php _e('Searches This Month', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-stat-label"><?php esc_html_e('Searches This Month', 'searchjet-instant-search'); ?></div>
                         </div>
                         <div class="searchjet-stat-card">
                             <div class="sj-stat-icon">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/enhanced-file-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div class="searchjet-stat-number"><?php echo number_format($indexed_count); ?></div>
-                            <div class="searchjet-stat-label"><?php _e('Indexed Documents', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-stat-label"><?php esc_html_e('Indexed Documents', 'searchjet-instant-search'); ?></div>
                         </div>
                         <div class="searchjet-stat-card">
                             <div class="sj-stat-icon">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/enhanced-refresh-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div class="searchjet-stat-number"><?php echo number_format($reindexes_today); ?> <span style="font-size: 16px; font-weight: 400; color: #94a3b8;">/ <?php echo -1 === $reindex_limit ? '∞' : number_format($reindex_limit); ?></span></div>
-                            <div class="searchjet-stat-label"><?php _e('Reindexes Today', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-stat-label"><?php esc_html_e('Reindexes Today', 'searchjet-instant-search'); ?></div>
                         </div>
                         <div class="searchjet-stat-card">
                             <div class="sj-stat-icon">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/enhanced-layers-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
                             <div class="searchjet-stat-number" style="color: #2563eb;"><?php echo esc_html($current_plan); ?></div>
-                            <div class="searchjet-stat-label"><?php _e('Current Plan', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-stat-label"><?php esc_html_e('Current Plan', 'searchjet-instant-search'); ?></div>
                         </div>
                     </div>
 
@@ -394,15 +394,15 @@ class EnhancedSettingsPage {
                     if (!empty($analytics['top_search_queries'])): ?>
                         <div class="searchjet-card">
                             <div class="sj-card-header">
-                                <h2><?php echo $search_icon; ?><?php _e('Top Search Queries', 'searchjet-instant-search'); ?></h2>
-                                <span class="sj-card-badge"><?php echo count($analytics['top_search_queries']); ?> <?php _e('queries', 'searchjet-instant-search'); ?></span>
+                                <h2><?php echo wp_kses_post($search_icon); ?><?php esc_html_e('Top Search Queries', 'searchjet-instant-search'); ?></h2>
+                                <span class="sj-card-badge"><?php echo count($analytics['top_search_queries']); ?> <?php esc_html_e('queries', 'searchjet-instant-search'); ?></span>
                             </div>
                             <div class="searchjet-analytics-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
                                 <?php foreach ($analytics['top_search_queries'] as $index => $item): ?>
                                     <div class="searchjet-analytics-item">
-                                        <span class="sj-rank"><?php echo $index + 1; ?></span>
+                                        <span class="sj-rank"><?php echo (int) $index + 1; ?></span>
                                         <div class="sj-query-wrap">
-                                            <?php echo $query_svg; ?>
+                                            <?php echo wp_kses_post($query_svg); ?>
                                             <span class="query"><?php echo esc_html($item['query'] ?? ''); ?></span>
                                         </div>
                                         <span class="count"><?php echo number_format($item['count'] ?? 0); ?></span>
@@ -413,8 +413,8 @@ class EnhancedSettingsPage {
                     <?php else: ?>
                         <div class="searchjet-card">
                             <div class="sj-card-header">
-                                <h2><?php echo $search_icon; ?><?php _e('Top Search Queries', 'searchjet-instant-search'); ?></h2>
-                                <span class="sj-card-badge"><?php _e('sample', 'searchjet-instant-search'); ?></span>
+                                <h2><?php echo wp_kses_post($search_icon); ?><?php esc_html_e('Top Search Queries', 'searchjet-instant-search'); ?></h2>
+                                <span class="sj-card-badge"><?php esc_html_e('sample', 'searchjet-instant-search'); ?></span>
                             </div>
                             <div class="searchjet-analytics-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
                                 <?php $sample_queries = [
@@ -427,9 +427,9 @@ class EnhancedSettingsPage {
                                 ]; ?>
                                 <?php foreach ($sample_queries as $index => $item): ?>
                                     <div class="searchjet-analytics-item">
-                                        <span class="sj-rank"><?php echo $index + 1; ?></span>
+                                        <span class="sj-rank"><?php echo (int) $index + 1; ?></span>
                                         <div class="sj-query-wrap">
-                                            <?php echo $query_svg; ?>
+                                            <?php echo wp_kses_post($query_svg); ?>
                                             <span class="query"><?php echo esc_html($item['query']); ?></span>
                                         </div>
                                         <span class="count"><?php echo number_format($item['count']); ?></span>
@@ -442,15 +442,15 @@ class EnhancedSettingsPage {
                     <?php if (!empty($analytics['zero_result_queries'])): ?>
                         <div class="searchjet-card">
                             <div class="sj-card-header">
-                                <h2><?php echo $alert_icon; ?><?php _e('Zero-Result Queries', 'searchjet-instant-search'); ?></h2>
-                                <span class="sj-card-badge" style="background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(220,38,38,0.1)); color: #ef4444;"><?php echo count($analytics['zero_result_queries']); ?> <?php _e('queries', 'searchjet-instant-search'); ?></span>
+                                <h2><?php echo wp_kses_post($alert_icon); ?><?php esc_html_e('Zero-Result Queries', 'searchjet-instant-search'); ?></h2>
+                                <span class="sj-card-badge" style="background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(220,38,38,0.1)); color: #ef4444;"><?php echo count($analytics['zero_result_queries']); ?> <?php esc_html_e('queries', 'searchjet-instant-search'); ?></span>
                             </div>
                             <div class="searchjet-analytics-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
                                 <?php foreach ($analytics['zero_result_queries'] as $index => $item): ?>
                                     <div class="searchjet-analytics-item zero-result">
-                                        <span class="sj-rank"><?php echo $index + 1; ?></span>
+                                        <span class="sj-rank"><?php echo (int) $index + 1; ?></span>
                                         <div class="sj-query-wrap">
-                                            <?php echo $query_svg; ?>
+                                            <?php echo wp_kses_post($query_svg); ?>
                                             <span class="query"><?php echo esc_html($item['query'] ?? ''); ?></span>
                                         </div>
                                         <span class="count"><?php echo number_format($item['count'] ?? 0); ?></span>
@@ -461,8 +461,8 @@ class EnhancedSettingsPage {
                     <?php else: ?>
                         <div class="searchjet-card">
                             <div class="sj-card-header">
-                                <h2><?php echo $alert_icon; ?><?php _e('Zero-Result Queries', 'searchjet-instant-search'); ?></h2>
-                                <span class="sj-card-badge" style="background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(220,38,38,0.1)); color: #ef4444;"><?php _e('sample', 'searchjet-instant-search'); ?></span>
+                                <h2><?php echo wp_kses_post($alert_icon); ?><?php esc_html_e('Zero-Result Queries', 'searchjet-instant-search'); ?></h2>
+                                <span class="sj-card-badge" style="background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(220,38,38,0.1)); color: #ef4444;"><?php esc_html_e('sample', 'searchjet-instant-search'); ?></span>
                             </div>
                             <div class="searchjet-analytics-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
                                 <?php $sample_zero_queries = [
@@ -473,9 +473,9 @@ class EnhancedSettingsPage {
                                 ]; ?>
                                 <?php foreach ($sample_zero_queries as $index => $item): ?>
                                     <div class="searchjet-analytics-item zero-result">
-                                        <span class="sj-rank"><?php echo $index + 1; ?></span>
+                                        <span class="sj-rank"><?php echo (int) $index + 1; ?></span>
                                         <div class="sj-query-wrap">
-                                            <?php echo $query_svg; ?>
+                                            <?php echo wp_kses_post($query_svg); ?>
                                             <span class="query"><?php echo esc_html($item['query']); ?></span>
                                         </div>
                                         <span class="count"><?php echo number_format($item['count']); ?></span>

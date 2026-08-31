@@ -64,7 +64,7 @@ class IndexSettingsPage {
     
     public static function render_page() {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions', 'searchjet-instant-search'));
+            wp_die(esc_html__('Insufficient permissions', 'searchjet-instant-search'));
         }
 
         $api_key = get_option('searchjet_hosted_api_key', '');
@@ -74,8 +74,8 @@ class IndexSettingsPage {
                 <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
                     <div class="max-w-6xl mx-auto flex items-center justify-between">
                         <div>
-                            <h1 class="text-3xl text-white mb-1"><?php _e('Index Settings', 'searchjet-instant-search'); ?></h1>
-                            <p class="text-blue-100 text-xl"><?php _e('Configure search index attributes and ranking rules', 'searchjet-instant-search'); ?></p>
+                            <h1 class="text-3xl text-white mb-1"><?php esc_html_e('Index Settings', 'searchjet-instant-search'); ?></h1>
+                            <p class="text-blue-100 text-xl"><?php esc_html_e('Configure search index attributes and ranking rules', 'searchjet-instant-search'); ?></p>
                         </div>
                     </div>
                 </div>
@@ -83,10 +83,10 @@ class IndexSettingsPage {
                     <div class="searchjet-alert searchjet-alert-warning" style="align-items:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/index-key-amber.svg'); ?>" alt="" width="24" height="24" style="display:block;flex-shrink:0;">
                         <div>
-                            <strong><?php _e('API Key Required', 'searchjet-instant-search'); ?></strong>
-                            <p style="margin:4px 0 12px;"><?php _e('Please configure your SearchJet API key in the main settings to access index configuration.', 'searchjet-instant-search'); ?></p>
+                            <strong><?php esc_html_e('API Key Required', 'searchjet-instant-search'); ?></strong>
+                            <p style="margin:4px 0 12px;"><?php esc_html_e('Please configure your SearchJet API key in the main settings to access index configuration.', 'searchjet-instant-search'); ?></p>
                             <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet')); ?>" class="searchjet-btn searchjet-btn-primary">
-                                <?php _e('Go to Settings', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Go to Settings', 'searchjet-instant-search'); ?>
                             </a>
                         </div>
                     </div>
@@ -101,12 +101,12 @@ class IndexSettingsPage {
             <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
                 <div class="max-w-6xl mx-auto flex items-center justify-between">
                     <div>
-                        <h1 class="text-3xl text-white mb-1"><?php _e('Index Settings', 'searchjet-instant-search'); ?></h1>
-                        <p class="text-blue-100 text-xl"><?php _e('Configure searchable attributes, filters, and ranking rules for your search index.', 'searchjet-instant-search'); ?></p>
+                        <h1 class="text-3xl text-white mb-1"><?php esc_html_e('Index Settings', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php esc_html_e('Configure searchable attributes, filters, and ranking rules for your search index.', 'searchjet-instant-search'); ?></p>
                     </div>
                     <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg">
                         <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                        <strong class="text-sm text-[#152A53]"><?php _e('Configuration', 'searchjet-instant-search'); ?></strong>
+                        <strong class="text-sm text-[#152A53]"><?php esc_html_e('Configuration', 'searchjet-instant-search'); ?></strong>
                     </div>
                 </div>
             </div>
@@ -116,47 +116,47 @@ class IndexSettingsPage {
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-indexing')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Indexing', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Indexing', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-bulk-reindex')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Bulk Re-Index', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Bulk Re-Index', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-index-health')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-zap-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Index Health', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Index Health', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-task-history')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-clock-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Task History', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Task History', 'searchjet-instant-search'); ?>
                     </a>
                 </div>
 
                 <div class="searchjet-card">
                     <h2>
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/index-database-indigo.svg'); ?>" alt="" width="20" height="20" style="display:block;flex-shrink:0;">
-                        <?php _e('Index Configuration', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Index Configuration', 'searchjet-instant-search'); ?>
                     </h2>
-                    <p class="description" style="margin-top:-12px;margin-bottom:24px;"><?php _e('Define how your content is searched and displayed', 'searchjet-instant-search'); ?></p>
+                    <p class="description" style="margin-top:-12px;margin-bottom:24px;"><?php esc_html_e('Define how your content is searched and displayed', 'searchjet-instant-search'); ?></p>
 
                     <form id="searchjet-index-settings-form">
                         <?php wp_nonce_field('searchjet_index_settings_nonce', 'searchjet_nonce'); ?>
 
                         <div id="searchjet-form-loading" class="searchjet-loading-state">
                             <div class="searchjet-spinner"></div>
-                            <p><?php _e('Loading index settings...', 'searchjet-instant-search'); ?></p>
+                            <p><?php esc_html_e('Loading index settings...', 'searchjet-instant-search'); ?></p>
                         </div>
 
                         <div id="searchjet-form-content" class="hidden">
                             <div class="searchjet-form-section">
                                 <div class="searchjet-section-header">
                                     <div>
-                                        <h4><?php _e('Searchable Attributes', 'searchjet-instant-search'); ?></h4>
-                                        <p class="description"><?php _e('Fields used for text search. Order matters - top fields have higher priority.', 'searchjet-instant-search'); ?></p>
+                                        <h4><?php esc_html_e('Searchable Attributes', 'searchjet-instant-search'); ?></h4>
+                                        <p class="description"><?php esc_html_e('Fields used for text search. Order matters - top fields have higher priority.', 'searchjet-instant-search'); ?></p>
                                     </div>
                                     <button type="button" class="sj-btn-add" data-type="searchable">
                                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/index-plus-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;">
-                                        <?php _e('Add', 'searchjet-instant-search'); ?>
+                                        <?php esc_html_e('Add', 'searchjet-instant-search'); ?>
                                     </button>
                                 </div>
                                 <div id="searchjet-searchable-attributes" class="searchjet-tags"></div>
@@ -165,12 +165,12 @@ class IndexSettingsPage {
                             <div class="searchjet-form-section">
                                 <div class="searchjet-section-header">
                                     <div>
-                                        <h4><?php _e('Filterable Attributes', 'searchjet-instant-search'); ?></h4>
-                                        <p class="description"><?php _e('Fields available for filtering and faceted search.', 'searchjet-instant-search'); ?></p>
+                                        <h4><?php esc_html_e('Filterable Attributes', 'searchjet-instant-search'); ?></h4>
+                                        <p class="description"><?php esc_html_e('Fields available for filtering and faceted search.', 'searchjet-instant-search'); ?></p>
                                     </div>
                                     <button type="button" class="sj-btn-add" data-type="filterable">
                                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/index-plus-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;">
-                                        <?php _e('Add', 'searchjet-instant-search'); ?>
+                                        <?php esc_html_e('Add', 'searchjet-instant-search'); ?>
                                     </button>
                                 </div>
                                 <div id="searchjet-filterable-attributes" class="searchjet-tags"></div>
@@ -179,12 +179,12 @@ class IndexSettingsPage {
                             <div class="searchjet-form-section">
                                 <div class="searchjet-section-header">
                                     <div>
-                                        <h4><?php _e('Sortable Attributes', 'searchjet-instant-search'); ?></h4>
-                                        <p class="description"><?php _e('Fields that can be used to sort search results.', 'searchjet-instant-search'); ?></p>
+                                        <h4><?php esc_html_e('Sortable Attributes', 'searchjet-instant-search'); ?></h4>
+                                        <p class="description"><?php esc_html_e('Fields that can be used to sort search results.', 'searchjet-instant-search'); ?></p>
                                     </div>
                                     <button type="button" class="sj-btn-add" data-type="sortable">
                                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/index-plus-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;">
-                                        <?php _e('Add', 'searchjet-instant-search'); ?>
+                                        <?php esc_html_e('Add', 'searchjet-instant-search'); ?>
                                     </button>
                                 </div>
                                 <div id="searchjet-sortable-attributes" class="searchjet-tags"></div>
@@ -193,8 +193,8 @@ class IndexSettingsPage {
                             <div class="searchjet-form-section">
                                 <div class="searchjet-section-header">
                                     <div>
-                                        <h4><?php _e('Ranking Rules', 'searchjet-instant-search'); ?></h4>
-                                        <p class="description"><?php _e('Define the importance order for search result ranking.', 'searchjet-instant-search'); ?></p>
+                                        <h4><?php esc_html_e('Ranking Rules', 'searchjet-instant-search'); ?></h4>
+                                        <p class="description"><?php esc_html_e('Define the importance order for search result ranking.', 'searchjet-instant-search'); ?></p>
                                     </div>
                                 </div>
                                 <textarea
@@ -204,14 +204,14 @@ class IndexSettingsPage {
                                     placeholder="words, typo, proximity, attribute, sort, exactness"
                                     class="searchjet-textarea"
                                 ></textarea>
-                                <p class="searchjet-help-text"><?php _e('Comma-separated list: words, typo, proximity, attribute, sort, exactness', 'searchjet-instant-search'); ?></p>
+                                <p class="searchjet-help-text"><?php esc_html_e('Comma-separated list: words, typo, proximity, attribute, sort, exactness', 'searchjet-instant-search'); ?></p>
                             </div>
 
                             <div class="searchjet-form-actions">
                                 <span id="last-saved" class="searchjet-save-status"></span>
                                 <button type="submit" class="searchjet-btn searchjet-btn-primary">
                                     <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-check-white.svg'); ?>" alt="" width="18" height="18" style="display:block;margin-right:6px;">
-                                    <?php _e('Save Changes', 'searchjet-instant-search'); ?>
+                                    <?php esc_html_e('Save Changes', 'searchjet-instant-search'); ?>
                                 </button>
                             </div>
                         </div>
@@ -221,31 +221,31 @@ class IndexSettingsPage {
                 <div class="searchjet-card">
                     <h2>
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/index-chart-indigo.svg'); ?>" alt="" width="20" height="20" style="display:block;flex-shrink:0;">
-                        <?php _e('Index Stats', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Index Stats', 'searchjet-instant-search'); ?>
                     </h2>
                     <div id="searchjet-stats-loading" class="searchjet-loading-state">
                         <div class="searchjet-spinner searchjet-spinner-sm"></div>
-                        <span><?php _e('Loading...', 'searchjet-instant-search'); ?></span>
+                        <span><?php esc_html_e('Loading...', 'searchjet-instant-search'); ?></span>
                     </div>
                     <div id="searchjet-stats-content" class="searchjet-grid searchjet-grid-3 hidden">
                         <div class="searchjet-stat-card">
                             <div class="searchjet-stat-number" id="stat-documents">-</div>
-                            <div class="searchjet-stat-label"><?php _e('Documents', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-stat-label"><?php esc_html_e('Documents', 'searchjet-instant-search'); ?></div>
                         </div>
                         <div class="searchjet-stat-card">
                             <div class="searchjet-stat-number" id="stat-indexing">-</div>
-                            <div class="searchjet-stat-label"><?php _e('Indexing', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-stat-label"><?php esc_html_e('Indexing', 'searchjet-instant-search'); ?></div>
                         </div>
                         <div class="searchjet-stat-card">
                             <div class="searchjet-stat-number" id="stat-pending">-</div>
-                            <div class="searchjet-stat-label"><?php _e('Queue', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-stat-label"><?php esc_html_e('Queue', 'searchjet-instant-search'); ?></div>
                         </div>
                         <div class="searchjet-stat-card" style="text-align:left;">
                             <div class="searchjet-tip-icon">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/index-info-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                             </div>
-                            <div style="font-size:15px;font-weight:600;color:#212529;margin-bottom:6px;"><?php _e('Tip', 'searchjet-instant-search'); ?></div>
-                            <p class="description" style="margin:0;"><?php _e('Searchable attributes are weighted by order. Place the most important fields at the top for better search results.', 'searchjet-instant-search'); ?></p>
+                            <div style="font-size:15px;font-weight:600;color:#212529;margin-bottom:6px;"><?php esc_html_e('Tip', 'searchjet-instant-search'); ?></div>
+                            <p class="description" style="margin:0;"><?php esc_html_e('Searchable attributes are weighted by order. Place the most important fields at the top for better search results.', 'searchjet-instant-search'); ?></p>
                         </div>
                     </div>
                 </div>

@@ -303,7 +303,7 @@ class TaskStatusTracker {
         $deleted = 0;
 
         // Get all task options
-        $results = $wpdb->get_results(
+        $results = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- read-only lookup of task option names.
             $wpdb->prepare(
                 "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
                 $wpdb->esc_like(self::OPTION_PREFIX) . '%'
@@ -334,7 +334,7 @@ class TaskStatusTracker {
         global $wpdb;
 
         // Delete all task options
-        $wpdb->query(
+        $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- intentional schema-scoped cleanup of task options.
             $wpdb->prepare(
                 "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
                 $wpdb->esc_like(self::OPTION_PREFIX) . '%'

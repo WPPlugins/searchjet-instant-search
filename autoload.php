@@ -1,4 +1,8 @@
 <?php
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 /**
  * SearchJet – standalone PSR-4 autoloader.
  *

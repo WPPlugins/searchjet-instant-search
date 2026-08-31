@@ -1,6 +1,10 @@
 <?php
 namespace SearchJet\Shortcodes;
 
+if (!defined('ABSPATH')) {
+    exit;
+}
+
 class SearchForm {
     private static function getHostUrl() {
         $hostUrl = get_option('searchjet_host_url');

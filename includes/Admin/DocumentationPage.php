@@ -43,12 +43,12 @@ class DocumentationPage {
             <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
                 <div class="max-w-6xl mx-auto flex items-center justify-between">
                     <div>
-                        <h1 class="text-3xl text-white mb-1"><?php _e('Documentation', 'searchjet-instant-search'); ?></h1>
-                        <p class="text-blue-100 text-xl"><?php _e('Everything you need to set up, configure, and optimize SearchJet for your WordPress site.', 'searchjet-instant-search'); ?></p>
+                        <h1 class="text-3xl text-white mb-1"><?php esc_html_e('Documentation', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php esc_html_e('Everything you need to set up, configure, and optimize SearchJet for your WordPress site.', 'searchjet-instant-search'); ?></p>
                     </div>
                     <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg">
                         <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                        <strong class="text-sm text-[#152A53]"><?php _e('Help', 'searchjet-instant-search'); ?></strong>
+                        <strong class="text-sm text-[#152A53]"><?php esc_html_e('Help', 'searchjet-instant-search'); ?></strong>
                     </div>
                 </div>
             </div>
@@ -58,31 +58,31 @@ class DocumentationPage {
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
                     <a href="https://searchjetengine.com/docs/" target="_blank" rel="noopener noreferrer" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-book.svg'); ?>" alt="" width="14" height="14" style="display:block;">
-                        <?php _e('Online Docs', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Online Docs', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="https://searchjetengine.com/contact" target="_blank" rel="noopener noreferrer" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-phone.svg'); ?>" alt="" width="14" height="14" style="display:block;">
-                        <?php _e('Contact Support', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Contact Support', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="https://searchjetengine.com/pricing" target="_blank" rel="noopener noreferrer" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-mic.svg'); ?>" alt="" width="14" height="14" style="display:block;">
-                        <?php _e('Pricing', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Pricing', 'searchjet-instant-search'); ?>
                     </a>
                 </div>
 
                 <div class="searchjet-docs-hub">
                 <!-- Hero -->
                 <div class="searchjet-docs-hero">
-                    <h1><?php _e('SearchJet Documentation', 'searchjet-instant-search'); ?></h1>
-                    <p><?php _e('Everything you need to set up, configure, and optimize SearchJet for your WordPress site.', 'searchjet-instant-search'); ?></p>
+                    <h1><?php esc_html_e('SearchJet Documentation', 'searchjet-instant-search'); ?></h1>
+                    <p><?php esc_html_e('Everything you need to set up, configure, and optimize SearchJet for your WordPress site.', 'searchjet-instant-search'); ?></p>
                     <div class="searchjet-docs-hero-links">
                         <a href="https://searchjetengine.com/docs/guides/get-started/quick-start-guide/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-hero-btn primary">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-file.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                            <?php _e('Quick Start Guide', 'searchjet-instant-search'); ?>
+                            <?php esc_html_e('Quick Start Guide', 'searchjet-instant-search'); ?>
                         </a>
                         <a href="https://searchjetengine.com/docs" target="_blank" rel="noopener noreferrer" class="searchjet-docs-hero-btn secondary">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-globe.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                            <?php _e('Online Documentation', 'searchjet-instant-search'); ?>
+                            <?php esc_html_e('Online Documentation', 'searchjet-instant-search'); ?>
                         </a>
                     </div>
                 </div>
@@ -93,43 +93,43 @@ class DocumentationPage {
                         <div class="searchjet-docs-card-icon">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-rocket.svg'); ?>" alt="" width="24" height="24" style="display:block;">
                         </div>
-                        <h3><?php _e('Quick Start', 'searchjet-instant-search'); ?></h3>
-                        <p><?php _e('Get up and running in minutes. Install, connect, and start searching.', 'searchjet-instant-search'); ?></p>
+                        <h3><?php esc_html_e('Quick Start', 'searchjet-instant-search'); ?></h3>
+                        <p><?php esc_html_e('Get up and running in minutes. Install, connect, and start searching.', 'searchjet-instant-search'); ?></p>
                     </a>
                     <a href="https://searchjetengine.com/docs/guides/get-started/admin-panel-guide/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
                         <div class="searchjet-docs-card-icon">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-gear.svg'); ?>" alt="" width="24" height="24" style="display:block;">
                         </div>
-                        <h3><?php _e('Admin Panel Guide', 'searchjet-instant-search'); ?></h3>
-                        <p><?php _e('Learn how to configure settings, manage exclusions, and customize your search.', 'searchjet-instant-search'); ?></p>
+                        <h3><?php esc_html_e('Admin Panel Guide', 'searchjet-instant-search'); ?></h3>
+                        <p><?php esc_html_e('Learn how to configure settings, manage exclusions, and customize your search.', 'searchjet-instant-search'); ?></p>
                     </a>
                     <a href="https://searchjetengine.com/docs/guides/features/searchjet-connect/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
                         <div class="searchjet-docs-card-icon">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-link.svg'); ?>" alt="" width="24" height="24" style="display:block;">
                         </div>
-                        <h3><?php _e('SearchJet Connect', 'searchjet-instant-search'); ?></h3>
-                        <p><?php _e('Connect multiple sites to a single SearchJet account for unified management.', 'searchjet-instant-search'); ?></p>
+                        <h3><?php esc_html_e('SearchJet Connect', 'searchjet-instant-search'); ?></h3>
+                        <p><?php esc_html_e('Connect multiple sites to a single SearchJet account for unified management.', 'searchjet-instant-search'); ?></p>
                     </a>
                     <a href="https://searchjetengine.com/docs/guides/features/ai-agents/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
                         <div class="searchjet-docs-card-icon">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-robot.svg'); ?>" alt="" width="24" height="24" style="display:block;">
                         </div>
-                        <h3><?php _e('AI Agents', 'searchjet-instant-search'); ?></h3>
-                        <p><?php _e('Create intelligent automation agents to optimize your search experience.', 'searchjet-instant-search'); ?></p>
+                        <h3><?php esc_html_e('AI Agents', 'searchjet-instant-search'); ?></h3>
+                        <p><?php esc_html_e('Create intelligent automation agents to optimize your search experience.', 'searchjet-instant-search'); ?></p>
                     </a>
                     <a href="https://searchjetengine.com/docs/guides/features/roadmap/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
                         <div class="searchjet-docs-card-icon">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-map.svg'); ?>" alt="" width="24" height="24" style="display:block;">
                         </div>
-                        <h3><?php _e('Roadmap', 'searchjet-instant-search'); ?></h3>
-                        <p><?php _e('See what features are coming and vote on what matters most to you.', 'searchjet-instant-search'); ?></p>
+                        <h3><?php esc_html_e('Roadmap', 'searchjet-instant-search'); ?></h3>
+                        <p><?php esc_html_e('See what features are coming and vote on what matters most to you.', 'searchjet-instant-search'); ?></p>
                     </a>
                     <a href="https://searchjetengine.com/docs/guides/troubleshooting/common-issues/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
                         <div class="searchjet-docs-card-icon">
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-wrench.svg'); ?>" alt="" width="24" height="24" style="display:block;">
                         </div>
-                        <h3><?php _e('Troubleshooting', 'searchjet-instant-search'); ?></h3>
-                        <p><?php _e('Solutions to common issues and answers to frequently asked questions.', 'searchjet-instant-search'); ?></p>
+                        <h3><?php esc_html_e('Troubleshooting', 'searchjet-instant-search'); ?></h3>
+                        <p><?php esc_html_e('Solutions to common issues and answers to frequently asked questions.', 'searchjet-instant-search'); ?></p>
                     </a>
                 </div>
 
@@ -137,19 +137,19 @@ class DocumentationPage {
                 <div class="searchjet-docs-promo">
                     <div class="searchjet-docs-promo-inner">
                         <div class="searchjet-docs-promo-content">
-                            <span class="searchjet-docs-promo-badge"><?php _e('Recommended', 'searchjet-instant-search'); ?></span>
-                            <h3><?php _e('Add AI Chat to Your Site', 'searchjet-instant-search'); ?></h3>
+                            <span class="searchjet-docs-promo-badge"><?php esc_html_e('Recommended', 'searchjet-instant-search'); ?></span>
+                            <h3><?php esc_html_e('Add AI Chat to Your Site', 'searchjet-instant-search'); ?></h3>
                             <p>
-                                <?php _e('Looking for an AI chatbot?', 'searchjet-instant-search'); ?> <strong><?php _e('Sentient AI', 'searchjet-instant-search'); ?></strong> <?php _e('combines AI-powered conversations with semantic search, WooCommerce support, and WordPress Autopilot — all from your WordPress dashboard.', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Looking for an AI chatbot?', 'searchjet-instant-search'); ?> <strong><?php esc_html_e('Sentient AI', 'searchjet-instant-search'); ?></strong> <?php esc_html_e('combines AI-powered conversations with semantic search, WooCommerce support, and WordPress Autopilot — all from your WordPress dashboard.', 'searchjet-instant-search'); ?>
                             </p>
                             <ul>
-                                <li><?php _e('Multi-provider AI (OpenAI, Claude, Gemini)', 'searchjet-instant-search'); ?></li>
-                                <li><?php _e('Semantic vector search with Local Brain', 'searchjet-instant-search'); ?></li>
-                                <li><?php _e('Browser-based FAQ matching (zero API cost)', 'searchjet-instant-search'); ?></li>
-                                <li><?php _e('WooCommerce product lookup & order status', 'searchjet-instant-search'); ?></li>
+                                <li><?php esc_html_e('Multi-provider AI (OpenAI, Claude, Gemini)', 'searchjet-instant-search'); ?></li>
+                                <li><?php esc_html_e('Semantic vector search with Local Brain', 'searchjet-instant-search'); ?></li>
+                                <li><?php esc_html_e('Browser-based FAQ matching (zero API cost)', 'searchjet-instant-search'); ?></li>
+                                <li><?php esc_html_e('WooCommerce product lookup & order status', 'searchjet-instant-search'); ?></li>
                             </ul>
                             <a href="https://wordpress.org/plugins/sentient-ai/" target="_blank" rel="noopener noreferrer" class="searchjet-btn searchjet-btn-primary" style="background:#16a34a;border-color:#16a34a;">
-                                <?php _e('Get Sentient AI Free', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Get Sentient AI Free', 'searchjet-instant-search'); ?>
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/arrow-right.svg'); ?>" alt="" width="14" height="14" style="display:block;">
                             </a>
                         </div>
@@ -157,7 +157,7 @@ class DocumentationPage {
                             <div class="searchjet-docs-promo-logo">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-brain.svg'); ?>" alt="" width="40" height="40" style="display:block;">
                             </div>
-                            <div class="searchjet-docs-promo-caption"><?php _e('Sentient AI', 'searchjet-instant-search'); ?></div>
+                            <div class="searchjet-docs-promo-caption"><?php esc_html_e('Sentient AI', 'searchjet-instant-search'); ?></div>
                         </div>
                     </div>
                 </div>
@@ -170,47 +170,47 @@ class DocumentationPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/plugin-info-icon.svg'); ?>" alt="<?php esc_attr_e('Plugin Information', 'searchjet-instant-search'); ?>" width="24" height="24" style="display:block;">
                             </div>
                             <div>
-                                <h3><?php _e('Plugin Information', 'searchjet-instant-search'); ?></h3>
+                                <h3><?php esc_html_e('Plugin Information', 'searchjet-instant-search'); ?></h3>
                                 <div class="searchjet-docs-version-badge">v<?php echo esc_html($plugin_version); ?></div>
                             </div>
                         </div>
                         <a href="https://searchjetengine.com/pricing" target="_blank" rel="noopener noreferrer" class="searchjet-btn searchjet-btn-primary">
-                            <?php _e('View Plans & Pricing', 'searchjet-instant-search'); ?>
+                            <?php esc_html_e('View Plans & Pricing', 'searchjet-instant-search'); ?>
                             <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/arrow-right.svg'); ?>" alt="" width="14" height="14" style="display:block;">
                         </a>
                     </div>
                     <div class="searchjet-docs-version-changelog">
-                        <strong><?php _e("What's New:", 'searchjet-instant-search'); ?></strong>
+                        <strong><?php esc_html_e("What's New:", 'searchjet-instant-search'); ?></strong>
                         <ul>
                             <li>
                                 <span class="searchjet-docs-version-check">
                                     <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-check.svg'); ?>" alt="" width="12" height="12" style="display:block;">
                                 </span>
-                                <?php _e('AI-powered typo correction and semantic search', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('AI-powered typo correction and semantic search', 'searchjet-instant-search'); ?>
                             </li>
                             <li>
                                 <span class="searchjet-docs-version-check">
                                     <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-check.svg'); ?>" alt="" width="12" height="12" style="display:block;">
                                 </span>
-                                <?php _e('Real-time indexing with instant updates', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Real-time indexing with instant updates', 'searchjet-instant-search'); ?>
                             </li>
                             <li>
                                 <span class="searchjet-docs-version-check">
                                     <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-check.svg'); ?>" alt="" width="12" height="12" style="display:block;">
                                 </span>
-                                <?php _e('WooCommerce product search with rich results', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('WooCommerce product search with rich results', 'searchjet-instant-search'); ?>
                             </li>
                             <li>
                                 <span class="searchjet-docs-version-check">
                                     <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-check.svg'); ?>" alt="" width="12" height="12" style="display:block;">
                                 </span>
-                                <?php _e('Customizable search UI with theme integration', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Customizable search UI with theme integration', 'searchjet-instant-search'); ?>
                             </li>
                             <li>
                                 <span class="searchjet-docs-version-check">
                                     <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-check.svg'); ?>" alt="" width="12" height="12" style="display:block;">
                                 </span>
-                                <?php _e('Advanced analytics dashboard', 'searchjet-instant-search'); ?>
+                                <?php esc_html_e('Advanced analytics dashboard', 'searchjet-instant-search'); ?>
                             </li>
                         </ul>
                     </div>

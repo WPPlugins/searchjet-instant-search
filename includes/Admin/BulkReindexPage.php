@@ -79,7 +79,7 @@ class BulkReindexPage {
 
     public static function render_page() {
         if (!current_user_can('manage_options')) {
-            wp_die(__('Insufficient permissions', 'searchjet-instant-search'));
+            wp_die(esc_html__('Insufficient permissions', 'searchjet-instant-search'));
         }
 
         $nonce = wp_create_nonce(self::NONCE_KEY);
@@ -90,12 +90,12 @@ class BulkReindexPage {
             <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
                 <div class="max-w-6xl mx-auto flex items-center justify-between">
                     <div>
-                        <h1 class="text-3xl text-white mb-1"><?php _e('Bulk Re-Index', 'searchjet-instant-search'); ?></h1>
-                        <p class="text-blue-100 text-xl"><?php _e('Synchronize your WordPress content with the search index. Rebuild your search data to ensure accurate and relevant results.', 'searchjet-instant-search'); ?></p>
+                        <h1 class="text-3xl text-white mb-1"><?php esc_html_e('Bulk Re-Index', 'searchjet-instant-search'); ?></h1>
+                        <p class="text-blue-100 text-xl"><?php esc_html_e('Synchronize your WordPress content with the search index. Rebuild your search data to ensure accurate and relevant results.', 'searchjet-instant-search'); ?></p>
                     </div>
                     <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-lg">
                         <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                        <strong class="text-sm text-[#152A53]"><?php _e('Ready', 'searchjet-instant-search'); ?></strong>
+                        <strong class="text-sm text-[#152A53]"><?php esc_html_e('Ready', 'searchjet-instant-search'); ?></strong>
                     </div>
                 </div>
             </div>
@@ -105,27 +105,27 @@ class BulkReindexPage {
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-indexing')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Indexing', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Indexing', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-index-settings')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-sliders-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Index Settings', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Index Settings', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-index-health')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-zap-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Index Health', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Index Health', 'searchjet-instant-search'); ?>
                     </a>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-task-history')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-clock-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php _e('Task History', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Task History', 'searchjet-instant-search'); ?>
                     </a>
                 </div>
 
                 <div class="searchjet-card" id="reindex-form-card">
-                    <h2><?php _e('Reindex Configuration', 'searchjet-instant-search'); ?></h2>
-                    <p class="description" style="margin-top:-12px;margin-bottom:24px;"><?php _e('Choose what content to reindex', 'searchjet-instant-search'); ?></p>
+                    <h2><?php esc_html_e('Reindex Configuration', 'searchjet-instant-search'); ?></h2>
+                    <p class="description" style="margin-top:-12px;margin-bottom:24px;"><?php esc_html_e('Choose what content to reindex', 'searchjet-instant-search'); ?></p>
                 <div class="searchjet-scope-section">
-                    <label class="searchjet-section-label"><?php _e('Synchronization Scope', 'searchjet-instant-search'); ?></label>
+                    <label class="searchjet-section-label"><?php esc_html_e('Synchronization Scope', 'searchjet-instant-search'); ?></label>
 
                     <div class="searchjet-scope-options">
                         <div class="searchjet-scope-option sj-scope-option active" data-scope="all">
@@ -134,8 +134,8 @@ class BulkReindexPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-globe-indigo.svg'); ?>" alt="" width="20" height="20" style="display:block;">
                             </div>
                             <div class="searchjet-scope-content">
-                                <span class="searchjet-scope-title"><?php _e('Global Sync', 'searchjet-instant-search'); ?></span>
-                                <span class="searchjet-scope-desc"><?php _e('Index all public content types across the entire database.', 'searchjet-instant-search'); ?></span>
+                                <span class="searchjet-scope-title"><?php esc_html_e('Global Sync', 'searchjet-instant-search'); ?></span>
+                                <span class="searchjet-scope-desc"><?php esc_html_e('Index all public content types across the entire database.', 'searchjet-instant-search'); ?></span>
                             </div>
                             <div class="searchjet-scope-check">
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-check-white.svg'); ?>" alt="" width="16" height="16" style="display:block;">
@@ -148,8 +148,8 @@ class BulkReindexPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-file-indigo.svg'); ?>" alt="" width="20" height="20" style="display:block;">
                             </div>
                             <div class="searchjet-scope-content">
-                                <span class="searchjet-scope-title"><?php _e('Targeted Sync', 'searchjet-instant-search'); ?></span>
-                                <span class="searchjet-scope-desc"><?php _e('Select specific content types to update.', 'searchjet-instant-search'); ?></span>
+                                <span class="searchjet-scope-title"><?php esc_html_e('Targeted Sync', 'searchjet-instant-search'); ?></span>
+                                <span class="searchjet-scope-desc"><?php esc_html_e('Select specific content types to update.', 'searchjet-instant-search'); ?></span>
                                 <select id="post-type-select" disabled>
                                     <?php foreach ($post_types as $ptype): ?>
                                         <option value="<?php echo esc_attr($ptype); ?>"><?php echo esc_html(ucfirst($ptype)); ?></option>
@@ -167,8 +167,8 @@ class BulkReindexPage {
                                 <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-calendar-indigo.svg'); ?>" alt="" width="20" height="20" style="display:block;">
                             </div>
                             <div class="searchjet-scope-content">
-                                <span class="searchjet-scope-title"><?php _e('Differential Sync', 'searchjet-instant-search'); ?></span>
-                                <span class="searchjet-scope-desc"><?php _e('Only process entries modified after a specific date.', 'searchjet-instant-search'); ?></span>
+                                <span class="searchjet-scope-title"><?php esc_html_e('Differential Sync', 'searchjet-instant-search'); ?></span>
+                                <span class="searchjet-scope-desc"><?php esc_html_e('Only process entries modified after a specific date.', 'searchjet-instant-search'); ?></span>
                                 <input type="date" id="date-from" disabled>
                             </div>
                             <div class="searchjet-scope-check">
@@ -180,8 +180,8 @@ class BulkReindexPage {
 
                 <div class="searchjet-modifier">
                     <div class="searchjet-modifier-info">
-                        <strong><?php _e('Force Full Reindex', 'searchjet-instant-search'); ?></strong>
-                        <div class="description"><?php _e('Purges the current index before rebuilding. Use only if severe data inconsistency is detected.', 'searchjet-instant-search'); ?></div>
+                        <strong><?php esc_html_e('Force Full Reindex', 'searchjet-instant-search'); ?></strong>
+                        <div class="description"><?php esc_html_e('Purges the current index before rebuilding. Use only if severe data inconsistency is detected.', 'searchjet-instant-search'); ?></div>
                     </div>
                     <div class="searchjet-toggle-switch">
                         <input type="checkbox" id="force-full" name="force_full">
@@ -197,15 +197,15 @@ class BulkReindexPage {
                     ?>
                     <button id="start-reindex-btn" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg"<?php echo $limit_reached ? ' disabled' : ''; ?>>
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-white.svg'); ?>" alt="" width="18" height="18" style="display:block;margin-right:6px;">
-                        <?php _e('Start Reindex', 'searchjet-instant-search'); ?>
+                        <?php esc_html_e('Start Reindex', 'searchjet-instant-search'); ?>
                     </button>
                     <?php if ($limit_reached): ?>
                         <div class="searchjet-alert searchjet-alert-warning" style="width:100%;">
-                            <strong><?php _e('Daily reindex limit reached.', 'searchjet-instant-search'); ?></strong>
+                            <strong><?php esc_html_e('Daily reindex limit reached.', 'searchjet-instant-search'); ?></strong>
                             <?php printf(
-                                __('You have used %1$d of %2$d reindexes today. The limit resets tomorrow.', 'searchjet-instant-search'),
-                                $reindexes_today,
-                                $reindexing_per_day
+                                esc_html__('You have used %1$d of %2$d reindexes today. The limit resets tomorrow.', 'searchjet-instant-search'),
+                                (int) $reindexes_today,
+                                (int) $reindexing_per_day
                             ); ?>
                         </div>
                     <?php endif; ?>
@@ -213,9 +213,9 @@ class BulkReindexPage {
             </div>
 
             <div class="searchjet-card" id="progress-card" style="display: none;">
-                <h2><?php _e('Progress', 'searchjet-instant-search'); ?></h2>
+                <h2><?php esc_html_e('Progress', 'searchjet-instant-search'); ?></h2>
                 <div class="searchjet-progress-header">
-                    <span class="searchjet-status searchjet-status-info" id="progress-status-text"><?php _e('Starting...', 'searchjet-instant-search'); ?></span>
+                    <span class="searchjet-status searchjet-status-info" id="progress-status-text"><?php esc_html_e('Starting...', 'searchjet-instant-search'); ?></span>
                     <strong class="searchjet-progress-percent" id="progress-percent">0%</strong>
                 </div>
 
@@ -225,11 +225,11 @@ class BulkReindexPage {
 
                 <div class="searchjet-progress-stats">
                     <div>
-                        <div class="searchjet-progress-text"><?php _e('Records Processed', 'searchjet-instant-search'); ?></div>
+                        <div class="searchjet-progress-text"><?php esc_html_e('Records Processed', 'searchjet-instant-search'); ?></div>
                         <strong style="font-size:15px;color:#212529;" id="records-processed">0 / 0</strong>
                     </div>
                     <div>
-                        <div class="searchjet-progress-text"><?php _e('Task ID', 'searchjet-instant-search'); ?></div>
+                        <div class="searchjet-progress-text"><?php esc_html_e('Task ID', 'searchjet-instant-search'); ?></div>
                         <code style="font-size:13px;" id="task-uid">--</code>
                     </div>
                 </div>
@@ -240,18 +240,18 @@ class BulkReindexPage {
             <div class="searchjet-grid searchjet-grid-3">
                 <div class="searchjet-stat-card">
                     <div class="searchjet-stat-number"><?php echo number_format($count->publish); ?></div>
-                    <div class="searchjet-stat-label"><?php _e('Total Entries', 'searchjet-instant-search'); ?></div>
+                    <div class="searchjet-stat-label"><?php esc_html_e('Total Entries', 'searchjet-instant-search'); ?></div>
                 </div>
                 <div class="searchjet-stat-card">
                     <div class="searchjet-stat-number" style="font-size:24px;line-height:1.3;"><?php echo esc_html(get_option('searchjet_last_reindex', __('Never', 'searchjet-instant-search'))); ?></div>
-                    <div class="searchjet-stat-label"><?php _e('Last Sync', 'searchjet-instant-search'); ?></div>
+                    <div class="searchjet-stat-label"><?php esc_html_e('Last Sync', 'searchjet-instant-search'); ?></div>
                 </div>
                 <div class="searchjet-stat-card" style="text-align:left;">
                     <div class="searchjet-tip-icon">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-lightbulb-indigo.svg'); ?>" alt="" width="22" height="22" style="display:block;">
                     </div>
-                    <div style="font-size:15px;font-weight:600;color:#212529;margin-bottom:6px;"><?php _e('Pro Tip', 'searchjet-instant-search'); ?></div>
-                    <p class="description" style="margin:0;"><?php _e('Large indexes are automatically processed in optimized asynchronous batches to maintain high system availability.', 'searchjet-instant-search'); ?></p>
+                    <div style="font-size:15px;font-weight:600;color:#212529;margin-bottom:6px;"><?php esc_html_e('Pro Tip', 'searchjet-instant-search'); ?></div>
+                    <p class="description" style="margin:0;"><?php esc_html_e('Large indexes are automatically processed in optimized asynchronous batches to maintain high system availability.', 'searchjet-instant-search'); ?></p>
                 </div>
             </div>
         </div>

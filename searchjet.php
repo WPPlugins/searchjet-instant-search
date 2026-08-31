@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 2.0.2
+ * Version: 2.0.3
  * Author: Maidul
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 // Define plugin constants
-define('SEARCHJET_VERSION', '2.0.2');
+define('SEARCHJET_VERSION', '2.0.3');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -197,9 +197,9 @@ function searchjet_check_requirements() {
         deactivate_plugins(plugin_basename(__FILE__));
         wp_die(
             sprintf(
-                __('SearchJet requires PHP version %s or higher. You are running version %s.', 'searchjet-instant-search'),
-                $php_version,
-                PHP_VERSION
+                esc_html__('SearchJet requires PHP version %s or higher. You are running version %s.', 'searchjet-instant-search'),
+                esc_html($php_version),
+                esc_html(PHP_VERSION)
             )
         );
     }
@@ -208,9 +208,9 @@ function searchjet_check_requirements() {
         deactivate_plugins(plugin_basename(__FILE__));
         wp_die(
             sprintf(
-                __('SearchJet requires WordPress version %s or higher. You are running version %s.', 'searchjet-instant-search'),
-                $wp_version,
-                get_bloginfo('version')
+                esc_html__('SearchJet requires WordPress version %s or higher. You are running version %s.', 'searchjet-instant-search'),
+                esc_html($wp_version),
+                esc_html(get_bloginfo('version'))
             )
         );
     }
