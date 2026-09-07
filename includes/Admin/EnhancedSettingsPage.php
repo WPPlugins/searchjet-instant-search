@@ -106,6 +106,7 @@ class EnhancedSettingsPage {
         $settings = [
             'searchjet_hosted_api_key' => ['type' => 'string', 'sanitize_callback' => 'sanitize_text_field'],
             'searchjet_disable_search_mode' => ['type' => 'boolean', 'sanitize_callback' => 'absint'],
+            'searchjet_delete_data_on_uninstall' => ['type' => 'boolean', 'sanitize_callback' => 'absint'],
         ];
 
         foreach ($settings as $option => $args) {

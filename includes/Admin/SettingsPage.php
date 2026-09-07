@@ -235,6 +235,20 @@ class SettingsPage {
                                 </div>
                             </label>
                         </div>
+                        <div class="searchjet-form-group" style="margin-top:20px;">
+                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+                                <input type="hidden" name="searchjet_delete_data_on_uninstall" value="0">
+                                <input type="checkbox"
+                                       name="searchjet_delete_data_on_uninstall"
+                                       value="1"
+                                       <?php checked(get_option('searchjet_delete_data_on_uninstall'), 1); ?>
+                                       style="width:18px;height:18px;">
+                                <div>
+                                    <strong style="display:block;font-size:14px;color:#1e293b;"><?php esc_html_e('Delete Data on Uninstall', 'searchjet-instant-search'); ?></strong>
+                                    <span style="font-size:13px;color:#6c757d;"><?php esc_html_e('When deleting the plugin, also delete all SearchJet data. Leave off to keep your data.', 'searchjet-instant-search'); ?></span>
+                                </div>
+                            </label>
+                        </div>
                     </div>
 
                     <div style="margin-top:32px;">
