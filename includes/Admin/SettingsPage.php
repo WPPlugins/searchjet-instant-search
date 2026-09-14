@@ -33,7 +33,6 @@ class SettingsPage {
         // Auto-validate if key exists but client_info is missing
         $api_key = get_option('searchjet_hosted_api_key', '');
         $client_info = get_option('searchjet_client_info', []);
-        error_log('[SearchJet] SettingsPage render: api_key option=' . var_export($api_key, true) . ' | client_info=' . (empty($client_info) ? 'EMPTY' : 'SET'));
         if (!empty($api_key) && empty($client_info)) {
             \SearchJet\API\SearchJetRemoteClient::fetchClientInfo($api_key, true);
             // Re-read after attempt — persistClientInfo may have run inside fetchClientInfo callers

@@ -51,11 +51,7 @@ class BulkReindexPage {
             true
         );
 
-        $limits = get_transient('searchjet_usage_limits') ?: [];
-        $client_info = get_option('searchjet_client_info', []);
-        if (empty($limits) && !empty($client_info['usage_limits'])) {
-            $limits = $client_info['usage_limits'];
-        }
+        $limits = \SearchJet\Services\PlanManager::get_usage_limits();
         $reindexes_today = \SearchJet\Services\PlanManager::get_reindexes_today();
         $reindexing_per_day = (int) \SearchJet\Services\PlanManager::get_limit('reindexing_per_day');
         wp_localize_script('searchjet-bulk-reindex', 'searchjetBulkReindex', [

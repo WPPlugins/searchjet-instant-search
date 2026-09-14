@@ -423,7 +423,7 @@ class PlanManager {
 		if ( -1 === $days ) {
 			return 'Unlimited';
 		}
-		return $days . ' ' . _n( 'day', 'days', $days, 'searchjet' );
+		return $days . ' ' . _n( 'day', 'days', $days, 'searchjet-instant-search' );
 	}
 
 	/**
@@ -461,6 +461,20 @@ class PlanManager {
 	}
 
 	/**
+	 * Get usage limits from transient, falling back to client_info option.
+	 *
+	 * @return array
+	 */
+	public static function get_usage_limits() {
+		$limits = get_transient( 'searchjet_usage_limits' ) ?: [];
+		$client_info = get_option( 'searchjet_client_info', [] );
+		if ( empty( $limits ) && ! empty( $client_info['usage_limits'] ) ) {
+			$limits = $client_info['usage_limits'];
+		}
+		return $limits;
+	}
+
+	/**
 	 * Get effective number of reindexes used today.
 	 *
 	 * The backend's `reindexes_today` counter is used as the source of truth,
@@ -473,11 +487,7 @@ class PlanManager {
 	 * @return int
 	 */
 	public static function get_reindexes_today() {
-		$limits = get_transient( 'searchjet_usage_limits' ) ?: [];
-		$client_info = get_option( 'searchjet_client_info', [] );
-		if ( empty( $limits ) && ! empty( $client_info['usage_limits'] ) ) {
-			$limits = $client_info['usage_limits'];
-		}
+		$limits = self::get_usage_limits();
 
 		$api_count = (int) ( $limits['reindexes_today'] ?? 0 );
 		$last_reindexed = (string) ( $limits['last_reindexed'] ?? '' );
@@ -515,10 +525,10 @@ class PlanManager {
 		$plan = $plan ? $plan : self::get_current_plan();
 
 		$names = array(
-			'free'       => __( 'Free', 'searchjet' ),
-			'pro'        => __( 'Pro', 'searchjet' ),
-			'growth'     => __( 'Growth', 'searchjet' ),
-			'enterprise' => __( 'Enterprise', 'searchjet' ),
+			'free'       => __( 'Free', 'searchjet-instant-search' ),
+			'pro'        => __( 'Pro', 'searchjet-instant-search' ),
+			'growth'     => __( 'Growth', 'searchjet-instant-search' ),
+			'enterprise' => __( 'Enterprise', 'searchjet-instant-search' ),
 		);
 
 		return isset( $names[ $plan ] ) ? $names[ $plan ] : ucfirst( $plan );

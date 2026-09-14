@@ -235,7 +235,7 @@ class BatchDeleteHelper {
             'deleted' => isset($delete_result['deletedCount']) ? $delete_result['deletedCount'] : count($doc_ids),
             'reindexed' => $index_result['count'] ?? 0,
             'message' => sprintf(
-                __('Reindexed %d posts', 'searchjet'),
+                __('Reindexed %d posts', 'searchjet-instant-search'),
                 $index_result['count'] ?? 0
             ),
         ];

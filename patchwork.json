@@ -4,6 +4,7 @@
         "defined",
         "class_exists",
         "constant",
-        "time"
+        "time",
+        "error_log"
     ]
 }

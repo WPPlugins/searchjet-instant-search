@@ -97,11 +97,6 @@ final class Manager
         if (class_exists(__NAMESPACE__ . '\\Events') && method_exists(Events::class, 'init')) {
             Events::init();
         }
-
-        // If Schedules exists (added in v1.1.1), ensure custom schedules exist.
-        if (class_exists(__NAMESPACE__ . '\\Schedules') && method_exists(Schedules::class, 'ensure_schedules')) {
-            Schedules::ensure_schedules();
-        }
     }
 
     /**

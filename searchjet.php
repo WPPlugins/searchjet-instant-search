@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 2.0.4
+ * Version: 2.0.5
  * Author: Maidul
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
@@ -23,7 +23,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 // Define plugin constants
-define('SEARCHJET_VERSION', '2.0.4');
+define('SEARCHJET_VERSION', '2.0.5');
+define('SEARCHJET_PLUGIN_VERSION', '2.0.5');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));
@@ -141,33 +142,7 @@ class SearchJet_Plugin {
      * Create default plugin options
      */
     private function create_plugin_options() {
-        $default_options = [
-            'searchjet_api_key' => '',
-            'searchjet_project_id' => '',
-            'searchjet_hosted_api_key' => '',
-            'searchjet_search_mode' => 'js',
-            'searchjet_disable_search_mode' => 0,
-            'searchjet_delete_data_on_uninstall' => 0,
-            'searchjet_automations_enabled' => 1,
-            'searchjet_zr_threshold' => 5,
-            'searchjet_zr_window' => 600,
-            'searchjet_require_event_nonce' => 1,
-            'searchjet_ui_options' => [
-                'show_thumbnail' => 1,
-                'show_price' => 1,
-                'show_rating' => 1,
-                'show_stock' => 1,
-                'show_category' => 1,
-                'highlight_term' => 1,
-                'view_all_link' => 1,
-            ],
-            'searchjet_exclude_post_types' => '',
-            'searchjet_include_status' => 'publish',
-            'searchjet_exclude_sticky' => 0,
-            'searchjet_exclude_protected' => 0,
-            'searchjet_exclude_mime_types' => '',
-            'searchjet_attributes' => '',
-        ];
+        $default_options = \SearchJet\Helpers\Defaults::options();
         
         foreach ($default_options as $option => $default_value) {
             if (get_option($option, null) === null) {

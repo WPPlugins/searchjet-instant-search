@@ -4,6 +4,7 @@ namespace SearchJet\API;
 use WP_REST_Server;
 use WP_REST_Request;
 use WP_REST_Response;
+use SearchJet\Helpers\NetworkHelper;
 
 /**
  * REST endpoint for tracking click analytics
@@ -54,7 +55,7 @@ class ClickAnalyticsEndpoint {
 
     public static function handleClick(WP_REST_Request $request) {
         // Rate limiting per IP
-        $ip = self::clientIp();
+        $ip = NetworkHelper::clientIp();
         $rl_key = 'sj_click_rl_' . md5($ip);
         $rl = (int) get_transient($rl_key);
 
@@ -114,31 +115,9 @@ class ClickAnalyticsEndpoint {
             'search_log_id' => $search_log_id !== '' ? substr($search_log_id, 0, 100) : null,
             'session_id' => $session_id !== '' ? substr($session_id, 0, 120) : null,
             'timestamp' => time(),
-            'ip' => self::clientIp(),
+            'ip' => NetworkHelper::clientIp(),
             'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? substr($_SERVER['HTTP_USER_AGENT'], 0, 250) : null,
             'referer' => isset($_SERVER['HTTP_REFERER']) ? esc_url_raw($_SERVER['HTTP_REFERER']) : null,
         ];
-    }
-
-    /**
-     * Best-effort client IP extraction
-     */
-    protected static function clientIp(): string {
-        $keys = [
-            'HTTP_CF_CONNECTING_IP',
-            'HTTP_X_FORWARDED_FOR',
-            'HTTP_X_REAL_IP',
-            'HTTP_CLIENT_IP',
-            'REMOTE_ADDR',
-        ];
-        foreach ($keys as $k) {
-            if (!empty($_SERVER[$k])) {
-                $raw = (string) $_SERVER[$k];
-                // X-Forwarded-For may contain a list
-                $ip = preg_split('/\s*,\s*/', $raw)[0];
-                return $ip;
-            }
-        }
-        return '0.0.0.0';
     }
 }

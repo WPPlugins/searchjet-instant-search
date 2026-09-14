@@ -50,9 +50,8 @@ class EnhancedSettingsPage {
         $new_key = is_string($new_value) ? trim($new_value) : '';
         $old_key = is_string($old_value) ? trim($old_value) : '';
 
-        error_log('[SearchJet] onApiKeyUpdated: old=' . var_export($old_key, true) . ' new=' . var_export($new_key, true));
         if ($new_key === '' && $old_key !== '') {
-            error_log('[SearchJet] onApiKeyUpdated: KEY WAS CLEARED! Backtrace: ' . wp_debug_backtrace_summary());
+            error_log('[SearchJet] onApiKeyUpdated: KEY WAS CLEARED');
         }
 
         // Key was cleared
@@ -142,30 +141,6 @@ class EnhancedSettingsPage {
             $sanitized[$key] = isset($value[$key]) ? absint($value[$key]) : $default;
         }
         return $sanitized;
-    }
-
-    private static function handleSettingsSubmission() {
-        if (!is_admin()) { return; }
-        if (!isset($_POST['option_page']) || $_POST['option_page'] !== 'searchjet_settings') { return; }
-        if (!current_user_can('manage_options')) { return; }
-        if (!isset($_POST['_wpnonce']) || !wp_verify_nonce($_POST['_wpnonce'], 'searchjet_settings-options')) { return; }
-
-        $new_key = isset($_POST['searchjet_hosted_api_key']) ? trim((string) wp_unslash($_POST['searchjet_hosted_api_key'])) : '';
-        $old_key = trim((string) get_option('searchjet_hosted_api_key', ''));
-
-        if ($new_key === '' && $old_key !== '') {
-            self::clearClientState();
-            update_option('searchjet_hosted_api_key', '');
-            return;
-        }
-
-        if ($new_key !== '' && $new_key !== $old_key) {
-            update_option('searchjet_hosted_api_key', $new_key);
-            error_log('[SearchJet] Settings saved: new key differs from old, attempting validation...');
-            self::fetchAndPersistClientInfo($new_key);
-            $check = get_option('searchjet_client_info', []);
-            error_log('[SearchJet] Settings saved: client_info after persist = ' . (empty($check) ? 'EMPTY' : 'SET (' . count($check) . ' keys)'));
-        }
     }
 
     private static function clearClientState() {

@@ -4,7 +4,7 @@ Tags: search, woocommerce, ajax, instant, analytics
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.4
+Stable tag: 2.0.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -133,6 +133,15 @@ Zero‑Result Burst detection is an automation that monitors when multiple zero-
 8. Intelligent search optimization powered by AI agents
 
 == Changelog ==
+
+= 2.0.5 =
+* **IMPROVEMENT** - Code refactoring for improved readability and maintainability
+* **IMPROVEMENT** - Added Defaults helper class for centralized option management
+* **IMPROVEMENT** - Added NetworkHelper for improved network operations
+* **IMPROVEMENT** - Enhanced PlanManager with get_usage_limits() method for better usage tracking
+* **IMPROVEMENT** - Fixed text domain inconsistencies across service classes
+* **IMPROVEMENT** - Removed unused AI/Router.php and Automations/Schedules.php files
+* **IMPROVEMENT** - Added comprehensive test coverage for core functionality
 
 = 2.0.4 =
 * **NEW** - Added "Delete Data on Uninstall" option under Advanced Settings. When enabled, deleting the plugin removes all SearchJet data (API key, settings, transients, and cron schedules); by default no data is removed

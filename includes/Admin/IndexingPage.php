@@ -41,11 +41,7 @@ class IndexingPage {
         $attrs_raw  = get_option('searchjet_attributes', '');
         $attrs_list = array_values(array_filter(array_map('trim', preg_split('/[\n,]+/', (string) $attrs_raw)), function($v){ return $v !== ''; }));
 
-        $limits = get_transient('searchjet_usage_limits') ?: [];
-        $client_info = get_option('searchjet_client_info', []);
-        if (empty($limits) && !empty($client_info['usage_limits'])) {
-            $limits = $client_info['usage_limits'];
-        }
+        $limits = \SearchJet\Services\PlanManager::get_usage_limits();
         $reindexes_today = \SearchJet\Services\PlanManager::get_reindexes_today();
         $reindexing_per_day = (int) \SearchJet\Services\PlanManager::get_limit('reindexing_per_day');
         wp_localize_script('searchjet-admin-enhanced', 'SearchJetAdmin', [

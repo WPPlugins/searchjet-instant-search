@@ -3,6 +3,7 @@ namespace SearchJet;
 
 use SearchJet\Shortcodes\FederatedSearch;
 use SearchJet\Shortcodes\SearchForm;
+use SearchJet\Helpers\Defaults;
 
 
 use SearchJet\API\IndexSync;
@@ -96,37 +97,11 @@ class Plugin {
     }
 
     public static function activate() {
-        if (!get_option('searchjet_api_key')) {
-            update_option('searchjet_api_key', '');
-        }
-        if (!get_option('searchjet_project_id')) {
-            update_option('searchjet_project_id', '');
-        }
-        // Defaults for automations and event security
-        if (get_option('searchjet_automations_enabled', null) === null) {
-            update_option('searchjet_automations_enabled', 1);
-        }
-        if (get_option('searchjet_zr_threshold', null) === null) {
-            update_option('searchjet_zr_threshold', 5); // 5 zero-result searches
-        }
-        if (get_option('searchjet_zr_window', null) === null) {
-            update_option('searchjet_zr_window', 600); // 10 minutes
-        }
-        if (get_option('searchjet_require_event_nonce', null) === null) {
-            update_option('searchjet_require_event_nonce', 1); // require nonce by default
-        }
-        // Set defaults for searchjet_ui_options if not already defined
-        if (get_option('searchjet_ui_options', null) === null) {
-            update_option('searchjet_ui_options', [
-                'show_thumbnail' => 1,
-                'show_price' => 1,
-                'show_rating' => 1,
-                'show_stock' => 1,
-                'show_category' => 1,
-                'show_excerpts' => 1,
-                'highlight_term' => 1,
-                'view_all_link' => 1,
-            ]);
+        $defaults = Defaults::options();
+        foreach ($defaults as $option => $default_value) {
+            if (get_option($option, null) === null) {
+                update_option($option, $default_value);
+            }
         }
     }
 
