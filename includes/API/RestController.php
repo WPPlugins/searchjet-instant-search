@@ -46,11 +46,6 @@ class RestController
      */
     public static function bootstrap_controllers(): void
     {
-        // AI Agents REST
-        if (class_exists(\SearchJet\API\AIController::class) && method_exists(\SearchJet\API\AIController::class, 'init')) {
-            \SearchJet\API\AIController::init();
-        }
-
         // Automations REST
         if (class_exists(\SearchJet\API\AutomationController::class) && method_exists(\SearchJet\API\AutomationController::class, 'init')) {
             \SearchJet\API\AutomationController::init();

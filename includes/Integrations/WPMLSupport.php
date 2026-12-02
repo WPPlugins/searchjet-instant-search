@@ -12,14 +12,8 @@ class WPMLSupport {
     }
 
     public static function addLanguageToDocument($doc, $post) {
-        $lang_info = apply_filters('wpml_post_language_details', null, $post->ID);
-
-        if (isset($lang_info['language_code'])) {
-            $doc['language'] = $lang_info['language_code'];
-        } else {
-            // Fallback to site locale if WPML doesn't provide language info.
-            $doc['language'] = get_locale();
-        }
+        // Same code the search box filters on (see IndexHelper::current_language()).
+        $doc['language'] = \SearchJet\Helpers\IndexHelper::post_language($post);
 
         return $doc;
     }

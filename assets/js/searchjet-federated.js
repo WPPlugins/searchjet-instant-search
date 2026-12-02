@@ -17,7 +17,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
-    const { handleSearchAnalytics, formatCurrency, escapeHtml, attachClickTracking } = SearchJetHelpers;
+    const { handleSearchAnalytics, formatCurrency, escapeHtml, decodeEntities, sanitizeUrl, attachClickTracking } = SearchJetHelpers;
 
     // Initialize SearchJet Client
     const searchJet = new SearchJet({
@@ -25,37 +25,41 @@ document.addEventListener('DOMContentLoaded', function () {
         baseUrl: SearchJetSettings.searchApiBaseUrl.replace('/api/v1/search', '/api')
     });
 
+    // Remember each reply's search id so clicks can be tied to the search that showed them.
+    if (SearchJetHelpers.enableLocalFallback) SearchJetHelpers.enableLocalFallback(searchJet.client);
+    if (SearchJetHelpers.trackReplies) SearchJetHelpers.trackReplies(searchJet.client);
+    if (SearchJetHelpers.enableLanguageFilter) SearchJetHelpers.enableLanguageFilter(searchJet.client);
     const search = searchJet.instantSearch();
 
     // Helper to render a single product card
     function renderProductCard(hit) {
-        const title = escapeHtml(hit.title || 'Untitled');
+        const title = SearchJetHelpers.highlight ? SearchJetHelpers.highlight(hit.title || 'Untitled') : escapeHtml(hit.title || 'Untitled');
         const price = hit.sale_price !== undefined ? hit.sale_price : hit.price;
         const hasSale = typeof hit.sale_price !== 'undefined' && hit.sale_price !== null;
-        const currency = hit.currency || '';
+        const currency = hit.currency || (typeof SearchJetSettings !== 'undefined' && SearchJetSettings.currency) || '';
         const documentId = hit.id || hit.url || '';
         // Default image if needed
-        const image = hit.thumbnail || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjVGNUY3Ii8+CjxwYXRoIGQ9Ik0yNCAzNkMzMC42Mjc0IDM2IDM2IDMwLjYyNzQgMzYgMjRDMzYgMTcuMzcyNiAzMC42Mjc0IDEyIDI0IDEyQzE3LjM3MjYgMTIgMTIgMTcuMzcyNiAxMiAyNEMxMiAzMC42Mjc0IDE3LjM3MjYgMzYgMjQgMzYiIGZpbGw9IiNEMUQxRDYiLz4KPC9zdmc+';
+        const image = (hit.thumbnail || hit.image) ? sanitizeUrl(String(hit.thumbnail || hit.image)) : 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiBmaWxsPSIjRjVGNUY3Ii8+CjxwYXRoIGQ9Ik0yNCAzNkMzMC42Mjc0IDM2IDM2IDMwLjYyNzQgMzYgMjRDMzYgMTcuMzcyNiAzMC42Mjc0IDEyIDI0IDEyQzE3LjM3MjYgMTIgMTIgMTcuMzcyNiAxMiAyNEMxMiAzMC42Mjc0IDE3LjM3MjYgMzYgMjQgMzYiIGZpbGw9IiNEMUQxRDYiLz4KPC9zdmc+';
 
         // Add to cart URL
-        const addToCartUrl = `?add-to-cart=${hit.id}`; // Simple WooCommerce add to cart link
+        const addToCartUrl = `?add-to-cart=${encodeURIComponent(String(hit.id || ''))}`; // Simple WooCommerce add to cart link
 
         return `
             <div class="searchjet-federated-card">
-                <a href="${hit.url || '#'}" class="searchjet-hit" data-document-id="${documentId}">
+                <a href="${sanitizeUrl(hit.url)}" class="searchjet-hit" data-document-id="${escapeHtml(documentId)}">
                     <div class="federated-image-wrapper">
                         <img src="${image}" alt="${title}" loading="lazy">
                     </div>
                     <div class="federated-details">
-                        <div class="federated-category">${escapeHtml(hit.categories && hit.categories[0] ? hit.categories[0] : 'Apparel')}</div>
+                        <div class="federated-category">${escapeHtml(decodeEntities(hit.categories && hit.categories[0] ? hit.categories[0] : 'Apparel'))}</div>
                         <h4 class="federated-title">${title}</h4>
                         ${hit.stock_status === 'low_stock' ? '<span class="federated-badge low-stock">Low Stock</span>' : ''}
                         
                         <div class="federated-price-row">
                             <div class="federated-price">
                                 ${hasSale
-                ? `<span class="sale">${formatCurrency(price, currency)}</span>`
-                : `<span>${formatCurrency(price, currency)}</span>`
+                ? `<span class="sale">${escapeHtml(formatCurrency(price, currency))}</span>`
+                : `<span>${escapeHtml(formatCurrency(price, currency))}</span>`
             }
                             </div>
                            
@@ -74,9 +78,9 @@ document.addEventListener('DOMContentLoaded', function () {
 
     function renderPageItem(hit) {
         return `
-            <a href="${hit.url || '#'}" class="searchjet-page-item searchjet-hit" data-document-id="${hit.id}">
+            <a href="${sanitizeUrl(hit.url)}" class="searchjet-page-item searchjet-hit" data-document-id="${escapeHtml(hit.id)}">
                 <div class="page-content">
-                    <h4>${escapeHtml(hit.title || 'Untitled')}</h4>
+                    <h4>${SearchJetHelpers.highlight ? SearchJetHelpers.highlight(hit.title || 'Untitled') : escapeHtml(hit.title || 'Untitled')}</h4>
                     <p>${escapeHtml(hit.excerpt || '')}</p>
                 </div>
                 <svg width="20" height="20" fill="none" class="arrow"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -92,9 +96,10 @@ document.addEventListener('DOMContentLoaded', function () {
     let debounceTimer;
     input.addEventListener('input', function () {
         const query = this.value.trim();
+        if (SearchJetHelpers.setHighlightQuery) SearchJetHelpers.setHighlightQuery(query);
         clearTimeout(debounceTimer);
 
-        if (!query) {
+        if (!query || (SearchJetHelpers.minChars && query.length < SearchJetHelpers.minChars())) {
             resultsContainer.style.display = 'none';
             emptyContainer.style.display = 'none';
             return;
@@ -108,7 +113,9 @@ document.addEventListener('DOMContentLoaded', function () {
     // Custom widget
     search.addWidget({
         render({ results }) {
-            if (!results || !results.query) {
+            // Ignore a reply for a query that is no longer in the box (late or out-of-order reply,
+            // or the box was cleared).
+            if (!results || !results.query || results.query !== input.value.trim()) {
                 return;
             }
 

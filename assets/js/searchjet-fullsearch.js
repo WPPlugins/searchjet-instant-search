@@ -1,20 +1,55 @@
+window.SearchJetFullSearchLoaded = true;
+
 document.addEventListener('DOMContentLoaded', function () {
-  if (typeof SearchJetSettings === 'undefined') return;
+  // Show the theme's own search results again. Used whenever SearchJet cannot show results,
+  // so the visitor never gets an empty search page.
+  function restoreNativeResults() {
+    document.body.classList.add('searchjet-native');
+    const box = document.getElementById('searchjet-page-results');
+    if (box) box.remove();
+  }
+
+  // A search that has not answered after this long shows the theme's results instead (the API can be slow or
+  // hang; a failed search already falls back). A late answer is then ignored: the SearchJet box stays hidden
+  // rather than removed, so the search library has somewhere to draw it.
+  const SEARCH_TIMEOUT_MS = 3000;
+  let gaveUp = false;
+  function giveUp(reason) {
+    if (gaveUp) return;
+    gaveUp = true;
+    console.error('SearchJet search: ' + reason + '; showing the theme\'s results.');
+    document.body.classList.add('searchjet-native');
+    const box = document.getElementById('searchjet-page-results');
+    if (box) box.style.display = 'none';
+  }
+
+  if (typeof SearchJetSettings === 'undefined' || !SearchJetSettings.key) {
+    restoreNativeResults();
+    return;
+  }
 
   // Check if helpers are available
   if (typeof SearchJetHelpers === 'undefined') {
     console.error('SearchJetHelpers not loaded');
+    restoreNativeResults();
     return;
   }
 
   // Use shared helpers
-  const { handleSearchAnalytics, renderProductHit, renderPageHit, groupItems, escapeHtml, formatCurrency, attachClickTracking, displayAIAnswer } = SearchJetHelpers;
+  const { handleSearchAnalytics, renderProductHit, renderPageHit, groupItems, escapeHtml, formatCurrency, attachClickTracking } = SearchJetHelpers;
 
   const usp = new URLSearchParams(window.location.search);
   const query = usp.get('s') || '';
   const lang = usp.get('lang') || SearchJetSettings.language || '';
   
-  if (!query) return;
+  if (!query) {
+    restoreNativeResults();
+    return;
+  }
+
+  // If this script was delayed (for example by a "delay JavaScript" optimisation) the safety net
+  // may already have shown the theme's results. SearchJet takes over now, so hide them again.
+  document.body.classList.remove('searchjet-native');
 
   if (typeof SearchJet !== 'undefined' && SearchJetSettings.key) {
     initSearchJetConnect(query);
@@ -28,6 +63,10 @@ document.addEventListener('DOMContentLoaded', function () {
         apiKey: SearchJetSettings.key,
         baseUrl: SearchJetSettings.searchApiBaseUrl.replace('/api/v1/search', '/api')
       });
+      // Pro and higher: semantic (hybrid) search, keyword search after a 403.
+      if (SearchJetHelpers.enableSemanticSearch) SearchJetHelpers.enableSemanticSearch(searchJet.client);
+      if (SearchJetHelpers.enableLocalFallback) SearchJetHelpers.enableLocalFallback(searchJet.client);
+      if (SearchJetHelpers.enableLanguageFilter) SearchJetHelpers.enableLanguageFilter(searchJet.client);
 
       const container = document.getElementById('searchjet-page-results') || createResultsContainer();
       
@@ -66,8 +105,8 @@ document.addEventListener('DOMContentLoaded', function () {
             // Display AI answer and attach click tracking after render
             setTimeout(() => {
               const hitsContainer = document.getElementById('searchjet-hits');
-              displayAIAnswer(hitsContainer, initialQuery, items);
               attachClickTracking(hitsContainer, initialQuery);
+              if (SearchJetHelpers.showRecoveryNote) SearchJetHelpers.showRecoveryNote(hitsContainer, initialQuery);
             }, 100);
 
             return grouped;
@@ -82,7 +121,19 @@ document.addEventListener('DOMContentLoaded', function () {
       );
 
       search.start();
-      
+
+      // Service unreachable or key rejected: give the visitor the theme's results instead.
+      const watchdog = setTimeout(() => giveUp('no answer after ' + SEARCH_TIMEOUT_MS + ' ms'), SEARCH_TIMEOUT_MS);
+      search.helper.on('result', function () {
+        clearTimeout(watchdog);
+      });
+      search.helper.on('error', function (error) {
+        clearTimeout(watchdog);
+        if (gaveUp) return;
+        console.error('SearchJet search failed:', error);
+        restoreNativeResults();
+      });
+
       // Set initial query and search
       search.helper.setQuery(initialQuery).search();
 
@@ -103,26 +154,43 @@ document.addEventListener('DOMContentLoaded', function () {
     const limit = 20;
     const attrs = SearchJetSettings.attributes || ['id', 'title', 'url', 'type', 'thumbnail', 'price', 'currency'];
 
-    // Add ai_answer parameter if enabled
     let url = `${SearchJetSettings.searchApiBaseUrl}?q=${encodeURIComponent(query)}&page=${page}&limit=${limit}&${attrs.map(a => `attributes[]=${encodeURIComponent(a)}`).join('&')}`;
     if (lang) {
       url += `&filters=language%20%3D%20${encodeURIComponent('"' + lang + '"')}`;
     }
-    if (SearchJetSettings?.aiAnswersEnabled && page === 1) {
-      url += '&ai_answer=true';
-    }
 
-    fetch(url, {
+    // fetchSearch adds semantic search on Pro and higher and retries as keyword search on a 403.
+    // No answer within SEARCH_TIMEOUT_MS: the request is aborted and the theme's results come back.
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = setTimeout(() => { if (controller) controller.abort(); else giveUp('no answer after ' + SEARCH_TIMEOUT_MS + ' ms'); }, SEARCH_TIMEOUT_MS);
+    const localBase = SearchJetHelpers.localFallbackUrl ? SearchJetHelpers.localFallbackUrl() : '';
+    const viaLocal = () => {
+      let u = `${localBase}${localBase.indexOf('?') === -1 ? '?' : '&'}q=${encodeURIComponent(query)}&page=${page}&limit=${limit}`;
+      if (lang) u += `&filters=language%20%3D%20${encodeURIComponent('"' + lang + '"')}`;
+      return fetch(u);
+    };
+    const viaCloud = () => (SearchJetHelpers.fetchSearch || fetch)(url, {
       headers: {
         'Authorization': `Bearer ${SearchJetSettings.key}`,
         'Content-Type': 'application/json',
       },
+      signal: controller ? controller.signal : undefined,
+    }).then(response => { if (!response.ok) throw new Error('HTTP ' + response.status); return response; });
+    // Cloud Mode: the service first; if it cannot answer, this site's own search table (when built); then the theme's search.
+    (localBase && SearchJetHelpers.cloudIsDown() ? viaLocal() : viaCloud().catch(err => {
+      if (!localBase || gaveUp) throw err;
+      SearchJetHelpers.markCloudDown();
+      return viaLocal();
+    }))
+    .then(response => {
+      clearTimeout(timer);
+      if (gaveUp) throw new Error('late answer ignored');
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return response.json();
     })
-    .then(response => response.json())
     .then(data => {
       const hits = data.results || [];
       const total = data.total || hits.length;
-      const aiAnswer = data.answer || null;
 
       if (hits.length === 0) {
         container.innerHTML = `
@@ -138,32 +206,6 @@ document.addEventListener('DOMContentLoaded', function () {
       const pages = hits.filter(hit => hit.type !== 'product' && !(hit.url && hit.url.includes('/product/')));
 
       let html = `<div class="searchjet-page-header"><h2>Search Results for "${escapeHtml(query)}" (${total} found)</h2></div>`;
-
-      // Add AI answer if available (only on first page)
-      if (aiAnswer && page === 1) {
-        if (typeof aiAnswer === 'object' && aiAnswer.type === 'upgrade') {
-          html += `
-            <div class="searchjet-ai-upgrade">
-              <div class="searchjet-ai-badge">🔒 AI Answer</div>
-              <div class="searchjet-ai-content">${escapeHtml(aiAnswer.message)}</div>
-              <a href="${aiAnswer.upgrade_url}" class="searchjet-upgrade-button" target="_blank">Upgrade Now</a>
-            </div>
-          `;
-        } else {
-          html += `
-            <div class="searchjet-ai-answer">
-              <div class="searchjet-ai-badge">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                  <path d="M8 0l2.5 5.1 5.5.8-4 3.9.9 5.5L8 13.1 3.1 15.3l.9-5.5-4-3.9 5.5-.8L8 0z"/>
-                </svg>
-                AI Answer
-              </div>
-              <div class="searchjet-ai-content">${escapeHtml(aiAnswer)}</div>
-              <div class="searchjet-ai-disclaimer">Generated by AI. Check for accuracy.</div>
-            </div>
-          `;
-        }
-      }
 
       if (products.length > 0) {
         html += `<h2 class="searchjet-group-title">Products (${products.length})</h2>`;
@@ -183,8 +225,10 @@ document.addEventListener('DOMContentLoaded', function () {
       container.innerHTML = html;
     })
     .catch(error => {
+      clearTimeout(timer);
+      if (gaveUp) return;
       console.error('Search failed:', error);
-      container.innerHTML = '<div class="searchjet-error">Search failed. Please try again.</div>';
+      restoreNativeResults();
     });
   }
   

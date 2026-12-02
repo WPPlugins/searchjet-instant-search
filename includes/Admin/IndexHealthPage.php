@@ -278,18 +278,7 @@ class IndexHealthPage {
     private static function count_indexable_documents() {
         global $wpdb;
 
-        $indexable_types = apply_filters(
-            'searchjet_indexable_post_types',
-            get_post_types(['show_ui' => true], 'names')
-        );
-
-        $include_attachments = (bool) get_option('searchjet_index_attachments', false);
-        if (!$include_attachments && isset($indexable_types['attachment'])) {
-            unset($indexable_types['attachment']);
-        }
-
-        $excluded_types = array_filter(array_map('trim', explode(',', (string) get_option('searchjet_exclude_post_types', ''))));
-        $indexable_types = array_values(array_diff($indexable_types, $excluded_types));
+        $indexable_types = \SearchJet\Helpers\IndexScope::post_types();
 
         $indexable_statuses = apply_filters(
             'searchjet_indexable_post_statuses',
@@ -307,7 +296,7 @@ class IndexHealthPage {
         $status_placeholders = implode(',', array_fill(0, count($indexable_statuses), '%s'));
 
         $sql = $wpdb->prepare(
-            "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders})",
+            "SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ({$type_placeholders}) AND post_status IN ({$status_placeholders}) AND post_password = ''",
             array_merge(array_values($indexable_types), array_values($indexable_statuses))
         );
 

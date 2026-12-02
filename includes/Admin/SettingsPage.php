@@ -5,24 +5,32 @@ class SettingsPage {
 
     public static function init(): void {
         add_action('admin_enqueue_scripts', [self::class, 'enqueueAssets']);
+        add_action('admin_post_searchjet_disconnect', [self::class, 'handleDisconnect']);
     }
 
     public static function enqueueAssets($hook): void {
         if ($hook !== 'searchjet_page_searchjet-settings') return;
 
-        wp_enqueue_style(
-            'searchjet-admin-tailwind',
-            SEARCHJET_PLUGIN_URL . 'assets/css/admin-tailwind.css',
-            [],
-            SEARCHJET_VERSION
-        );
+        wp_enqueue_style('searchjet-admin-overview', SEARCHJET_PLUGIN_URL . 'assets/css/admin-overview.css', [], SEARCHJET_VERSION);
+    }
 
-        wp_enqueue_style(
-            'searchjet-admin-enhanced',
-            SEARCHJET_PLUGIN_URL . 'assets/css/admin-style-enhanced.css',
-            [],
-            SEARCHJET_VERSION
-        );
+    /** Disconnect: forget the key and go back to WordPress Mode. The index stays on the service until deleted in the account. */
+    public static function handleDisconnect(): void {
+        if (!current_user_can('manage_options')) {
+            wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'searchjet-instant-search'), 403);
+        }
+        check_admin_referer('searchjet_disconnect');
+        delete_option('searchjet_hosted_api_key'); // also clears the saved account details (EnhancedSettingsPage::onApiKeyDeleted)
+        delete_option('searchjet_client_info');
+        delete_option('searchjet_connected_at');
+        delete_option('searchjet_semantic_refused');
+        update_option('searchjet_local_cache_gen', (int) get_option('searchjet_local_cache_gen', 1) + 1, false);
+        set_transient('searchjet_connect_notice_' . get_current_user_id(), [
+            'type'    => 'success',
+            'message' => __('Disconnected. Search now runs on your own site (WordPress Mode). Your index stays on SearchJetEngine until you delete it in your account.', 'searchjet-instant-search'),
+        ], 60);
+        wp_safe_redirect(admin_url('admin.php?page=searchjet-settings'));
+        exit;
     }
 
     public static function render(): void {
@@ -48,258 +56,160 @@ class SettingsPage {
             }
         }
         $is_connected = !empty($client_info) && !empty($api_key);
-
+        $mode = \SearchJet\Helpers\Mode::current();
+        $plan = is_array($client_info) && !empty($client_info['plan']) ? ucfirst(strtolower((string) $client_info['plan'])) : '';
         ?>
-        <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-            <div class="bg-gradient-to-r from-[#152A53] to-[#2563eb] text-white px-8 py-6 shadow-lg">
-                <div class="max-w-6xl mx-auto flex items-center justify-between">
-                    <div>
-                        <h1 class="text-3xl text-white mb-1"><?php esc_html_e('Settings', 'searchjet-instant-search'); ?></h1>
-                        <p class="text-blue-100 text-xl"><?php esc_html_e('Configure your SearchJet connection and preferences', 'searchjet-instant-search'); ?></p>
-                    </div>
-                    <div class="flex items-center gap-3 bg-white/10 px-4 py-2 rounded-lg border border-white/20">
-                        <span class="w-2.5 h-2.5 rounded-full <?php echo $is_connected ? 'bg-green-400' : 'bg-amber-400'; ?>"></span>
-                        <strong class="text-sm text-white"><?php echo $is_connected ? esc_html__('Connected', 'searchjet-instant-search') : esc_html__('Not Connected', 'searchjet-instant-search'); ?></strong>
-                    </div>
+        <div class="wrap sj-wrap">
+            <h1 class="wp-heading-inline"><?php esc_html_e('Settings', 'searchjet-instant-search'); ?></h1>
+            <?php if ($is_connected) : ?>
+                <span class="sj-pill sj-pill--live"><?php esc_html_e('Cloud Mode · connected', 'searchjet-instant-search'); ?></span>
+            <?php elseif ('wordpress' === $mode) : ?>
+                <span class="sj-pill sj-pill--live"><?php esc_html_e('WordPress Mode', 'searchjet-instant-search'); ?></span>
+            <?php elseif ('cloud' === $mode) : ?>
+                <span class="sj-pill sj-pill--off"><?php esc_html_e('Key not accepted', 'searchjet-instant-search'); ?></span>
+            <?php else : ?>
+                <span class="sj-pill sj-pill--off"><?php esc_html_e('Paused', 'searchjet-instant-search'); ?></span>
+            <?php endif; ?>
+            <hr class="wp-header-end">
+
+            <?php if (!empty($_GET['updated'])) : // phpcs:ignore WordPress.Security.NonceVerification.Recommended ?>
+                <div class="notice notice-success is-dismissible"><p><?php esc_html_e('Saved.', 'searchjet-instant-search'); ?></p></div>
+            <?php endif; ?>
+            <?php settings_errors('searchjet_settings'); ?>
+            <?php Connect::renderNotice(); ?>
+
+            <div class="sj-grid">
+                <?php if (Connect::takeFirstIndexRequest()): ?>
+                <div class="sj-card sj-card--wide sj-card--cloud" id="searchjet-first-index">
+                    <h2 id="searchjet-first-index-title"><?php esc_html_e('Indexing your content…', 'searchjet-instant-search'); ?></h2>
+                    <p id="searchjet-first-index-text"><?php esc_html_e('Sending your posts, pages and products to SearchJet. This usually takes under a minute; you can leave this page open.', 'searchjet-instant-search'); ?></p>
+                    <p class="sj-actions" style="display:none" id="searchjet-first-index-actions">
+                        <a class="button button-primary" target="_blank" rel="noopener" href="<?php echo esc_url(home_url('/')); ?>"><?php esc_html_e('Try search on your site', 'searchjet-instant-search'); ?></a>
+                        <a class="button" href="<?php echo esc_url(admin_url('admin.php?page=searchjet-search-ui')); ?>"><?php esc_html_e('Customize how results look', 'searchjet-instant-search'); ?></a>
+                    </p>
                 </div>
-            </div>
+                <script>
+                (function () {
+                    var title = document.getElementById('searchjet-first-index-title');
+                    var text = document.getElementById('searchjet-first-index-text');
+                    var actions = document.getElementById('searchjet-first-index-actions');
+                    var body = new URLSearchParams({ action: 'searchjet_reindex_all', nonce: '<?php echo esc_js(wp_create_nonce('searchjet_reindex_nonce')); ?>' });
+                    function fail(msg) {
+                        title.textContent = '<?php echo esc_js(__('Indexing did not finish', 'searchjet-instant-search')); ?>';
+                        text.textContent = (msg ? msg + ' ' : '') + '<?php echo esc_js(__('You can start it again from SearchJet → Indexing.', 'searchjet-instant-search')); ?>';
+                    }
+                    fetch(ajaxurl, { method: 'POST', credentials: 'same-origin', body: body })
+                        .then(function (r) { return r.json(); })
+                        .then(function (res) {
+                            if (res && res.success) {
+                                var n = res.data && (res.data.processed || res.data.document_count) || 0;
+                                title.textContent = '<?php echo esc_js(__('Search is live', 'searchjet-instant-search')); ?>';
+                                text.textContent = n
+                                    ? '<?php /* translators: %d: number of posts, pages and products sent to SearchJet */ echo esc_js(__('Indexed %d items. Visitors now get instant results as they type.', 'searchjet-instant-search')); ?>'.replace('%d', n)
+                                    : '<?php echo esc_js(__('Your content was sent. Visitors now get instant results as they type.', 'searchjet-instant-search')); ?>';
+                                actions.style.display = 'block';
+                            } else {
+                                fail(res && res.data && res.data.message ? String(res.data.message) : '');
+                            }
+                        })
+                        .catch(function () { fail(''); });
+                })();
+                </script>
+                <?php endif; ?>
 
-            <div class="searchjet-content max-w-6xl mx-auto">
+                <?php if (!$is_connected) : ?>
+                <section class="sj-card sj-card--wide sj-card--cloud">
+                    <h2><?php esc_html_e('Connect a free SearchJetEngine account (optional)', 'searchjet-instant-search'); ?></h2>
+                    <p class="sj-lead"><?php esc_html_e('Your search already works without one. A free account adds typo tolerance, search statistics, and takes the search load off your server. Sign in or create the account, approve this site, and you come straight back. No key to copy.', 'searchjet-instant-search'); ?></p>
+                    <p class="sj-actions">
+                        <a href="<?php echo esc_url(Connect::startUrl()); ?>" class="button button-primary button-hero" id="searchjet-connect-button"><?php esc_html_e('Connect to SearchJetEngine', 'searchjet-instant-search'); ?></a>
+                        <span class="sj-pill sj-pill--off"><?php esc_html_e('Beta', 'searchjet-instant-search'); ?></span>
+                    </p>
+                    <p class="sj-fine"><?php esc_html_e('Opens app.searchjetengine.com. Free plan, no credit card. After connecting, your public posts, pages and products and what visitors search for are sent to the SearchJetEngine service (see "External services" in the plugin\'s readme). You can disconnect at any time.', 'searchjet-instant-search'); ?></p>
 
-                <?php settings_errors('searchjet_settings'); ?>
+                    <details class="sj-details">
+                        <summary><?php esc_html_e('I already have a key', 'searchjet-instant-search'); ?></summary>
+                        <p class="sj-fine"><?php esc_html_e('For staging sites, hosts that block outgoing requests, or a key you already have. Use the secret key from your SearchJetEngine dashboard.', 'searchjet-instant-search'); ?></p>
+                        <form method="post" action="options.php" autocomplete="off">
+                            <?php settings_fields('searchjet_settings'); ?>
+                            <input type="hidden" name="searchjet_disable_search_mode" value="<?php echo (int) get_option('searchjet_disable_search_mode', 0); ?>">
+                            <input type="hidden" name="searchjet_delete_data_on_uninstall" value="<?php echo (int) get_option('searchjet_delete_data_on_uninstall', 0); ?>">
+                            <p><input type="password" id="searchjet_hosted_api_key" name="searchjet_hosted_api_key" value="<?php echo esc_attr($api_key); ?>" class="regular-text" placeholder="<?php esc_attr_e('Paste your API key here', 'searchjet-instant-search'); ?>" autocomplete="off"></p>
+                            <p><button type="submit" class="button"><?php esc_html_e('Save key and connect', 'searchjet-instant-search'); ?></button></p>
+                        </form>
+                    </details>
+                </section>
 
-                <?php if (!$is_connected): ?>
+                <?php OverviewPage::render_types_card(); OverviewPage::render_extra_fields_card(); OverviewPage::render_tuning_card(); ?>
 
-                <!-- Onboarding flow for new users -->
-                <div class="searchjet-card" style="border:2px solid #bfdbfe;background:linear-gradient(135deg,#f0f7ff,#fff);">
-                    <div style="display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap;">
-                        <div style="flex:1;min-width:240px;">
-                            <h2 style="margin:0 0 4px;font-size:22px;color:#152A53;"><?php esc_html_e('Connect Your Site', 'searchjet-instant-search'); ?></h2>
-                            <p style="margin:0 0 20px;color:#6c757d;font-size:14px;"><?php esc_html_e('Follow these steps to enable AI-powered instant search.', 'searchjet-instant-search'); ?></p>
+                <section class="sj-card sj-card--wide">
+                    <h2><?php esc_html_e('Your data', 'searchjet-instant-search'); ?></h2>
+                    <p><?php esc_html_e('In WordPress Mode nothing is sent anywhere: searches run on your own database, and the plugin keeps no search statistics.', 'searchjet-instant-search'); ?></p>
+                    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" class="sj-inline-form">
+                        <input type="hidden" name="action" value="<?php echo esc_attr(OverviewPage::ACTION); ?>">
+                        <input type="hidden" name="what" value="delete_data">
+                        <?php wp_nonce_field(OverviewPage::ACTION); ?>
+                        <label>
+                            <input type="checkbox" name="value" value="1" <?php checked(get_option('searchjet_delete_data_on_uninstall'), 1); ?>>
+                            <strong><?php esc_html_e('Delete SearchJet data when the plugin is deleted', 'searchjet-instant-search'); ?></strong>
+                        </label>
+                        <p class="sj-actions"><button type="submit" class="button"><?php esc_html_e('Save', 'searchjet-instant-search'); ?></button></p>
+                    </form>
+                </section>
 
-                            <div style="display:flex;flex-direction:column;gap:12px;">
-                                <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:#fff;border-radius:10px;border:1px solid #e9ecef;">
-                                    <div style="width:32px;height:32px;border-radius:50%;background:#2563eb;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;">1</div>
-                                    <div>
-                                        <strong style="display:block;font-size:14px;color:#1e293b;"><?php esc_html_e('Create a SearchJet Account', 'searchjet-instant-search'); ?></strong>
-                                        <span style="font-size:13px;color:#6c757d;"><?php esc_html_e('Sign up free at SearchJet — no credit card required.', 'searchjet-instant-search'); ?></span>
-                                        <div style="margin-top:8px;">
-                                            <a href="https://app.searchjetengine.com/register" target="_blank" rel="noopener noreferrer" class="searchjet-btn searchjet-btn-primary" style="display:inline-flex;align-items:center;gap:6px;">
-                                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-external-link-white.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                                                <?php esc_html_e('Sign Up Free', 'searchjet-instant-search'); ?>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
+                <?php else : ?>
 
-                                <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:#fff;border-radius:10px;border:1px solid #e9ecef;">
-                                    <div style="width:32px;height:32px;border-radius:50%;background:#667eea;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;">2</div>
-                                    <div>
-                                        <strong style="display:block;font-size:14px;color:#1e293b;"><?php esc_html_e('Get Your API Key', 'searchjet-instant-search'); ?></strong>
-                                        <span style="font-size:13px;color:#6c757d;"><?php esc_html_e('After signing in, copy your API key from the SearchJet dashboard.', 'searchjet-instant-search'); ?></span>
-                                        <div style="margin-top:8px;">
-                                            <a href="https://app.searchjetengine.com/dashboard" target="_blank" rel="noopener noreferrer" class="searchjet-btn searchjet-btn-secondary" style="display:inline-flex;align-items:center;gap:6px;">
-                                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-lock-gray.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                                                <?php esc_html_e('Go to Dashboard', 'searchjet-instant-search'); ?>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
+                <?php OverviewPage::render_types_card(); OverviewPage::render_extra_fields_card(); OverviewPage::render_tuning_card(); ?>
 
-                                <div style="display:flex;align-items:flex-start;gap:14px;padding:14px 16px;background:#e8f4fd;border-radius:10px;border:1px solid #bfdbfe;">
-                                    <div style="width:32px;height:32px;border-radius:50%;background:#28a745;color:white;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;">3</div>
-                                    <div style="flex:1;">
-                                        <strong style="display:block;font-size:14px;color:#1e293b;"><?php esc_html_e('Paste Your API Key Below', 'searchjet-instant-search'); ?></strong>
-                                        <span style="font-size:13px;color:#6c757d;display:block;margin-bottom:12px;"><?php esc_html_e('Enter the key and click Save Settings to activate.', 'searchjet-instant-search'); ?></span>
-
-                                        <form method="post" action="options.php" autocomplete="off">
-                                            <?php settings_fields('searchjet_settings'); ?>
-                                            <input type="hidden" name="searchjet_disable_search_mode" value="0">
-                                            <div class="searchjet-api-key-group" style="max-width:480px;">
-                                                <input type="password"
-                                                       id="searchjet_hosted_api_key"
-                                                       name="searchjet_hosted_api_key"
-                                                       value="<?php echo esc_attr($api_key); ?>"
-                                                       class="searchjet-input"
-                                                       placeholder="<?php esc_attr_e('Paste your API key here', 'searchjet-instant-search'); ?>">
-                                                <span class="searchjet-api-key-toggle">
-                                                    <img class="searchjet-eye-icon searchjet-eye-open" src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-eye-open.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                                                    <img class="searchjet-eye-icon searchjet-eye-closed" src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-eye-closed.svg'); ?>" alt="" width="18" height="18" style="display:none;">
-                                                </span>
-                                            </div>
-                                            <button type="submit" class="searchjet-btn searchjet-btn-primary" style="margin-top:12px;display:inline-flex;align-items:center;gap:6px;">
-                                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-save-white.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                                                <?php esc_html_e('Save Settings & Connect', 'searchjet-instant-search'); ?>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div style="flex-shrink:0;width:180px;text-align:center;padding-top:20px;">
-                            <div style="background:#e8f4fd;border-radius:14px;padding:20px 16px;">
-                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-search-blue.svg'); ?>" alt="" width="48" height="48" style="margin:0 auto 10px;display:block;">
-                                <strong style="display:block;font-size:14px;color:#152A53;"><?php esc_html_e('Free Tier', 'searchjet-instant-search'); ?></strong>
-                                <span style="display:block;font-size:12px;color:#6c757d;margin-bottom:8px;"><?php esc_html_e('1,000 searches/mo', 'searchjet-instant-search'); ?></span>
-                                <a href="https://searchjetengine.com/pricing" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:#2563eb;font-weight:500;"><?php esc_html_e('Compare Plans →', 'searchjet-instant-search'); ?></a>
-                            </div>
-                            <div style="margin-top:12px;background:#fff;border:1px solid #e9ecef;border-radius:10px;padding:12px;">
-                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-file-indigo.svg'); ?>" alt="" width="20" height="20" style="margin:0 auto 6px;display:block;">
-                                <span style="font-size:11px;color:#6c757d;"><?php esc_html_e('Need help? Use the chat button', 'searchjet-instant-search'); ?></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <?php else: ?>
-
-                <!-- Connected state -->
-                <div class="searchjet-card" style="border:2px solid #d4edda;background:linear-gradient(135deg,#f0fdf4,#fff);margin-bottom:24px;">
-                    <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
-                        <div style="flex:1;min-width:200px;">
-                            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-check-green.svg'); ?>" alt="" width="24" height="24" style="display:block;">
-                                <h2 style="margin:0;font-size:18px;color:#155724;"><?php esc_html_e('Connected Successfully!', 'searchjet-instant-search'); ?></h2>
-                            </div>
-                            <p style="margin:0 0 16px;color:#6c757d;font-size:14px;"><?php esc_html_e('Your site is linked to SearchJet. Here\'s what to do next:', 'searchjet-instant-search'); ?></p>
-                            <div style="display:flex;flex-direction:column;gap:10px;">
-                                <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-indexing')); ?>" class="searchjet-btn searchjet-btn-primary" style="display:inline-flex;align-items:center;gap:8px;width:fit-content;">
-                                    <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-white.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                                    <?php esc_html_e('Index Your Content', 'searchjet-instant-search'); ?>
-                                    <span style="font-size:12px;opacity:0.8;"><?php esc_html_e('(required to show search results)', 'searchjet-instant-search'); ?></span>
-                                </a>
-                                <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-search-ui')); ?>" class="searchjet-btn searchjet-btn-secondary" style="display:inline-flex;align-items:center;gap:6px;">
-                                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-sliders-gray.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                                        <?php esc_html_e('Customize Search UI', 'searchjet-instant-search'); ?>
-                                    </a>
-                                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-analytics')); ?>" class="searchjet-btn searchjet-btn-secondary" style="display:inline-flex;align-items:center;gap:6px;">
-                                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-chart-gray.svg'); ?>" alt="" width="16" height="16" style="display:block;">
-                                        <?php esc_html_e('View Analytics', 'searchjet-instant-search'); ?>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <div style="flex-shrink:0;width:140px;text-align:center;padding-top:8px;">
-                            <div style="background:#d4edda;border-radius:50%;width:80px;height:80px;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;">
-                                <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-check-green.svg'); ?>" alt="" width="40" height="40" style="display:block;">
-                            </div>
-                            <strong style="display:block;font-size:13px;color:#155724;"><?php esc_html_e('Step 4: Index', 'searchjet-instant-search'); ?></strong>
-                            <span style="font-size:12px;color:#6c757d;"><?php esc_html_e('Last step to go live', 'searchjet-instant-search'); ?></span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Settings form -->
-                <form method="post" action="options.php" autocomplete="off">
+                <form method="post" action="options.php" autocomplete="off" class="sj-card--wide sj-formgrid">
                     <?php settings_fields('searchjet_settings'); ?>
 
-                    <div class="searchjet-card">
-                        <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;">
-                            <div style="width:10px;height:10px;border-radius:50%;background:#28a745;"></div>
-                            <h2 style="margin:0;font-size:18px;"><?php esc_html_e('API Connection', 'searchjet-instant-search'); ?></h2>
-                            <span style="font-size:12px;padding:2px 10px;border-radius:10px;background:#d4edda;color:#155724;font-weight:500;"><?php esc_html_e('Connected', 'searchjet-instant-search'); ?></span>
-                        </div>
+                    <section class="sj-card sj-card--wide">
+                        <h2><?php esc_html_e('Connected to SearchJetEngine', 'searchjet-instant-search'); ?></h2>
+                        <p class="sj-lead">
+                            <?php
+                            /* translators: %s: plan name, for example Free */
+                            printf(esc_html__('Search runs on the SearchJetEngine service. Plan: %s.', 'searchjet-instant-search'), '<strong>' . esc_html($plan ?: __('Free', 'searchjet-instant-search')) . '</strong>');
+                            ?>
+                        </p>
+                        <p>
+                            <label for="searchjet_hosted_api_key"><strong><?php esc_html_e('API key', 'searchjet-instant-search'); ?></strong></label><br>
+                            <input type="password" id="searchjet_hosted_api_key" name="searchjet_hosted_api_key" value="<?php echo esc_attr($api_key); ?>" class="regular-text" autocomplete="off">
+                        </p>
+                        <p class="sj-actions">
+                            <a href="<?php echo esc_url(Connect::startUrl()); ?>" class="button"><?php esc_html_e('Reconnect', 'searchjet-instant-search'); ?></a>
+                            <span class="sj-fine" style="margin:0"><?php esc_html_e('Reconnecting creates a new secret key for this site. The key saved here stops working.', 'searchjet-instant-search'); ?></span>
+                        </p>
+                    </section>
 
-                        <div class="searchjet-form-group">
-                            <label for="searchjet_hosted_api_key"><?php esc_html_e('SearchJet API Key', 'searchjet-instant-search'); ?></label>
-                            <div class="searchjet-api-key-group">
-                                <input type="password"
-                                       id="searchjet_hosted_api_key"
-                                       name="searchjet_hosted_api_key"
-                                       value="<?php echo esc_attr($api_key); ?>"
-                                       class="searchjet-input"
-                                       placeholder="<?php esc_attr_e('Enter your API key from SearchJet dashboard', 'searchjet-instant-search'); ?>">
-                                <span class="searchjet-api-key-toggle">
-                                    <img class="searchjet-eye-icon searchjet-eye-open" src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-eye-open.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                                    <img class="searchjet-eye-icon searchjet-eye-closed" src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-eye-closed.svg'); ?>" alt="" width="18" height="18" style="display:none;">
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="searchjet-card">
-                        <h2><?php esc_html_e('Advanced Settings', 'searchjet-instant-search'); ?></h2>
-                        <div class="searchjet-form-group">
-                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-                                <input type="hidden" name="searchjet_disable_search_mode" value="0">
-                                <input type="checkbox"
-                                       name="searchjet_disable_search_mode"
-                                       value="1"
-                                       <?php checked(get_option('searchjet_disable_search_mode'), 1); ?>
-                                       style="width:18px;height:18px;">
-                                <div>
-                                    <strong style="display:block;font-size:14px;color:#1e293b;"><?php esc_html_e('Disable Search Override', 'searchjet-instant-search'); ?></strong>
-                                    <span style="font-size:13px;color:#6c757d;"><?php esc_html_e('Disable SearchJet and use WordPress default search.', 'searchjet-instant-search'); ?></span>
-                                </div>
-                            </label>
-                        </div>
-                        <div class="searchjet-form-group" style="margin-top:20px;">
-                            <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-                                <input type="hidden" name="searchjet_delete_data_on_uninstall" value="0">
-                                <input type="checkbox"
-                                       name="searchjet_delete_data_on_uninstall"
-                                       value="1"
-                                       <?php checked(get_option('searchjet_delete_data_on_uninstall'), 1); ?>
-                                       style="width:18px;height:18px;">
-                                <div>
-                                    <strong style="display:block;font-size:14px;color:#1e293b;"><?php esc_html_e('Delete Data on Uninstall', 'searchjet-instant-search'); ?></strong>
-                                    <span style="font-size:13px;color:#6c757d;"><?php esc_html_e('When deleting the plugin, also delete all SearchJet data. Leave off to keep your data.', 'searchjet-instant-search'); ?></span>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div style="margin-top:32px;">
-                        <button type="submit" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg" style="display:inline-flex;align-items:center;gap:8px;">
-                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/settings-save-white.svg'); ?>" alt="" width="18" height="18" style="display:block;">
-                            <?php esc_html_e('Save Settings', 'searchjet-instant-search'); ?>
-                        </button>
-                    </div>
+                    <section class="sj-card sj-card--wide" style="margin-top:16px">
+                        <h2><?php esc_html_e('Advanced', 'searchjet-instant-search'); ?></h2>
+                        <p>
+                            <input type="hidden" name="searchjet_disable_search_mode" value="0">
+                            <label><input type="checkbox" name="searchjet_disable_search_mode" value="1" <?php checked(get_option('searchjet_disable_search_mode'), 1); ?>>
+                                <strong><?php esc_html_e('Disable the search results page takeover', 'searchjet-instant-search'); ?></strong></label><br>
+                            <span class="sj-fine"><?php esc_html_e('Use your theme\'s own results page. Visitors who press Enter see the theme\'s results.', 'searchjet-instant-search'); ?></span>
+                        </p>
+                        <p>
+                            <input type="hidden" name="searchjet_delete_data_on_uninstall" value="0">
+                            <label><input type="checkbox" name="searchjet_delete_data_on_uninstall" value="1" <?php checked(get_option('searchjet_delete_data_on_uninstall'), 1); ?>>
+                                <strong><?php esc_html_e('Delete SearchJet data when the plugin is deleted', 'searchjet-instant-search'); ?></strong></label><br>
+                            <span class="sj-fine"><?php esc_html_e('Removes this plugin\'s settings from WordPress. It does not delete your index on SearchJetEngine.', 'searchjet-instant-search'); ?></span>
+                        </p>
+                        <p class="sj-actions"><button type="submit" class="button button-primary"><?php esc_html_e('Save settings', 'searchjet-instant-search'); ?></button></p>
+                    </section>
                 </form>
 
+                <section class="sj-card sj-card--wide">
+                    <h2><?php esc_html_e('Disconnect', 'searchjet-instant-search'); ?></h2>
+                    <p><?php esc_html_e('Go back to WordPress Mode: search runs on your own site, nothing more is sent to SearchJetEngine. Your index stays on the service until you delete it in your SearchJetEngine account.', 'searchjet-instant-search'); ?></p>
+                    <p class="sj-actions">
+                        <a class="button" href="<?php echo esc_url(wp_nonce_url(admin_url('admin-post.php?action=searchjet_disconnect'), 'searchjet_disconnect')); ?>" onclick="return confirm('<?php echo esc_js(__('Disconnect from SearchJetEngine and switch to WordPress Mode?', 'searchjet-instant-search')); ?>');"><?php esc_html_e('Disconnect', 'searchjet-instant-search'); ?></a>
+                    </p>
+                </section>
                 <?php endif; ?>
             </div>
         </div>
-
-        <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            var toggle = document.querySelector('.searchjet-api-key-toggle');
-            var input = document.getElementById('searchjet_hosted_api_key');
-            if (toggle && input) {
-                toggle.addEventListener('click', function() {
-                    var isOpen = input.type === 'text';
-                    input.type = isOpen ? 'password' : 'text';
-                    toggle.querySelector('.searchjet-eye-open').style.display = isOpen ? 'block' : 'none';
-                    toggle.querySelector('.searchjet-eye-closed').style.display = isOpen ? 'none' : 'block';
-                });
-            }
-
-            var wizardKey = localStorage.getItem('searchjet_wizard_api_key');
-            if (wizardKey && input) {
-                input.value = wizardKey;
-                input.type = 'text';
-                localStorage.removeItem('searchjet_wizard_api_key');
-                setTimeout(function() {
-                    input.type = 'password';
-                }, 3000);
-                var notice = document.createElement('div');
-                notice.className = 'notice notice-success is-dismissible';
-                notice.innerHTML = '<p><strong>' + '<?php echo esc_js(__('SearchJet:', 'searchjet-instant-search')); ?>' + '</strong> ' + '<?php echo esc_js(__('API key added from setup wizard. Click Save Settings to activate.', 'searchjet-instant-search')); ?>' + '</p>';
-                var form = document.querySelector('.searchjet-content');
-                if (form) {
-                    form.insertBefore(notice, form.firstChild);
-                    setTimeout(function() {
-                        notice.style.transition = 'opacity 0.5s';
-                        notice.style.opacity = '0';
-                        setTimeout(function() { if (notice.parentNode) notice.parentNode.removeChild(notice); }, 500);
-                    }, 6000);
-                }
-                input.focus();
-                input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-        });
-        </script>
         <?php
     }
 }

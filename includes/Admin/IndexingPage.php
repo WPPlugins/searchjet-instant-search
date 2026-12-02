@@ -11,6 +11,9 @@ class IndexingPage {
         add_action('wp_ajax_searchjet_reindex_all', [self::class, 'handleReindex']);
         add_action('wp_ajax_searchjet_enhanced_reindex', [self::class, 'handleReindex']);
         add_action('wp_ajax_searchjet_save_attributes', [self::class, 'handleSaveAttributes']);
+        // 2.10.0: the reindex runs in the background in small steps; the screen shows progress and can pause or cancel.
+        add_action('wp_ajax_searchjet_reindex_tick', [self::class, 'handleTick']);
+        add_action('wp_ajax_searchjet_reindex_control', [self::class, 'handleControl']);
     }
 
     public static function enqueueAssets($hook): void {
@@ -48,6 +51,7 @@ class IndexingPage {
             'ajax_url' => admin_url('admin-ajax.php'),
             'nonce' => wp_create_nonce('searchjet_reindex_nonce'),
             'ajax_action' => 'searchjet_reindex_all',
+            'reindex_job' => \SearchJet\Services\ReindexJob::status(),
             'attributes_nonce' => wp_create_nonce('searchjet_attributes_nonce'),
             'search_mode' => get_option('searchjet_search_mode', 'js'),
             'attributes' => $attrs_list,
@@ -64,6 +68,13 @@ class IndexingPage {
                 'complete' => __('Complete', 'searchjet-instant-search'),
                 'error' => __('Error', 'searchjet-instant-search'),
                 'limit_reached' => __('Daily reindex limit reached. The limit resets tomorrow.', 'searchjet-instant-search'),
+                'pause' => __('Pause', 'searchjet-instant-search'),
+                'resume' => __('Resume', 'searchjet-instant-search'),
+                'cancel' => __('Cancel', 'searchjet-instant-search'),
+                /* translators: 1: pages sent so far, 2: pages in all */
+                'progress' => __('Reindexing: %1$s of %2$s pages', 'searchjet-instant-search'),
+                'paused' => __('Paused. Search is as it was; resume when you like.', 'searchjet-instant-search'),
+                'waiting' => __('SearchJet is busy. Carrying on in a few minutes.', 'searchjet-instant-search'),
             ]
         ]);
     }
@@ -83,6 +94,16 @@ class IndexingPage {
             </div>
 
             <div class="searchjet-content max-w-6xl mx-auto">
+                <?php if (!Connect::isConnected()): ?>
+                <div class="searchjet-card" style="border:2px solid #bfdbfe;background:linear-gradient(135deg,#f0f7ff,#fff);">
+                    <h2 style="margin:0 0 6px;"><?php esc_html_e('Connect SearchJet first', 'searchjet-instant-search'); ?></h2>
+                    <p style="margin:0 0 16px;color:#475569;font-size:14px;"><?php esc_html_e('Indexing sends your content to your SearchJet account, so the site needs to be connected. After connecting, the first index starts by itself.', 'searchjet-instant-search'); ?></p>
+                    <a class="searchjet-btn searchjet-btn-primary" href="<?php echo esc_url(Connect::startUrl()); ?>"><?php esc_html_e('Connect to SearchJet', 'searchjet-instant-search'); ?></a>
+                    <a href="<?php echo esc_url(Connect::settingsUrl()); ?>" style="margin-left:12px;font-size:13px;"><?php esc_html_e('Have a key already? Paste it in Settings', 'searchjet-instant-search'); ?></a>
+                </div>
+            </div>
+        </div>
+                <?php return; endif; ?>
                 <div class="searchjet-card">
                     <h2><?php esc_html_e('Index Management', 'searchjet-instant-search'); ?></h2>
 
@@ -90,7 +111,7 @@ class IndexingPage {
                         <?php
                         $reindexes_today = \SearchJet\Services\PlanManager::get_reindexes_today();
                         $reindexing_per_day = (int) \SearchJet\Services\PlanManager::get_limit('reindexing_per_day');
-                        $limit_reached = $reindexes_today >= $reindexing_per_day;
+                        $limit_reached = \SearchJet\Services\PlanManager::reindex_limit_reached($reindexes_today, $reindexing_per_day);
                         ?>
                         <button type="button" id="searchjet-reindex-btn" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg"<?php echo $limit_reached ? ' disabled' : ''; ?>>
                             <?php esc_html_e('Reindex All Content', 'searchjet-instant-search'); ?>
@@ -108,11 +129,17 @@ class IndexingPage {
                             <div class="description">
                                 <?php esc_html_e('Rebuild the search index with all published content.', 'searchjet-instant-search'); ?>
                                 <span style="color: #6b7280; font-size: 0.85em;">
-                                    <?php printf(
-                                        esc_html__('(%1$d of %2$d daily reindexes used)', 'searchjet-instant-search'),
-                                        (int) $reindexes_today,
-                                        (int) $reindexing_per_day
-                                    ); ?>
+                                    <?php
+                                    if (-1 === $reindexing_per_day) {
+                                        printf(esc_html__('(%d reindexes today, no daily limit on your plan)', 'searchjet-instant-search'), (int) $reindexes_today);
+                                    } else {
+                                        printf(
+                                            esc_html__('(%1$d of %2$d daily reindexes used)', 'searchjet-instant-search'),
+                                            (int) $reindexes_today,
+                                            (int) $reindexing_per_day
+                                        );
+                                    }
+                                    ?>
                                 </span>
                             </div>
                         <?php endif; ?>
@@ -122,7 +149,11 @@ class IndexingPage {
                         <div class="searchjet-progress">
                             <div class="searchjet-progress-bar" id="searchjet-progress-bar"></div>
                         </div>
-                        <div class="searchjet-progress-text" id="searchjet-progress-text"></div>
+                        <div class="searchjet-progress-text" id="searchjet-progress-text" role="status" aria-live="polite"></div>
+                        <div class="searchjet-reindex-controls" id="searchjet-reindex-controls" style="display:none;margin-top:8px">
+                            <button type="button" class="searchjet-btn searchjet-btn-secondary" id="searchjet-reindex-pause"><?php esc_html_e('Pause', 'searchjet-instant-search'); ?></button>
+                            <button type="button" class="searchjet-btn searchjet-btn-secondary" id="searchjet-reindex-cancel"><?php esc_html_e('Cancel', 'searchjet-instant-search'); ?></button>
+                        </div>
                     </div>
                 </div>
 
@@ -198,7 +229,7 @@ class IndexingPage {
         // Server-side daily reindex limit check
         $reindexes_today = \SearchJet\Services\PlanManager::get_reindexes_today();
         $reindexing_per_day = (int) \SearchJet\Services\PlanManager::get_limit('reindexing_per_day');
-        if ($reindexes_today >= $reindexing_per_day) {
+        if (\SearchJet\Services\PlanManager::reindex_limit_reached($reindexes_today, $reindexing_per_day)) {
             wp_send_json_error([
                 'message' => sprintf(
                     __('Daily reindex limit reached. You have used %1$d of %2$d reindexes today. The limit resets tomorrow.', 'searchjet-instant-search'),
@@ -228,65 +259,14 @@ class IndexingPage {
                 ]);
             }
 
-            $reindexer = new Reindexer();
-            $result = $reindexer->reindex_all();
-
-            $message = $result['message'] ?? __('Reindexing completed successfully', 'searchjet-instant-search');
-            $total = $result['total_indexed'] ?? 0;
-
-            if (isset($result['error'])) {
-                wp_send_json_error([
-                    'message' => $message,
-                    'processed' => $total,
-                    'done' => true,
-                    'error' => $result['error'],
-                    'quota' => $result['quota'] ?? null,
-                    'upgrade_url' => $result['upgrade_url'] ?? null,
-                ]);
-            }
-
-            delete_transient('searchjet_document_count');
-            \SearchJet\Services\PlanManager::clear_cache();
-            update_option('searchjet_last_reindex_time', time());
-
-            $current_count = null;
-            for ($i = 0; $i < 3; $i++) {
-                usleep(1000000);
-                delete_transient('searchjet_document_count');
-                $current_count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount();
-                if ($current_count !== null && $current_count > 0) {
-                    break;
-                }
-            }
-            $current_count = $current_count ?? 0;
-
-            $client_info = get_option('searchjet_client_info', []);
-            $max_pages = \SearchJet\Services\PlanManager::get_limit('max_indexed_pages');
-            if ($max_pages > 0 && $current_count !== null && $current_count >= $max_pages) {
-                wp_send_json_error([
-                    'message' => sprintf(__('Index limit reached. You have indexed %d documents, which meets or exceeds your plan\'s limit of %d.', 'searchjet-instant-search'), $current_count, $max_pages),
-                    'processed' => $total,
-                    'done' => true,
-                ]);
-            }
-
-            $task_uid = 'reindex-' . time() . '-' . wp_generate_uuid4();
-            TaskStatusTracker::recordCompletedTask($task_uid, 'reindex', [
-                'mode' => 'full',
-                'post_count' => $total,
-            ]);
-
-            // Refresh usage limits from API to get updated reindex count
-            \SearchJet\Services\PlanManager::record_reindex_today();
-            \SearchJet\Admin\EnhancedSettingsPage::refreshFromApi();
-            $reindexes_today = \SearchJet\Services\PlanManager::get_reindexes_today();
-
+            // 2.10.0: start a background job (or carry on with the one already running); steps follow by cron and by the
+            // open screen. The answer comes at once with the job's progress.
+            $started = \SearchJet\Services\ReindexJob::start();
             wp_send_json_success([
-                'processed' => $total,
-                'document_count' => $current_count,
-                'done' => true,
-                'message' => $message,
-                'reindexes_today' => $reindexes_today,
+                'started' => (bool) $started['ok'],
+                'already' => !$started['ok'],
+                'job' => \SearchJet\Services\ReindexJob::status(),
+                'reindexes_today' => \SearchJet\Services\PlanManager::get_reindexes_today(),
             ]);
         } catch (\Throwable $e) {
             error_log('[SearchJet] Reindex exception: ' . $e->getMessage());
@@ -301,6 +281,40 @@ class IndexingPage {
                 'done' => true,
             ]);
         }
+    }
+
+    /** One short step of the background reindex, run while the screen is open (cron does it when it is not). */
+    public static function handleTick(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('Insufficient permissions', 'searchjet-instant-search')]);
+        }
+        check_ajax_referer('searchjet_reindex_nonce', 'nonce');
+        $status = \SearchJet\Services\ReindexJob::step((float) apply_filters('searchjet_reindex_tick_budget', 8.0));
+        $out = ['job' => $status, 'reindexes_today' => \SearchJet\Services\PlanManager::get_reindexes_today()];
+        if ('done' === $status['state']) {
+            $count = \SearchJet\API\SearchJetRemoteClient::fetchDocumentCount();
+            $out['document_count'] = $count !== null ? (int) $count : 0;
+        }
+        wp_send_json_success($out);
+    }
+
+    /** Pause, resume or cancel the background reindex. */
+    public static function handleControl(): void {
+        if (!current_user_can('manage_options')) {
+            wp_send_json_error(['message' => __('Insufficient permissions', 'searchjet-instant-search')]);
+        }
+        check_ajax_referer('searchjet_reindex_nonce', 'nonce');
+        $do = isset($_POST['do']) ? sanitize_key(wp_unslash($_POST['do'])) : '';
+        if ('pause' === $do) {
+            \SearchJet\Services\ReindexJob::pause();
+        } elseif ('resume' === $do) {
+            \SearchJet\Services\ReindexJob::resume();
+        } elseif ('cancel' === $do) {
+            \SearchJet\Services\ReindexJob::cancel();
+        } else {
+            wp_send_json_error(['message' => __('Unknown action', 'searchjet-instant-search')]);
+        }
+        wp_send_json_success(['job' => \SearchJet\Services\ReindexJob::status()]);
     }
 
     public static function handleSaveAttributes(): void {

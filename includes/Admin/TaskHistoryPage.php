@@ -89,10 +89,6 @@ class TaskHistoryPage {
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/agents-activity-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
                         <?php esc_html_e('Automations', 'searchjet-instant-search'); ?>
                     </a>
-                    <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-agents')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
-                        <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-user-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
-                        <?php esc_html_e('AI Agents', 'searchjet-instant-search'); ?>
-                    </a>
                     <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-analytics')); ?>" class="searchjet-btn searchjet-btn-secondary" style="justify-content:center;">
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/automation-chart-gray.svg'); ?>" alt="" width="14" height="14" style="display:block;margin-right:6px;">
                         <?php esc_html_e('Analytics', 'searchjet-instant-search'); ?>

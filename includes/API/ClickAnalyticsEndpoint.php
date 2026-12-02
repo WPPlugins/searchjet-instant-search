@@ -49,11 +49,21 @@ class ClickAnalyticsEndpoint {
                     'required' => false,
                     'description' => 'Optional session ID for tracking',
                 ],
+                'search_id' => [
+                    'type'     => 'string',
+                    'required' => false,
+                    'description' => 'search_id of the search response the clicked result came from',
+                ],
             ],
         ]);
     }
 
     public static function handleClick(WP_REST_Request $request) {
+        // WordPress Mode keeps nothing and sends nothing: no click is queued or forwarded.
+        if (!\SearchJet\Helpers\Mode::is_cloud()) {
+            return new WP_REST_Response(['success' => true, 'tracked' => false], 200);
+        }
+
         // Rate limiting per IP
         $ip = NetworkHelper::clientIp();
         $rl_key = 'sj_click_rl_' . md5($ip);
@@ -97,6 +107,9 @@ class ClickAnalyticsEndpoint {
         $query = sanitize_text_field($request->get_param('query') ?? '');
         $search_log_id = sanitize_text_field($request->get_param('search_log_id') ?? '');
         $session_id = sanitize_text_field($request->get_param('session_id') ?? '');
+        // The API's search_id is 8-64 letters, digits, "-" or "_"; anything else is dropped, not forwarded.
+        $search_id = (string) ($request->get_param('search_id') ?? '');
+        $search_id = preg_match('/^[A-Za-z0-9_-]{8,64}$/', $search_id) ? $search_id : '';
 
         // Validate required fields
         if (empty($document_id) || $position < 1) {
@@ -114,10 +127,21 @@ class ClickAnalyticsEndpoint {
             'query' => $query !== '' ? substr($query, 0, 250) : null,
             'search_log_id' => $search_log_id !== '' ? substr($search_log_id, 0, 100) : null,
             'session_id' => $session_id !== '' ? substr($session_id, 0, 120) : null,
+            'search_id' => $search_id !== '' ? $search_id : null,
             'timestamp' => time(),
-            'ip' => NetworkHelper::clientIp(),
             'user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? substr($_SERVER['HTTP_USER_AGENT'], 0, 250) : null,
-            'referer' => isset($_SERVER['HTTP_REFERER']) ? esc_url_raw($_SERVER['HTTP_REFERER']) : null,
         ];
+    }
+
+    /**
+     * What a click may carry to the SearchJet service. Since 2.3.1 that is the clicked document, its position, the
+     * search it came from, the session id and the browser user agent. The visitor's IP address and the page they were
+     * on are not sent: the service never used them for clicks (it takes its own request address and ignores the
+     * rest), so sending them only moved personal data for nothing. Also applied to clicks that an older version
+     * left in the retry queue, so they lose those two fields before they are sent.
+     */
+    public static function minimize(array $click): array {
+        unset($click['ip'], $click['referer']);
+        return $click;
     }
 }

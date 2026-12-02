@@ -12,8 +12,8 @@ class SearchOverride {
     }
 
     public static function enqueueSearchAssets() {
-        $api_key = get_option('searchjet_hosted_api_key', '');
-        if (empty($api_key)) return;
+        // Cloud Mode: always. WordPress Mode: only when the owner turned on "use SearchJet on the results page".
+        if (!\SearchJet\Helpers\Mode::is_cloud() && !\SearchJet\Helpers\Mode::local_results_page()) return;
 
         // Enqueue page search script for search results pages
         if (is_search()) {
@@ -31,66 +31,72 @@ class SearchOverride {
 
     public static function hideDefaultSearch() {
         if (!is_search()) return;
+
+        // Not connected and the owner has not turned on the results page: leave the theme's own search results alone.
+        if (!\SearchJet\Helpers\Mode::is_cloud() && !\SearchJet\Helpers\Mode::local_results_page()) return;
+
+        // The theme's results are hidden only while SearchJet is in charge. If the script cannot
+        // show results it adds the class "searchjet-native" to <body> and the theme's results return.
         ?>
         <style>
         /* WordPress Core & Generic */
-        .search .site-main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .content-area .site-main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .wp-block-query:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .wp-block-post-template:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .search-results:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .search-no-results:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .site-main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .content-area .site-main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) main > *:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .wp-block-query:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .wp-block-post-template:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .search-results:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .search-no-results:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Elementor */
-        .search .elementor-widget-posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .elementor-posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .elementor-loop-container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .elementor-widget-posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .elementor-posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .elementor-loop-container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Astra */
-        .search .ast-search-result:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .ast-archive-description:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .ast-row:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .ast-search-result:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .ast-archive-description:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .ast-row:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* OceanWP */
-        .search .oceanwp-row:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .blog-entry:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .search-entry:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .ast-pagination,
+        body.search:not(.searchjet-native) .oceanwp-row:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .blog-entry:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .search-entry:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .ast-pagination,
         
         /* GeneratePress */
-        .search .inside-article:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .generate-columns-container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .inside-article:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .generate-columns-container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Kadence */
-        .search .content-bg:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .loop-entry:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .content-bg:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .loop-entry:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Neve */
-        .search .nv-index-posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .posts-wrapper:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .nv-index-posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .posts-wrapper:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Storefront */
-        .search .storefront-sorting:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .site-content article:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .storefront-sorting:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .site-content article:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Divi */
-        .search .et_pb_posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .et_pb_blog_grid:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search #main-content .container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .et_pb_posts:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .et_pb_blog_grid:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) #main-content .container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Avada */
-        .search .fusion-blog-layout:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .fusion-posts-container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .fusion-blog-layout:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .fusion-posts-container:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* Twenty Twenty-Three & Block Themes */
-        .search .wp-block-query-loop:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .wp-block-post-excerpt:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .wp-block-query-loop:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .wp-block-post-excerpt:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
         
         /* WooCommerce */
-        .search .woocommerce-result-count:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .woocommerce-ordering:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
-        .search .products:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results) {
+        body.search:not(.searchjet-native) .woocommerce-result-count:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .woocommerce-ordering:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results),
+        body.search:not(.searchjet-native) .products:not(#searchjet-page-results):not(#searchjet-wrapper):not(#searchjet-search-results) {
             display: none !important;
         }
         
@@ -102,5 +108,10 @@ class SearchOverride {
         }
         </style>
         <?php
+        // Safety net: if the SearchJet script never runs (blocked, deferred away, 404), show the
+        // theme's results after a short wait.
+        wp_print_inline_script_tag(
+            "window.addEventListener('load',function(){setTimeout(function(){if(!window.SearchJetFullSearchLoaded&&document.body){document.body.classList.add('searchjet-native');}},2500);});"
+        );
     }
 }

@@ -67,43 +67,13 @@ class MeilisearchClient {
 			);
 		}
 
-		if ( empty( $post->post_title ) ) {
+		// Same document as a full reindex (thumbnail, stock_status, currency, prices).
+		$payload = DocumentBuilder::build( $post );
+		if ( empty( $payload ) ) {
 			return array(
 				'success' => false,
 				'message' => 'Post title is empty',
 			);
-		}
-
-		$payload = array(
-			'id'         => 'post-' . $post->ID,
-			'title'      => $post->post_title,
-			'content'    => wp_strip_all_tags( $post->post_content ),
-			'url'        => get_permalink( $post ),
-			'excerpt'    => wp_strip_all_tags( get_the_excerpt( $post ) ),
-			'type'       => $post->post_type,
-			'categories' => wp_get_post_terms( $post->ID, 'category', array( 'fields' => 'names' ) ),
-			'tags'       => wp_get_post_terms( $post->ID, 'post_tag', array( 'fields' => 'names' ) ),
-			'language'   => get_locale(),
-		);
-
-		// Remove empty values.
-		$payload = array_filter(
-			$payload,
-			function( $value ) {
-				return ! empty( $value ) || 0 === $value;
-			}
-		);
-
-		if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
-			$product = wc_get_product( $post->ID );
-			if ( $product ) {
-				$payload['price']      = $product->get_price();
-				$payload['sku']        = $product->get_sku();
-				$payload['categories'] = wp_get_post_terms( $post->ID, 'product_cat', array( 'fields' => 'names' ) );
-				$payload['tags']       = wp_get_post_terms( $post->ID, 'product_tag', array( 'fields' => 'names' ) );
-				$payload['stock']      = $product->get_stock_status();
-				$payload['image']      = get_the_post_thumbnail_url( $post->ID, 'medium' );
-			}
 		}
 
 		$url = $this->host_url . '/v1/index/bulk';
@@ -126,22 +96,156 @@ class MeilisearchClient {
 			return array(
 				'success' => false,
 				'message' => 'Request failed: ' . $error_msg,
+				'code'    => 0,
 			);
 		} else {
 			$http_code = wp_remote_retrieve_response_code( $response );
 			if ( $http_code < 200 || $http_code >= 300 ) {
 				$response_body = sanitize_text_field( wp_remote_retrieve_body( $response ) );
 				error_log( '[SearchJet] Unexpected HTTP code ' . $http_code . ' during indexPost: ' . $response_body );
-				return array(
-					'success' => false,
-					'message' => 'HTTP error ' . $http_code,
-				);
+				return self::failure( $response, $http_code );
 			}
 		}
 
 		return array(
 			'success' => true,
 			'message' => 'Post indexed successfully',
+		);
+	}
+
+	/**
+	 * Result for a request the API turned away: status code, Retry-After, and whether it was the plan's document
+	 * limit (also a 429, with a "quota" body) rather than a rate limit, which is not worth retrying.
+	 *
+	 * @since 2.2.1
+	 * @param array|\WP_Error $response  Response.
+	 * @param int             $http_code Status code.
+	 * @return array
+	 */
+	private static function failure( $response, $http_code ) {
+		$data = json_decode( (string) wp_remote_retrieve_body( $response ), true );
+		return array(
+			'success'        => false,
+			'message'        => 'HTTP error ' . $http_code,
+			'code'           => (int) $http_code,
+			'retry_after'    => (int) wp_remote_retrieve_header( $response, 'retry-after' ),
+			'quota_exceeded' => is_array( $data ) && isset( $data['quota'] ),
+		);
+	}
+
+	/**
+	 * Index several posts in one request (POST /v1/index/bulk), with the same documents as index_post().
+	 * Used when one request changes many posts (bulk edit, import). Unlike bulk_index_posts() it reports the
+	 * status code, so failures can be retried.
+	 *
+	 * @since 2.2.1
+	 * @param \WP_Post[] $posts Posts.
+	 * @return array Response array: success, message, and on failure code (0 = no answer), retry_after, quota_exceeded.
+	 */
+	public function index_posts( array $posts ) {
+		if ( ! $this->is_configured() ) {
+			return array(
+				'success' => false,
+				'message' => 'API key not configured',
+			);
+		}
+
+		$documents = array_values( array_filter( array_map( array( DocumentBuilder::class, 'build' ), $posts ) ) );
+		if ( empty( $documents ) ) {
+			return array(
+				'success' => true,
+				'message' => 'Nothing to index',
+			);
+		}
+
+		$response = wp_remote_post(
+			$this->host_url . '/v1/index/bulk',
+			array(
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode( array( 'documents' => $documents ) ),
+				'timeout' => 30,
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			error_log( '[SearchJet] wp_remote_post error during indexPosts: ' . sanitize_text_field( $response->get_error_message() ) );
+			return array(
+				'success' => false,
+				'message' => 'Request failed',
+				'code'    => 0,
+			);
+		}
+
+		$http_code = wp_remote_retrieve_response_code( $response );
+		if ( $http_code < 200 || $http_code >= 300 ) {
+			error_log( '[SearchJet] Unexpected HTTP code ' . $http_code . ' during indexPosts' );
+			return self::failure( $response, $http_code );
+		}
+
+		return array(
+			'success' => true,
+			'message' => 'Posts indexed successfully',
+		);
+	}
+
+	/**
+	 * Remove several posts from the SearchJet index in one request (POST /v1/index/delete-batch).
+	 * Used when one admin action trashes or deletes many posts, so a bulk action makes one call, not hundreds.
+	 *
+	 * @since 2.2.1
+	 * @param int[] $post_ids Post IDs.
+	 * @return array Response array: success, message, and on failure code (0 = no answer) and retry_after.
+	 */
+	public function delete_posts( array $post_ids ) {
+		if ( ! $this->is_configured() ) {
+			return array(
+				'success' => false,
+				'message' => 'API key not configured',
+			);
+		}
+
+		$ids = array_values(
+			array_map(
+				function ( $id ) {
+					return 'post-' . (int) $id;
+				},
+				$post_ids
+			)
+		);
+
+		$response = wp_remote_post(
+			$this->host_url . '/v1/index/delete-batch',
+			array(
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Content-Type'  => 'application/json',
+				),
+				'body'    => wp_json_encode( array( 'ids' => $ids ) ),
+				'timeout' => 15,
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			error_log( '[SearchJet] wp_remote_post error during deletePosts: ' . sanitize_text_field( $response->get_error_message() ) );
+			return array(
+				'success' => false,
+				'message' => 'Request failed',
+				'code'    => 0,
+			);
+		}
+
+		$http_code = wp_remote_retrieve_response_code( $response );
+		if ( $http_code < 200 || $http_code >= 300 ) {
+			error_log( '[SearchJet] Unexpected HTTP code ' . $http_code . ' during deletePosts' );
+			return self::failure( $response, $http_code );
+		}
+
+		return array(
+			'success' => true,
+			'message' => 'Posts deleted successfully',
 		);
 	}
 
@@ -184,6 +288,7 @@ class MeilisearchClient {
 			return array(
 				'success' => false,
 				'message' => 'Request failed: ' . $error_msg,
+				'code'    => 0,
 			);
 		} else {
 			$http_code = wp_remote_retrieve_response_code( $response );
@@ -191,8 +296,10 @@ class MeilisearchClient {
 				$response_body = sanitize_text_field( wp_remote_retrieve_body( $response ) );
 				error_log( '[SearchJet] Unexpected HTTP code ' . $http_code . ' during deletePost: ' . $response_body );
 				return array(
-					'success' => false,
-					'message' => 'HTTP error ' . $http_code,
+					'success'     => false,
+					'message'     => 'HTTP error ' . $http_code,
+					'code'        => (int) $http_code,
+					'retry_after' => (int) wp_remote_retrieve_header( $response, 'retry-after' ),
 				);
 			}
 		}
@@ -210,7 +317,45 @@ class MeilisearchClient {
 	 * @param bool  $full_reindex Whether this is a full reindex operation.
 	 * @return array Response array with count, message and optional error info.
 	 */
-	public function bulk_index_posts( array $posts, $full_reindex = false ) {
+	/**
+	 * Tell the service a full reindex reached the end, so it can remove pages that were not sent again.
+	 *
+	 * Call it only after every batch was sent. Never call it for a run that stopped early (time limit, error): the service
+	 * then leaves the index as it was and lets the run expire. Failure here is harmless (an older service has no such
+	 * route), so it never throws and never changes the result of the reindex.
+	 *
+	 * @param string $reindex_id The id sent with every batch of the run.
+	 * @return bool True when the service accepted it.
+	 */
+	public function complete_reindex( $reindex_id ) {
+		if ( ! $this->is_configured() || ! is_string( $reindex_id ) || '' === $reindex_id ) {
+			return false;
+		}
+		$response = wp_remote_post(
+			$this->host_url . '/v1/index/reindex/complete',
+			array(
+				'headers' => array(
+					'Authorization' => 'Bearer ' . $this->api_key,
+					'Content-Type'  => 'application/json',
+					'Accept'        => 'application/json',
+				),
+				'body'    => wp_json_encode( array( 'reindex_id' => $reindex_id ) ),
+				'timeout' => 15,
+			)
+		);
+		if ( is_wp_error( $response ) ) {
+			error_log( '[SearchJet] reindex complete not sent: ' . $response->get_error_message() );
+			return false;
+		}
+		$code = (int) wp_remote_retrieve_response_code( $response );
+		if ( $code < 200 || $code >= 300 ) {
+			error_log( '[SearchJet] reindex complete answered HTTP ' . $code . '; the service will finish the run by itself.' );
+			return false;
+		}
+		return true;
+	}
+
+	public function bulk_index_posts( array $posts, $full_reindex = false, $reindex_id = '' ) {
 		if ( ! $this->is_configured() ) {
 			return array(
 				'count'   => 0,
@@ -221,7 +366,7 @@ class MeilisearchClient {
 
 		// Build payload. Supports two input shapes:
 		// 1) Array of prebuilt associative arrays (from reindexBatch) → pass through.
-		// 2) Array of WP_Post objects → build a minimal doc (no Woo-specific lookups here).
+		// 2) Array of WP_Post objects → DocumentBuilder::build() (same fields as a full reindex).
 		$payload = array_map(
 			function( $post ) {
 				// Case 1: prebuilt doc (already contains Woo fields, images, etc.).
@@ -233,52 +378,11 @@ class MeilisearchClient {
 					return $post;
 				}
 
-				// Case 2: WP_Post fallback (MVP minimal fields).
+				// Case 2: WP_Post: build the same document as every other index path.
 				if ( ! ( $post instanceof \WP_Post ) ) {
 					return null;
 				}
-
-				if ( empty( $post->post_title ) ) {
-					return null; // Skip posts with no title.
-				}
-
-				$item = array(
-					'id'          => 'post-' . $post->ID,
-					'title'       => $post->post_title,
-					'content'     => wp_strip_all_tags( $post->post_content ),
-					'type'        => $post->post_type,
-					'url'         => get_permalink( $post ),
-					'slug'        => $post->post_name,
-					'date'        => get_the_date( 'c', $post ),
-					'modified'    => get_the_modified_date( 'c', $post ),
-					'excerpt'     => wp_strip_all_tags( get_the_excerpt( $post ) ),
-					'author'      => get_the_author_meta( 'display_name', $post->post_author ),
-					'post_status' => $post->post_status,
-					'image'       => get_the_post_thumbnail_url( $post->ID, 'large' ) ?: '',
-					'thumbnail'   => get_the_post_thumbnail_url( $post->ID, 'thumbnail' ) ?: '',
-					'language'    => self::detect_post_language( $post ),
-				);
-
-				// Add WooCommerce-specific fields if this is a product and WooCommerce is available.
-				if ( 'product' === $post->post_type && function_exists( 'wc_get_product' ) ) {
-					$product = wc_get_product( $post->ID );
-					if ( $product ) {
-						$item['price']      = $product->get_price();
-						$item['sku']        = $product->get_sku();
-						$item['categories'] = wp_get_post_terms( $post->ID, 'product_cat', array( 'fields' => 'names' ) );
-						$item['tags']       = wp_get_post_terms( $post->ID, 'product_tag', array( 'fields' => 'names' ) );
-						$item['stock']      = $product->get_stock_status();
-					}
-				}
-
-				// Drop empty values to keep payload lean.
-				$item = array_filter(
-					$item,
-					function( $v ) {
-						return null !== $v && '' !== $v;
-					}
-				);
-				return $item;
+				return DocumentBuilder::build( $post );
 			},
 			$posts
 		);
@@ -293,6 +397,12 @@ class MeilisearchClient {
 
 		if ( $full_reindex ) {
 			$body['full_reindex'] = true;
+		}
+		// Since 2.9.1: one id for EVERY batch of one full reindex (the first batch also has full_reindex), so the service
+		// knows which pages belong to the run and tidies up only when told the run finished. A batch that is not part of a
+		// run passes no id and sends none. (2.9.1 sent it on the first batch only; fixed in 2.9.2.)
+		if ( is_string( $reindex_id ) && '' !== $reindex_id ) {
+			$body['reindex_id'] = $reindex_id;
 		}
 
 		$request_header = array(
@@ -329,6 +439,19 @@ class MeilisearchClient {
 
 		$http_code = wp_remote_retrieve_response_code( $response );
 
+		// A 429 without a quota block (and not the daily reindex limit) is "slow down", not "you are over your plan":
+		// say so and pass on how long to wait, so a reindex can pause and carry on (since 2.10.0).
+		if ( 429 === $http_code && ! isset( $data['quota'] ) && ( ! is_array( $data ) || ! isset( $data['error'] ) || 'reindex_limit' !== $data['error'] ) ) {
+			$wait = (int) wp_remote_retrieve_header( $response, 'retry-after' );
+			return array(
+				'count'       => 0,
+				'message'     => 'SearchJet is busy. Waiting a moment before sending more.',
+				'error'       => 'rate_limited',
+				'http_code'   => 429,
+				'retry_after' => max( 0, min( 900, $wait ) ),
+			);
+		}
+
 		// Handle quota exceeded error (429).
 		if ( 429 === $http_code ) {
 			$error_message = isset( $data['message'] ) ? $data['message'] : 'Document limit exceeded.';
@@ -359,7 +482,12 @@ class MeilisearchClient {
 			error_log( '[SearchJet] bulk_index_posts HTTP ' . $http_code . ' response: ' . substr( $error_body, 0, 500 ) );
 
 			if ( 500 === $http_code ) {
-				$error_body = 'The SearchJet server returned a 500 error. This is a temporary server issue. Please try again in a few minutes. If the problem persists, contact SearchJet support.';
+				// Show SearchJet's own reason when it sends one (for example "Reindex failed, so the live index
+				// was left as it was: ..."), otherwise the generic text.
+				$reason     = ( is_array( $data ) && isset( $data['message'] ) && is_string( $data['message'] ) ) ? sanitize_text_field( $data['message'] ) : '';
+				$error_body = '' !== $reason
+					? 'SearchJet could not finish indexing: ' . $reason . ' Please try again in a few minutes. If the problem persists, contact SearchJet support.'
+					: 'The SearchJet server returned a 500 error. This is a temporary server issue. Please try again in a few minutes. If the problem persists, contact SearchJet support.';
 			} elseif ( 401 === $http_code || 403 === $http_code ) {
 				$error_body = 'Authentication failed. Your API key may be invalid or expired. Please check your API key in the Connection tab.';
 			} elseif ( 404 === $http_code ) {
@@ -367,9 +495,10 @@ class MeilisearchClient {
 			}
 
 			return array(
-				'count'   => 0,
-				'message' => $error_body,
-				'error'   => 'http_error',
+				'count'     => 0,
+				'message'   => $error_body,
+				'error'     => 'http_error',
+				'http_code' => (int) $http_code,
 			);
 		}
 
@@ -429,21 +558,5 @@ class MeilisearchClient {
 			'count'   => isset( $data['count'] ) ? $data['count'] : 0,
 			'message' => isset( $data['message'] ) ? $data['message'] : 'Document count retrieved successfully.',
 		);
-	}
-
-	/**
-	 * Detect the language of a post.
-	 *
-	 * @param \WP_Post $post Post object.
-	 * @return string Language code (e.g., 'en', 'fr').
-	 */
-	private static function detect_post_language( $post ) {
-		if ( function_exists( 'wpml_get_language_information' ) ) {
-			$lang_info = wpml_get_language_information( null, $post->ID );
-			if ( is_array( $lang_info ) && isset( $lang_info['language_code'] ) ) {
-				return $lang_info['language_code'];
-			}
-		}
-		return get_locale();
 	}
 }

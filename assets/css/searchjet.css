@@ -469,6 +469,14 @@ h2.searchjet-page-title {
     color: #6e6e73;
 }
 
+/* "Showing results for ..." above hits that came from a no-result recovery (2.3.0) */
+.searchjet-recovery {
+    padding: 10px 16px;
+    font-size: 13px;
+    color: #6e6e73;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
 /* Added spacing fallback when thumbnail is hidden */
 .searchjet-hit.no-thumbnail {
   padding-left: 20px;
@@ -672,10 +680,23 @@ h2.searchjet-page-title {
   border: 1px solid var(--searchjet-border-color, #e5e5e5);
   border-radius: var(--searchjet-border-radius, 8px);
   background: var(--searchjet-background, #fff);
-  overflow: hidden;
+  /* Visible, not hidden: the results dropdown opens below the box and must not be cut off (2.7.0). */
+  overflow: visible;
+}
+
+/* The dropdown script wraps the input in its own element; it takes the width, the button keeps its size. */
+.searchjet-input-wrapper #searchjet-wrapper,
+.searchjet-input-wrapper .searchjet-extra-wrapper {
+  flex: 1;
+  min-width: 0;
+  position: relative;
 }
 
 .searchjet-input-wrapper .search-field {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
+  border-radius: var(--searchjet-border-radius, 8px) 0 0 var(--searchjet-border-radius, 8px);
   flex: 1;
   padding: 12px 16px;
   border: none;
@@ -685,6 +706,8 @@ h2.searchjet-page-title {
 }
 
 .searchjet-input-wrapper .search-submit {
+  border-radius: 0 var(--searchjet-border-radius, 8px) var(--searchjet-border-radius, 8px) 0;
+  align-self: stretch;
   padding: 12px 16px;
   border: none;
   background: var(--searchjet-primary-color, #007aff);
@@ -1337,3 +1360,109 @@ h2.searchjet-page-title {
         grid-template-columns: 1fr; /* Stack cards on mobile */
     }
 }
+
+/* Keyword highlighting (2.6.0): the words the visitor typed. Colour can be set in Search UI settings. */
+mark.searchjet-highlight {
+  background: rgba(255, 213, 0, 0.35);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+mark.searchjet-highlight--bold {
+  background: transparent;
+  font-weight: 700;
+  padding: 0;
+}
+
+/* 2.7.0: the same box as a menu item, and in place of the theme's own form. */
+.searchjet-form-wrapper.searchjet-menu-search { max-width: 260px; margin: 0; }
+.searchjet-form-wrapper.searchjet-replaced { max-width: none; margin: 0; }
+
+/* 2.8.0: what the dropdown says when nothing matched. */
+#searchjet-results .searchjet-no-results { padding: 16px; line-height: 1.5; }
+#searchjet-results .searchjet-empty-title { margin: 0 0 4px; }
+#searchjet-results .searchjet-empty-tip,
+#searchjet-results .searchjet-empty-lead { margin: 0 0 8px; opacity: .8; font-size: .9em; }
+#searchjet-results .searchjet-empty-cats { list-style: none; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+#searchjet-results .searchjet-empty-cats a { display: inline-block; padding: 4px 10px; border: 1px solid var(--searchjet-border-color, #e5e5e5); border-radius: 999px; text-decoration: none; font-size: .9em; }
+#searchjet-results .searchjet-empty-all { margin: 0; }
+#searchjet-results .searchjet-empty-all a { font-weight: 600; }
+
+/* 2.8.0: keyboard, screen readers, and full-screen search on phones. */
+.searchjet-sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+#searchjet-results a.searchjet-hit.is-active { background: var(--searchjet-hover-background, #f2f4f7); outline: 2px solid var(--searchjet-primary-color, #1d4ed8); outline-offset: -2px; }
+.searchjet-overlay-close { display: none; }
+@media (hover: none) { #searchjet-results .searchjet-footer { display: none; } }
+
+html.searchjet-overlay-open, html.searchjet-overlay-open body { overflow: hidden !important; }
+#searchjet-wrapper.is-overlay,
+.searchjet-extra-wrapper.is-overlay {
+  position: fixed !important;
+  top: 0; right: 0; bottom: 0; left: 0;
+  z-index: 100000;
+  box-sizing: border-box;
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 12px;
+  background: var(--searchjet-background, #fff);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.is-overlay > input[type="search"],
+.is-overlay > input[type="text"],
+.is-overlay input.search-field,
+.is-overlay .wp-block-search__input {
+  box-sizing: border-box;
+  width: 100% !important;
+  height: 48px;
+  padding: 0 52px 0 14px !important;
+  font-size: 16px !important; /* 16px stops iOS from zooming into the box */
+  border-radius: 10px;
+}
+.is-overlay .searchjet-overlay-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+.is-overlay #searchjet-results {
+  position: static !important;
+  width: 100% !important;
+  max-height: none !important;
+  margin-top: 12px;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+.is-overlay #searchjet-results .searchjet-hit { min-height: 56px; }
+
+/* 2.9.0: matching categories, brands and tags, and recent searches. */
+#searchjet-results .searchjet-suggest { padding: 10px 12px 4px; }
+#searchjet-results .searchjet-suggest-title,
+#searchjet-results .searchjet-recent-title { font-size: .8em; text-transform: uppercase; letter-spacing: .04em; opacity: .65; margin: 0 0 6px; }
+#searchjet-results a.searchjet-suggest-hit { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; margin: 0 0 6px; border: 1px solid var(--searchjet-border-color, #e5e5e5); border-radius: 8px; text-decoration: none; color: inherit; min-height: 44px; box-sizing: border-box; }
+#searchjet-results a.searchjet-suggest-hit:hover { background: var(--searchjet-hover-background, #f2f4f7); }
+#searchjet-results .searchjet-suggest-name { font-weight: 600; }
+#searchjet-results .searchjet-suggest-kind { font-size: .75em; opacity: .65; border: 1px solid currentColor; border-radius: 999px; padding: 1px 8px; white-space: nowrap; }
+#searchjet-results a.searchjet-suggest-hit.is-active,
+#searchjet-results button.searchjet-recent-hit.is-active { background: var(--searchjet-hover-background, #f2f4f7); outline: 2px solid var(--searchjet-primary-color, #1d4ed8); outline-offset: -2px; }
+#searchjet-results .searchjet-recent { padding: 10px 12px; }
+#searchjet-results .searchjet-recent-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+#searchjet-results .searchjet-recent-clear { background: none; border: 0; padding: 4px 6px; font: inherit; font-size: .85em; text-decoration: underline; cursor: pointer; color: inherit; opacity: .75; }
+#searchjet-results button.searchjet-recent-hit { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 6px; padding: 10px 8px; min-height: 44px; font: inherit; color: inherit; cursor: pointer; }
+#searchjet-results button.searchjet-recent-hit:hover { background: var(--searchjet-hover-background, #f2f4f7); }
+
+#searchjet-results.is-showing-recent .searchjet-hits, #searchjet-results.is-showing-recent .searchjet-suggest { display: none; }

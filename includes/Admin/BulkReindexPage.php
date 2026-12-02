@@ -79,7 +79,7 @@ class BulkReindexPage {
         }
 
         $nonce = wp_create_nonce(self::NONCE_KEY);
-        $post_types = get_post_types(['show_ui' => true]);
+        $post_types = \SearchJet\Helpers\IndexScope::post_types();
         $count = wp_count_posts();
         ?>
         <div class="searchjet-admin-wrap min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
@@ -189,7 +189,7 @@ class BulkReindexPage {
                     <?php
                     $reindexes_today = \SearchJet\Services\PlanManager::get_reindexes_today();
                     $reindexing_per_day = (int) \SearchJet\Services\PlanManager::get_limit('reindexing_per_day');
-                    $limit_reached = $reindexes_today >= $reindexing_per_day;
+                    $limit_reached = \SearchJet\Services\PlanManager::reindex_limit_reached($reindexes_today, $reindexing_per_day);
                     ?>
                     <button id="start-reindex-btn" class="searchjet-btn searchjet-btn-primary searchjet-btn-lg"<?php echo $limit_reached ? ' disabled' : ''; ?>>
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/bulk-refresh-white.svg'); ?>" alt="" width="18" height="18" style="display:block;margin-right:6px;">
@@ -255,6 +255,14 @@ class BulkReindexPage {
         <?php
     }
 
+    /**
+     * Whether an admin reindex may ask the service to replace what it has. Only when "force full" is ticked AND the whole
+     * site is being sent (mode "all"); a part of the site (one post type, from a date) never does.
+     */
+    public static function sends_full_reindex($force_full, $mode): bool {
+        return (bool) $force_full && 'all' === $mode;
+    }
+
     public static function ajax_start_reindex() {
         check_ajax_referer(self::NONCE_KEY, 'nonce');
 
@@ -265,7 +273,7 @@ class BulkReindexPage {
         // Server-side daily reindex limit check
         $reindexes_today = \SearchJet\Services\PlanManager::get_reindexes_today();
         $reindexing_per_day = (int) \SearchJet\Services\PlanManager::get_limit('reindexing_per_day');
-        if ($reindexes_today >= $reindexing_per_day) {
+        if (\SearchJet\Services\PlanManager::reindex_limit_reached($reindexes_today, $reindexing_per_day)) {
             wp_send_json_error(sprintf(
                 __('Daily reindex limit reached. You have used %1$d of %2$d reindexes today. The limit resets tomorrow.', 'searchjet-instant-search'),
                 $reindexes_today,
@@ -285,8 +293,18 @@ class BulkReindexPage {
                 'suppress_filters' => true,
             ];
 
+            // Same scope as every other index path: public, searchable post types only.
+            $scope_types = \SearchJet\Helpers\IndexScope::post_types();
+            if (empty($scope_types)) {
+                wp_send_json_error(__('No posts found to reindex', 'searchjet-instant-search'));
+            }
+            $args['post_type'] = $scope_types;
+
             if ($mode === 'type') {
-                $post_type = sanitize_text_field($_POST['post_type'] ?? 'post');
+                $post_type = sanitize_key(wp_unslash($_POST['post_type'] ?? 'post'));
+                if (!in_array($post_type, $scope_types, true)) {
+                    wp_send_json_error(__('This post type is not indexed by SearchJet.', 'searchjet-instant-search'));
+                }
                 $args['post_type'] = $post_type;
             } elseif ($mode === 'date') {
                 $date_from = sanitize_text_field($_POST['date_from'] ?? '');
@@ -307,10 +325,26 @@ class BulkReindexPage {
             }
 
             $posts = array_map('get_post', $post_ids);
-            $posts = array_filter($posts);
+            $posts = array_values(array_filter($posts, function ($post) {
+                return $post && !\SearchJet\Helpers\IndexScope::is_protected($post);
+            }));
+
+            if (empty($posts)) {
+                wp_send_json_error(__('No posts found to reindex', 'searchjet-instant-search'));
+            }
 
             $meilisearch = new MeilisearchClient();
-            $result = $meilisearch->bulk_index_posts($posts, $force_full);
+            // A full reindex of the whole site (all content, "force full") carries an id and is completed once it is in;
+            // a reindex of one post type or from a date is only part of the site, so it carries none and removes nothing.
+            // "Force full" means "replace what SearchJet has with exactly what is sent": right only when everything is sent. A
+            // reindex of one post type, or from a date, is part of the site, so it never asks for a replace (the service
+            // would otherwise keep only that part and drop the rest of the site's pages).
+            $send_full = self::sends_full_reindex($force_full, $mode);
+            $reindex_id = $send_full ? wp_generate_uuid4() : '';
+            $result = $meilisearch->bulk_index_posts($posts, $send_full, $reindex_id);
+            if ('' !== $reindex_id && isset($result['count']) && empty($result['error'])) {
+                $meilisearch->complete_reindex($reindex_id);
+            }
 
             if (!isset($result['count'])) {
                 wp_send_json_error(__('Reindex failed', 'searchjet-instant-search'));

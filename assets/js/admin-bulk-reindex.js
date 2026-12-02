@@ -21,8 +21,9 @@
                 // Pre-check daily reindex limit
                 if (self.reindexLimit) {
                     var used = self.reindexLimit.used || 0;
-                    var max = self.reindexLimit.max || 1;
-                    if (used >= max) {
+                    var max = parseInt(self.reindexLimit.max, 10);
+                    if (isNaN(max)) { max = 1; }
+                    if (max !== -1 && used >= max) { // -1 = unlimited plan
                         alert(self.strings.limitReached);
                         return;
                     }

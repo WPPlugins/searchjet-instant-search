@@ -58,6 +58,55 @@ class IndexHelper {
     }
 
     /**
+     * Language code stored on a post's search document.
+     *
+     * The search box filters on `language = "<code>"` with the code from current_language(),
+     * so both must come from the same source. WPML and Polylang (through its WPML API layer)
+     * answer the `wpml_post_language_details` filter with codes like "en" or "pt-br".
+     * Without either plugin the site locale is cut to its language part ("en_US" → "en").
+     *
+     * @param \WP_Post|int $post Post or post ID.
+     * @return string Lowercase language code.
+     */
+    public static function post_language($post): string {
+        $post_id = is_object($post) ? (int) $post->ID : (int) $post;
+
+        $details = apply_filters('wpml_post_language_details', null, $post_id);
+        if (is_array($details) && !empty($details['language_code']) && is_string($details['language_code'])) {
+            return strtolower($details['language_code']);
+        }
+
+        return self::locale_language();
+    }
+
+    /**
+     * Language the visitor is browsing in, or '' when the site is not multilingual.
+     *
+     * '' means "do not filter by language". WPML returns 'all' in some admin screens;
+     * that is treated as no filter as well.
+     *
+     * @return string Lowercase language code or ''.
+     */
+    public static function current_language(): string {
+        $code = apply_filters('wpml_current_language', null);
+        if (!is_string($code) || '' === $code || 'all' === $code) {
+            return '';
+        }
+        return strtolower($code);
+    }
+
+    /**
+     * Language part of the site locale: "en_US" → "en", "ar" → "ar".
+     *
+     * @return string
+     */
+    public static function locale_language(): string {
+        $locale = (string) get_locale();
+        $parts  = preg_split('/[_-]/', $locale);
+        return strtolower($parts[0] ?? '');
+    }
+
+    /**
      * Generate a random alphanumeric string.
      *
      * @param int $length

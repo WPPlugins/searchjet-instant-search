@@ -1,138 +1,346 @@
-=== SearchJetEngine – AI-Powered Instant Search for WooCommerce & WordPress ===
+=== SearchJetEngine – Instant Search for WordPress & WooCommerce ===
 Contributors: maidulcu
-Tags: search, woocommerce, ajax, instant, analytics
+Tags: search, ajax-search, instant-search, woocommerce-search, product-search
 Requires at least: 5.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.5
+Stable tag: 2.11.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-AI-powered instant search for WordPress & WooCommerce with typo tolerance and real-time analytics.
+Live instant search for WooCommerce and WordPress. Results as you type with photos, prices and stock. Search by SKU. Works on activation.
 
 == Description ==
 
-🔎 [SearchJet Engine](https://searchjetengine.com/) transforms your WordPress content into a fast, intelligent search experience that your visitors will love.
+Install SearchJet and your site's search box starts showing matching products and pages while visitors type, with photos, prices and stock. There is nothing to set up: it works the moment you activate it.
 
-**🎉 Forever Free Plan Available!**
-Get started with SearchJetEngine's generous free tier that includes 10,000 monthly searches and up to 1,000 indexed pages - perfect for most WordPress sites!
+**Instant search as you type**
 
-**How SearchJetEngine Works:**
+A live dropdown appears under your search box with the best matches: product photo, title, price, category and stock status. Visitors find what they want without waiting for a results page.
 
-🔍 **1. Indexing Your Content**
-* Automatically crawls your WordPress content (posts, pages, products)
-* Extracts and structures your data for optimal search performance
-* Builds a search-optimized index that updates in real-time
+**WooCommerce product search**
 
-🤖 **2. Processing Searches**
-* Understands the meaning behind user queries with AI
-* Corrects spelling mistakes automatically
-* Ranks results by relevance and returns them in milliseconds
+Shoppers can find products by name, SKU, variation SKU, category, tag and product attribute (size, colour, material). Exact title and SKU matches come first, and star ratings show next to products that have reviews. Your own taxonomies (a Brand or Collection) are searchable by name too. Out-of-stock and hidden products are handled the way your store is set up.
 
-🎯 **3. Displaying Results**
-* Shows typo-tolerant matching with highlighted text
-* Provides smart filtering and mobile-optimized interface
-* Delivers instant results as users type
+**Search by SKU and product code**
 
-**Key Features:**
+Type a product code and the matching product comes first, including variations. Useful for stores whose customers search by part number.
 
-* **Lightning-Fast Search** - Instant AJAX results with typo tolerance and AI-enhanced relevance
-* **WooCommerce Ready** - Product search with SKU, price, category matching, and stock status
-* **Real-Time Analytics** - Track top searches, zero-result queries, and comprehensive usage metrics
-* **Advanced Plan Management** - Intelligent quota tracking with usage analytics and performance caching
-* **Security Hardened** - Log injection protection, secure cryptographic implementations, and input validation
-* **Performance Optimized** - Memory leak prevention, API call caching, atomic operations, and WordPress standards compliance
-* **Customizable UI** - Multiple themes, colors, and display options with live preview
-* **Smart Indexing** - Auto-sync with content updates, exclusion rules, and memory-efficient processing
-* **Developer Friendly** - REST API, webhooks, automation framework, and comprehensive error handling
-* **Multilingual Ready** - Automatic language detection via WPML with per-language search filtering
-* **Forever Free** - 10,000 searches/month, 1,000 pages, no credit card required
+**Fast on big catalogs**
 
-**Perfect For:**
-* E-commerce stores needing fast product search
-* Content sites with large libraries
-* Developers requiring search APIs
-* Sites needing search analytics
-* Anyone wanting better search without monthly fees
+On MySQL and MariaDB, SearchJet keeps its own small search table in your database, built in the background after you install or update. Searches need every word you type, match the start of each word, and answer in about a third of the time on a 12,000-product shop. The Overview page shows the table's status and has a Rebuild link.
 
-**Advanced Features:**
-* AI-enhanced relevance scoring
-* Automatic WPML language detection and per-language search filtering
-* Custom post type support (WooCommerce, CPTs, and all `show_ui` post types)
-* Zero-result burst detection
-* Mobile-optimized interface
-* SEO-friendly implementation
+**A better search results page**
 
-🔎 [Live Demo](https://searchjetengine.com/vector-search-demo/) | 📘 [Documentation](https://searchjetengine.com/docs/guides/get-started/what-is-searchjet/)
+Turn on one switch and SearchJet also powers the page visitors see after pressing Enter, with the same photos and prices. Leave it off and your theme's results page stays as it is.
 
-== Privacy ==
+**Works with your theme**
 
-SearchJet collects only necessary data for search indexing and analytics. No sensitive data like passwords or admin content is stored. All data transmission is encrypted. View our [Privacy Policy](https://searchjetengine.com/privacy) for details.
+SearchJet attaches to your theme's existing search boxes by itself, on desktop and on phones. You can also place a box anywhere with the `[searchjet_form]` shortcode.
+
+**Synonyms and ranking you control**
+
+Tell the search that "sofa" and "couch" mean the same thing, and choose how much a match in the title, the SKU, the categories or the description counts when results are ordered. Found in SearchJet > Settings. They apply to the search that runs on your own site: WordPress Mode, and Cloud Mode while it is using your site because the service cannot answer.
+
+**Your words, highlighted**
+
+The words a visitor typed are marked in the titles and descriptions of the results, so it is easy to see why each result matched. In SearchJet > Search UI you can turn it off, choose a coloured background or bold text, and set how many letters are typed before the search starts.
+
+**Find it faster**
+
+While someone types, matching categories, brands and tags show above the results as links ("Hoodies" while typing "hood"). When they click the empty box, their own recent searches appear, kept only in their browser. Both can be switched off in SearchJet > Search UI.
+
+**Easy to use on phones and with a keyboard**
+
+On a phone, tapping the search box opens it full screen. With a keyboard, the arrow keys move through the results, Enter opens one and Escape closes the list. Screen readers are told how many results there are.
+
+**Know it works**
+
+A short getting-started checklist on the SearchJet page shows what is left: search on, search list ready, a search box on your home page, a search that found something. When a search finds nothing, visitors see what they searched for, a few of your categories to browse, and a link to search the whole site. Optional basic statistics (SearchJet > Analytics, off until you turn them on) list the top searches and the searches that found nothing, each with an "Add synonym" button, so a missed word is one click to fix.
+
+**Put the search box anywhere**
+
+Add the same instant search box with the "SearchJet search" block (works in block themes and the Site Editor), the "SearchJet search" widget, a menu item (Appearance > Menus > SearchJet), or the shortcode [searchjet_form]. Optionally, SearchJet > Search UI can print SearchJet's box wherever your theme prints its own search form. It is off by default, and switching it off puts your theme's form back.
+
+**You choose what can be found**
+
+Pick which content types are searchable (posts, pages, products and more). Only published, public content that is not password-protected is ever returned.
+
+**Your design, your colours**
+
+Set colours, font size and borders, and choose what each result shows (thumbnail, price, category, excerpt, stock). The preview uses your own products.
+
+**Works in every language**
+
+Text is matched in any language. On multilingual shops (WPML, Polylang) visitors only see results in the language they are browsing.
+
+**Search keeps working**
+
+If the optional cloud search cannot answer, for example because the free plan's monthly searches are used up, search continues from the table on your own site. Without that table, visitors see your theme's own search results. Either way, nobody sees an error.
+
+**Light on your site**
+
+Answers are cached and searches are rate-limited per visitor.
+
+**Typo-tolerant search (Cloud Mode)**
+
+Connect a free SearchJetEngine account and "hoddie" still finds the hoodies: small spelling mistakes no longer mean "no results".
+
+**Search statistics (Cloud Mode)**
+
+See what visitors search for, which searches found nothing, and which results nobody clicked, with a weekly email of the top missed searches.
+
+**Search off your server (Cloud Mode)**
+
+With Cloud Mode the search engine runs on SearchJetEngine's servers, so large catalogs add no load to your site.
+
+**Search by meaning (Cloud Mode, paid plans)**
+
+Find products by what shoppers mean, not only the exact words they type.
+
+Cloud Mode is optional and has a free plan. SearchJet works fully without it, and you can switch it on or off any time under SearchJet > Settings.
+
+**Getting started**
+
+1. Activate the plugin.
+2. Open SearchJet > Overview and type a product name in the "Try it" box.
+3. Visit your site and use the search box. That's it.
+
+Watch the 79-second demo: a shopper's typo ("hoddie") finds the right products, SKU search, and a product edit that updates search when you save.
+
+https://www.youtube.com/watch?v=nHsRvo6a6aI
+
+**Learn more**
+
+* [Live search demo](https://searchjetengine.com/vector-search-demo/)
+* [SearchJetEngine for WordPress](https://searchjetengine.com/wordpress-search-plugin/) and [for WooCommerce](https://searchjetengine.com/woocommerce-search/)
+* [Documentation](https://searchjetengine.com/docs/)
 
 == Installation ==
 
-1. Upload the plugin files to the `/wp-content/plugins/searchjet` directory, or install the plugin through the WordPress plugins screen directly.
-2. Activate the plugin through the 'Plugins' screen in WordPress
-3. Go to Settings > SearchJet and enter your API key.
+1. Upload the plugin files to the `/wp-content/plugins/searchjet-instant-search` directory, or install the plugin through the WordPress plugins screen directly.
+2. Activate the plugin. Search works on the next page load.
+3. Open SearchJet > Overview to try it, and SearchJet > Search UI to change colours and what each result shows.
 
 == Frequently Asked Questions ==
 
-= Does this plugin work with WooCommerce? =
-Yes, WooCommerce support is included in the Free plan.
+= Do I need an account? =
+No. SearchJet works as soon as you activate it. The free SearchJetEngine account (Cloud Mode) is optional and adds typo tolerance, search statistics and search off your server.
 
-= Can I track what users are searching for? =
-Yes, SearchJet tracks and reports search usage and analytics to help you monitor how your site search is performing. You can view this data through the SearchJet.io dashboard.
+= Does it work with WooCommerce? =
+Yes. Products are found by name, SKU (variation SKUs too), category, tag and attribute, and appear with price, stock and image.
 
-= Does this plugin slow down my site? =
-No. SearchJet is built for speed using async AJAX requests and optimized indexing. It runs independently of your main WordPress loop.
+= Will it slow down my site? =
+It is built to stay light. Answers are cached for 60 seconds and one visitor is limited to 60 searches a minute. The search table keeps lookups quick on big catalogs, and the optional SearchJetEngine account can move search off your server entirely.
 
-= Can I customize the search design? =
-Yes. You can change font size, colors, borders, and more via the plugin settings. Developers can also override templates or apply custom CSS.
+= Which content is searchable? =
+Public post types that your site includes in its own search: posts, pages, products and similar. Drafts, private, pending and scheduled items, password-protected posts, WooCommerce coupons and forms, and products hidden from search are never returned. Untick types under SearchJet > Settings.
 
-= Is this plugin compatible with all themes? =
-Yes, SearchJet is designed to work with any well-coded WordPress theme. You may optionally customize the CSS to better match your design.
+= Does it replace my theme's search results page? =
+Only if you turn it on. The instant dropdown works out of the box; the results page is one switch on SearchJet > Overview.
 
-= How often is the index updated? =
-The plugin updates the index in near real-time when you create, update, or delete posts, products, or custom content types.
+= What happens if I deactivate it? =
+Your theme's search works as before, right away.
 
-= Can I exclude certain content from being indexed? =
-Yes! You can exclude specific post types, post statuses (like drafts), password-protected posts, sticky posts, and specific MIME types (like images, PDFs) using the plugin settings. Additional rules can be configured via code filters or in your SearchJet dashboard (Pro).
+= Does it support other languages? =
+Text is matched in any language. With WPML or Polylang, the dropdown and results page only show items in the language the visitor is browsing.
 
-SearchJet supports all public post types including WooCommerce products and custom content types.
+= What happens when the free plan's monthly searches run out? =
+Only matters if you connected a SearchJetEngine account. When the service says the limit is reached (or cannot answer), search switches to the search table on your own site, so visitors still get instant results, just without typo tolerance and statistics. If the table is not available on your host, visitors get your theme's own search results. Search returns to the cloud automatically when the limit resets or you upgrade.
 
-= Does this plugin support multilingual search? =
-Yes! SearchJet automatically detects the language of each post via WPML or site locale and stores it in the `language` field. When a user visits your site with `?lang=fr`, the search API automatically filters results to that language. You can also filter by language via the API: `filters=language = "en"`. No configuration needed — it works out of the box with WPML.
+= What do the basic search statistics keep? =
+Only the words searched and how often, on your own site, for 30 days, and only after you turn them on in SearchJet > Analytics. No visitor address, browser details or identity is saved, and nothing is sent anywhere. While someone is still typing, a three-minute marker made from a one-way hash of their address and browser keeps "ho", "hood" and "hoodie" counted as one search; it holds only the last words typed and expires by itself. You can delete the statistics or turn them off at any time. Connected search has the full analytics (trends, clicks, searches nobody clicked).
 
-= What are the plan limits? =
-**Free Plan:** 10,000 searches/month, 1,000 indexed pages, 1 reindex/day, 50 AI answers/month.
-**Pro Plan ($19/mo):** 50,000 searches/month, 25,000 indexed pages, 8 reindexes/day, 500 AI answers/month, semantic search.
-**Growth Plan ($79/mo):** 250,000 searches/month, 100,000 indexed pages, 20 reindexes/day, 5,000 AI answers/month.
-**Enterprise ($299/mo):** Unlimited searches and pages, unlimited reindexes, 100,000 AI answers/month.
+= How do I add the search box to my site? =
+Use the "SearchJet search" block in the editor, the "SearchJet search" widget in Appearance > Widgets, the SearchJet box in Appearance > Menus, or the shortcode [searchjet_form placeholder="Search..." show_button="true" products_only="false"]. Every box is an ordinary WordPress search form, so it still works if JavaScript is off. To use SearchJet's box in place of your theme's own, tick "Use SearchJet's search box in my theme" in SearchJet > Search UI; untick it to go back.
 
-= What are Automations and AI Agents? =
-Automations are workflows within SearchJet that use built-in events and triggers to automate tasks such as monitoring search performance or managing indexing. AI Agents are intelligent assistants designed to enable future integrations with external platforms like n8n, Zapier, or custom AI workflows to extend SearchJet's capabilities.
+= Where are recent searches kept? =
+Only in the visitor's own browser (local storage). Nothing is sent to your site or anywhere else, and the visitor can clear them with the Clear link. You can turn the feature off in SearchJet > Search UI.
 
-= Can I connect SearchJet with external automation tools? =
-Yes, SearchJet supports webhook triggers and REST API endpoints that allow you to connect with external automation tools. Plans are in place to integrate with popular platforms like n8n and Zapier, enabling seamless automation across your systems.
+= How do synonyms work? =
+In SearchJet > Settings, write one group per line, separated by commas: "mobile, smartphone, cell phone". Searching for any word or phrase in a group also finds the others, in both directions. Only whole words match, so "smartph" does not expand until the word is finished. Synonyms work in WordPress Mode, and in Cloud Mode when the site's own search table is answering because the service could not. Cloud Mode's own search is not changed by them.
 
-= What is Zero‑Result Burst detection? =
-Zero‑Result Burst detection is an automation that monitors when multiple zero-result searches occur in a short period. This helps you identify gaps in your content or indexing issues so you can improve search relevance and user experience.
+= What do the "what counts most" numbers do? =
+Each result is scored by where the words matched: title, SKU, category or tag, or description. The number is a percentage of the normal score for that place: 100 is the normal order, 200 counts twice as much, 50 half as much, and 0 puts items that match only there at the end of the list. Use "reset" to go back to 100 everywhere.
 
+= What is the search table? =
+A small table (wp_searchjet_index) with each item's title, SKUs, category, tag and attribute names and the start of its text. It makes searching a lookup instead of a scan of your content. It needs MySQL or MariaDB, is built in the background (SearchJet > Overview shows the status) and is removed when you delete the plugin with "delete data" ticked.
 
+= How is this different from Relevanssi, FiboSearch or SearchWP? =
+SearchJet focuses on the as-you-type experience: a fast dropdown with photos, prices and stock, SKU search, and a results page that matches. It works with no setup, and you can add an optional free account for typo tolerance.
 
+= Can I change the design? =
+Yes: colours, font size, borders and what each result shows, under SearchJet > Search UI.
+
+= What does it cost? =
+SearchJet is free. The optional SearchJetEngine account has a free plan and paid plans; see searchjetengine.com/pricing.
+
+== External services ==
+
+Only if you choose to connect an optional SearchJetEngine account. By default the plugin makes no request to any external service.
+
+When you click Connect and approve the site (or save an API key), the plugin uses SearchJetEngine (https://app.searchjetengine.com, run by Dynamic Web Lab) to build the search index, answer searches and show statistics. It then sends your site's public content (title, content, URL, author display name, images, categories, tags, language, product SKU, price and stock) when you index and when you publish, update or delete content, and what visitors type in the search box. Search and click statistics (search text, result count, page, browser user agent, session id) are also sent; the plugin does not send visitors' IP addresses. Password-protected and non-public content is never sent. You can disconnect at any time under SearchJet > Settings.
+
+Terms of use: https://searchjetengine.com/terms-of-use/
+Privacy policy: https://searchjetengine.com/privacy
 
 == Screenshots ==
 
-1. Instant Ajax results with thumbnails, prices, SKUs, and category badges
-2. SearchJet settings: Connection Tab
-3. SearchJet settings: Index Tab
-4. SearchJet settings: Contenct Exclusions
-5. SearchJet settings: Advanced Settings
-6. Search performance insights and usage statistics
-7. Intelligent search optimization and automated improvements
-8. Intelligent search optimization powered by AI agents
+1. Instant results as the visitor types: photo, price, stock and category
+2. SearchJet > Overview: search is live, the fast search index status, a "try it" box, and two switches
+3. Search by SKU: the matching product comes first
+4. The search results page, with the same product details
+5. Settings: choose which content types visitors can find
+6. Optional with a free account: typos still find products ("hoddie")
 
 == Changelog ==
+
+= 2.11.2 =
+* Fix: product and page names saved with HTML entities (for example "EverCool&trade; Tee" or "Tom &amp; Jerry" in WooCommerce sample data) showed the entity text in the dropdown. They now show the real characters.
+* The live preview on the Search UI page is now as wide as its search box, like the real dropdown.
+
+= 2.11.1 =
+* Fix: the Search UI settings page showed its cards side by side in five narrow columns, so the live preview was cut off at the right edge. The settings now sit on the left, with the live preview and the smaller cards stacked on the right (one column on narrow screens).
+
+= 2.11.0 =
+* New: **Search extra fields**. Choose custom fields (for example a team member's job title or location from Team Manager, or fields from ACF, Meta Box or Pods) and visitors can find items by them. SearchJet > Settings lists the fields it finds on your content; tick the ones you want, or type a name. The values are only searched, never shown. Items found only through an extra field rank like a category match, below title matches.
+* Fields that look like secrets (names with password, token, key, auth, card and similar) cannot be chosen. Drafts, private and password-protected items stay hidden as before.
+* Connected (Cloud Mode) sites: the chosen fields are added to each page's text on the next reindex.
+* The search index is rebuilt once in the background after this update (a new column holds the extra fields). Search keeps working while it builds.
+
+= 2.10.0 =
+* New: for connected (Cloud Mode) sites, "Reindex All Content" now runs in the background in small steps and carries on where it stopped. A host time limit, a closed browser tab or a busy SearchJet service no longer loses the work. The Indexing page shows "Reindexing: 1,200 of 1,968 pages" and has Pause and Cancel; the Overview shows it too.
+* New: when SearchJet is busy the reindex waits (using the service's own request) and tries again, and stops with a clear message after five failures in a row. Search is left as it was.
+* A reindex is told to SearchJet as finished only after the last page, so a canceled or failed run never removes anything.
+
+= 2.9.2 =
+* Fix: during a full reindex of a connected site, every batch of pages now carries the reindex id. In 2.9.1 only the first batch did, so SearchJet could not tell which pages belonged to the run. Update recommended if you use Cloud Mode.
+
+= 2.9.1 =
+* Improved: a full reindex now carries one id for the whole run and tells SearchJet when the last page has been sent, so a reindex that stops part way (a time limit on your host, an error) leaves your search as it was instead of shrinking it. Works with the matching SearchJetEngine service update; older service versions simply ignore it.
+
+* Fixed: Bulk Re-Index of one post type, or from a date, no longer asks SearchJet to replace what it has, even when "Force Full Reindex" is ticked. Before, that could leave only the reindexed part of your site searchable.
+
+= 2.9.0 =
+* New: matching categories, brands and tags are shown above the results as links (WordPress Mode). Works with WooCommerce product categories, tags and common brand plugins, or post categories without WooCommerce.
+* New: recent searches. Clicking the empty search box shows the visitor's own recent searches, kept only in their browser, with a Clear link.
+* Both are on by default and can be turned off in SearchJet > Search UI.
+
+= 2.8.0 =
+* New: getting-started checklist on the SearchJet page (search on, search list ready, a search box on your home page, a search that found something), with a "Check my home page" button. You can hide it.
+* New: when a search finds nothing, the dropdown says what was searched, offers a few categories to browse and a link to search the whole site.
+* New: optional basic search statistics in SearchJet > Analytics (off by default): top searches, searches that found nothing with an "Add synonym" button, 30 days, words only, kept on your site. Delete or turn off at any time.
+
+= 2.8.0 (continued) =
+* New: keyboard use. In the dropdown, Up and Down move through the results, Enter opens the chosen one, Escape closes. The box is marked up for screen readers (combobox and list of results) and a hidden status line says how many results there are.
+* New: full-screen search on phones. Tapping the search box opens a full-screen view with a large box, a close button and easy-to-tap results; the page behind does not scroll. Desktop is unchanged. In SearchJet > Search UI you can turn it off or change the screen width (normally 782 pixels).
+
+= 2.7.0 =
+* New: the "SearchJet search" block for the block editor and block themes.
+* New: the "SearchJet search" widget, and a "SearchJet" box in Appearance > Menus to put a search box in a menu.
+* New: the shortcode [searchjet_form] now accepts products_only="true", and show_button="false" really hides the button.
+* New: optional setting "Use SearchJet's search box in my theme" (SearchJet > Search UI). Off by default.
+* Checked: password-protected, draft, private, pending, trashed and hidden items are never returned, and names containing markup are shown as text.
+
+= 2.6.1 =
+* Fix: search and click statistics that SearchJet's service refuses for good (bad data, bad key, unknown site) are no longer retried forever.
+* Fix: statistics are no longer thrown away when the service is busy or down; they are kept and sent again later.
+
+= 2.6.0 =
+* New: synonyms. In SearchJet > Settings, list words that mean the same ("sofa, couch") and searching for one also finds the other. Works in WordPress Mode and when Cloud Mode falls back to your site's search table.
+* New: "what counts most". Four numbers decide how much a match in the title, SKU, categories or tags, or description counts when results are ordered. 100 is the normal order.
+* New: keyword highlighting. The words a visitor typed are marked in result titles and descriptions, in the dropdown and on the results page. In SearchJet > Search UI you can turn it off or choose a coloured background or bold text.
+* New: "Minimum characters" in SearchJet > Search UI (1 to 5, normally 2): how many letters a visitor types before the dropdown searches.
+* Fix: the Live Preview in SearchJet > Search UI now follows the settings as you change them (thumbnails, price, categories, description, rating, stock, highlight on/off and style, theme), before you save. It used to be drawn once when the page opened.
+* Fix (Cloud Mode): a saved key that SearchJetEngine never confirmed (mistyped, revoked, or the service unreachable) no longer shows "Your search is live". The Overview says it could not confirm the key and offers "Check the key again" and "Change the key".
+* Fix (Cloud Mode): on plans with unlimited daily reindexes (Growth and Enterprise) the Reindex buttons were always treated as "daily limit reached". They now work.
+* Fix: on a site that had never saved SearchJet > Search UI, the Stock, Rating, Categories and Excerpts boxes showed as unticked although search displayed them, so saving the page switched them off without the owner meaning to. The boxes now show what search is really doing.
+
+= 2.5.1 =
+* Fix: removed a stray "Woo" line from the plugin header that made WooCommerce show "Undefined array key 1" warnings in the admin when debugging was on.
+
+= 2.5.0 =
+* New: faster search for bigger shops. In WordPress Mode the plugin now keeps its own small search table in your database (MySQL and MariaDB), built in the background after you update. Searches need every word you type, match the start of each word, and answer in about a third of the time on a 12,000-product test shop. Until it is built, or on hosts that cannot use it, search works as before.
+* New: multilingual shops. With WPML or Polylang, the dropdown, the results page and WordPress Mode now only show items in the language the visitor is browsing. Before, the dropdown ignored the language.
+* New: if the SearchJetEngine service cannot answer (monthly limit reached, rate limit, outage), connected sites fall back to the site's own search table for a minute at a time, then to the theme's search when the table is not built.
+* Fix: sites with plain permalinks (no pretty URLs) could not use WordPress Mode search at all: the search address broke. Fixed.
+* New: WooCommerce star ratings show next to products in the dropdown and results (with the number of reviews).
+* New: a custom taxonomy (a "Brand" or "Collection" you added) now finds its products when a visitor types its name, like categories and tags did.
+* New: a Rebuild link next to the search table status on SearchJet > Overview.
+* Note: with the new table, a word typed in the middle of another word ("roc" inside "microchip") is no longer matched; words are matched from their start.
+
+= 2.4.0 =
+* New: WordPress Mode, the new default. Search works the moment you activate the plugin, with no account: instant dropdown with photo, price, SKU, category and stock, matching titles, SKUs (variation SKUs too), categories, tags and attributes on your own site. Nothing is sent to anyone, no statistics are kept, and only published public content is returned. The search results page is yours to switch on. Typo tolerance, statistics and semantic search stay with Cloud Mode (a free SearchJetEngine account), and you can now disconnect at any time to go back to WordPress Mode.
+* Fix: before 2.4.0, a site that had not connected still sent each search a visitor typed to the SearchJetEngine service, which refused it. Nothing is sent before you connect any more.
+* New: a clearer admin. SearchJet > Overview shows whether search is live and lets you try it; Settings has Connect and Disconnect in one place; Analytics explains what a free account adds instead of showing an empty page; Search UI previews your own products instead of made-up ones; the floating help bubble is gone, and Indexing only appears in Cloud Mode.
+* Fix: Cloud Mode analytics showed made-up "sample" searches when there was no data. It now says there are no searches yet.
+* Privacy: clicks on search results no longer send the visitor's IP address or the page they were on to the SearchJetEngine service. The service did not use them for clicks. Clicks that an older version left waiting to be sent lose those fields too.
+* Removed: the AI Agents page and the AI answers code. The SearchJetEngine service discontinued AI answers, and the AI Agents page never worked. Menu links, dashboard cards and plan text that mentioned them are gone; the plan FAQs in the admin no longer quote AI answer limits.
+* Fix: the progress of index-settings tasks now updates. The plugin asked the service at a URL that does not exist, and did not recognise the service's "succeeded" status, so a finished task would have been checked again every 15 seconds for ever.
+* Fix: the "index completed" automation (webhook to n8n, Zapier or your own URL) now fires when a reindex finishes. It never fired before. The count is the number of documents sent in that run.
+* Fix: searches the plugin makes itself (the semantic-search check) always use the site's public search key; the secret key is refused by the search service.
+* Readme: a new section, "Your data, in plain words", answers what is sent, how long it is kept, whether other customers can see it, and how to delete it.
+
+= 2.3.0 =
+* New: clicks are tied to the search that showed them. Your SearchJet dashboard can now list searches that found results nobody clicked, next to the zero-result searches. No setting to change.
+* New: when a search finds nothing exact, SearchJet now looks for a close match (a spelling fix from your own past searches, the meaningful words, or on Pro and higher the meaning). The dropdown and results page say so above the hits: "No results for ... Showing results for ...".
+
+= 2.2.4 =
+* New: a variation's SKU finds its product. Searching "SHIRT-RED-M" shows the shirt it belongs to (up to 100 variation SKUs per product). Run a full reindex once (Indexing > Index Your Content) so existing variable products get them.
+* Fix: the instant dropdown now works in every product search box on the page, not only the first one. On themes with a separate search box for phones (Storefront and others), phone shoppers had no dropdown.
+* Fix: the dropdown waits for a short pause in typing before searching, so a typed phrase sends a few requests instead of one per key. This keeps shoppers under the search rate limit and uses fewer of your plan's searches.
+* Fix: if a dropdown search fails, the dropdown closes instead of showing results for earlier text. A rate-limited search keeps what is shown and tries again.
+* Fix: if SearchJet has not answered within 3 seconds, the search results page shows your theme's own results instead of staying blank.
+* Removed unused files from the plugin package (a 1.4 MB development cache and two unused PHP files).
+
+= 2.2.3 =
+* New: WooCommerce product attributes are searchable: global attributes (Color, Size, ...) and custom attributes set on a product. "red t-shirt" or "nike size 10" now finds products by their attribute values. Attributes hidden from the product page are not indexed, unless they are used for variations. Run a full reindex once (Indexing > Index Your Content) so existing products get their attributes.
+* New: semantic (AI) search on Pro, Growth and Enterprise plans: the instant dropdown and the search results page find products by what shoppers mean, not only by the exact words they type. Off by default: turn it on and set the balance on the Search UI page. If SearchJet does not allow it for the site, searches use keywords as before.
+
+= 2.2.2 =
+* Fix: on multilingual (WPML/Polylang) sites, posts are now stored with the site's own language code (for example "fr", not "fr_FR" or the admin's language), and the visitor's current language is passed to search. The fallback search and AI answers no longer miss posts because of mismatched codes.
+* Polylang sites: run a full reindex once after updating (Indexing > Index Your Content) so stored language codes match.
+
+= 2.2.1 =
+* Fix: a product (or post) moved to the trash, unpublished or made private now leaves search right away. Before, it stayed in the results.
+* Fix: a product deleted for good is now removed from search, also when it was deleted from the trash or by an import, WP-CLI or the REST API. Products trashed with an older version are removed when they are deleted.
+* Fix: WooCommerce changes made outside the product editor now reach search: price or stock changed through the REST API or an import, and a product that sells out through an order (it showed "In stock" until the next full reindex).
+* Fix: when SearchJet is busy (rate limit or a short outage), a product save or removal is retried in the background instead of being lost until the next full reindex.
+* The SearchJet admin pages ask the SearchJet API for account details far less often, so they no longer use up the site's request limit.
+
+= 2.2.0 =
+* Easier first run: after "Connect to SearchJet" (or pasting a key) on a new site, the first index starts by itself and the Settings page says when search is live, with a link to try it.
+* Until the site is connected, the Plugins and Dashboard screens show one "Connect to SearchJet" notice (dismissible), and the SearchJet Dashboard, Indexing and Analytics pages lead straight to Connect.
+* The setup wizard and the help chat no longer open by themselves; the help chat no longer plays a sound.
+* Search UI: the display options (categories, excerpts, ratings, stock) are no longer locked on the free plan. Saving the page no longer turns them off.
+* Fix: the Indexing page could say "daily reindex limit reached" before the site was even connected.
+* The plugin list's "Settings" link opens Settings.
+
+= 2.1.0 =
+* New (beta): "Connect to SearchJet" sets the site up in one click. Sign in or create a free account, approve the site, and you come back connected, with no key to copy. The setup wizard uses it too. Pasting a key still works, under "Have a key already?".
+* Reconnecting replaces the site's secret key (like Regenerate in your SearchJet account); the page says so next to the button.
+
+= 2.0.10 =
+* Fix: the search dropdown no longer flashes "No results found" while you type (for example on the way to a typo like "hoddie"), and a slow reply for an earlier keystroke can no longer replace newer results or reopen a cleared search box.
+
+= 2.0.9 =
+* Fix: a product you edit now keeps its photo, price currency and stock label in search results; before, they were lost until the next full reindex. Every indexing path now sends the same fields.
+* Stock in search results reads "In stock", "Out of stock" or "On backorder" (translatable) instead of the raw WooCommerce value.
+* **SECURITY** - Search result templates escape every field from the index (titles, categories, rating, stock, prices) and check image and link URLs.
+
+= 2.0.8 =
+* Readme: describes how 2.0.7 behaves (theme search before setup and when the service is down, public post types only) and adds links to the documentation and guides.
+
+= 2.0.7 =
+* **PRIVACY** - Only public, searchable post types are indexed. Admin-only content such as WooCommerce coupons, forms and reusable blocks is no longer sent to the search service
+* **PRIVACY** - Password-protected posts are never indexed, and are removed from the index when a password is added
+* **FIX** - The search results page is no longer blank when the plugin is not connected yet: the theme's own results are shown
+* **FIX** - If the search service cannot be reached, visitors see the theme's own results instead of an error
+* **FIX** - Bulk Re-Index, Index Health and automatic sync now all use the same rules for what is indexed
+* **NOTE** - Run Bulk Re-Index once after updating
+
+= 2.0.6 =
+* **IMPROVEMENT** - Streamlined the in-plugin Documentation page by removing the Admin Panel Guide, SearchJet Connect, AI Agents, Roadmap, and Troubleshooting cards
 
 = 2.0.5 =
 * **IMPROVEMENT** - Code refactoring for improved readability and maintainability

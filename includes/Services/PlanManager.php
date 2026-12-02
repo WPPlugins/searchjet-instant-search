@@ -61,7 +61,7 @@ class PlanManager {
 		if ( $client_info && isset( $client_info['usage_limits'] ) ) {
 			$limits = $client_info['usage_limits'];
 			// Extract only the limit keys (not usage counters)
-			$limit_keys = [ 'search_queries_per_month', 'max_indexed_pages', 'reindexing_per_day', 'ai_answers_per_month', 'analytics_retention_days', 'max_api_keys_per_site' ];
+			$limit_keys = [ 'search_queries_per_month', 'max_indexed_pages', 'reindexing_per_day', 'analytics_retention_days', 'max_api_keys_per_site' ];
 			$plan = [];
 			foreach ( $limit_keys as $key ) {
 				if ( isset( $limits[ $key ] ) ) {
@@ -69,12 +69,127 @@ class PlanManager {
 				}
 			}
 			// Check if this plan has semantic search
-			$plan['semantic_search'] = $client_info['plan'] === 'pro' || $client_info['plan'] === 'enterprise';
+			$plan['semantic_search'] = self::plan_has_semantic_search( isset( $client_info['plan'] ) ? $client_info['plan'] : 'free' );
 			return $plan;
 		}
 
 		// Ultimate fallback to free plan defaults if backend unavailable.
 		return self::get_free_plan_defaults();
+	}
+
+	/**
+	 * Plans whose search API accepts semantic=true (searchjet-laravel config/plans.php): Pro and higher.
+	 * Before 2.2.3 Growth was missing here.
+	 *
+	 * @param string $plan Plan slug.
+	 * @return bool
+	 */
+	public static function plan_has_semantic_search( $plan ) {
+		return in_array( strtolower( (string) $plan ), array( 'pro', 'growth', 'enterprise' ), true );
+	}
+
+	/**
+	 * Semantic (hybrid) search settings the storefront sends with every search (since 2.2.3).
+	 *
+	 * Reads only stored options, never asks SearchJet: it runs on every page view. Off on Free, when the
+	 * owner turned it off on the Search UI page, and while the plan is unknown.
+	 *
+	 * @return array{enabled: bool, ratio: float}
+	 */
+	public static function semantic_search_settings() {
+		$info = get_option( 'searchjet_client_info', array() );
+		$plan = is_array( $info ) && isset( $info['plan'] ) ? $info['plan'] : 'free';
+		return array(
+			'enabled' => self::plan_has_semantic_search( $plan )
+				&& (bool) get_option( 'searchjet_semantic_enabled', 0 )
+				&& ! get_option( 'searchjet_semantic_refused' ),
+			'ratio'   => self::sanitize_semantic_ratio( get_option( 'searchjet_semantic_ratio', 0.5 ) ),
+		);
+	}
+
+	/**
+	 * Cron hook of the background semantic-search check.
+	 */
+	const SEMANTIC_CHECK_HOOK = 'searchjet_semantic_check';
+
+	/**
+	 * On admin page loads, at most every 12 hours: schedule one background search with semantic=true, so a
+	 * site whose plan includes semantic search but has it turned off in SearchJet (403 SEMANTIC_NOT_ENABLED)
+	 * is found out once, instead of each visitor's first search being refused and retried.
+	 * SearchJetRemoteClient::search() stores or clears `searchjet_semantic_refused` from the answer.
+	 */
+	public static function maybe_schedule_semantic_check() {
+		if ( ! function_exists( 'current_user_can' ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$info = get_option( 'searchjet_client_info', array() );
+		$plan = is_array( $info ) && isset( $info['plan'] ) ? $info['plan'] : 'free';
+		if ( ! self::plan_has_semantic_search( $plan ) || ! get_option( 'searchjet_semantic_enabled', 0 ) ) {
+			return;
+		}
+		if ( time() - (int) get_option( 'searchjet_semantic_checked', 0 ) < 12 * HOUR_IN_SECONDS ) {
+			return;
+		}
+		if ( wp_next_scheduled( self::SEMANTIC_CHECK_HOOK ) ) {
+			return;
+		}
+		update_option( 'searchjet_semantic_checked', time(), false );
+		wp_schedule_single_event( time(), self::SEMANTIC_CHECK_HOOK );
+	}
+
+	/**
+	 * The background check itself: one search with semantic=true.
+	 *
+	 * SearchJetRemoteClient::search() stores a 403 refusal and clears it on an accepted search. When there was
+	 * no answer either way (rate limit, network error) the check runs again on an admin page load an hour later.
+	 *
+	 * @return string 'accepted', 'refused' or 'unknown'.
+	 */
+	public static function run_semantic_check() {
+		$previous = get_option( 'searchjet_semantic_refused' );
+		delete_option( 'searchjet_semantic_refused' );
+		$result = SearchJetRemoteClient::search(
+			'searchjet',
+			array(
+				'limit'         => 1,
+				'public_key'    => true,
+				'semantic'      => true,
+				'semanticRatio' => self::sanitize_semantic_ratio( get_option( 'searchjet_semantic_ratio', 0.5 ) ),
+			)
+		);
+		if ( get_option( 'searchjet_semantic_refused' ) ) {
+			return 'refused';
+		}
+		if ( null !== $result ) {
+			return 'accepted';
+		}
+		// No answer: keep what was known before, and try again sooner.
+		if ( $previous ) {
+			update_option( 'searchjet_semantic_refused', $previous, false );
+		}
+		update_option( 'searchjet_semantic_checked', time() - 11 * HOUR_IN_SECONDS, false );
+		return 'unknown';
+	}
+
+	/**
+	 * Saving the setting checks again on the next admin page load (the owner may just have turned
+	 * semantic search on in SearchJet).
+	 */
+	public static function reset_semantic_check() {
+		delete_option( 'searchjet_semantic_checked' );
+	}
+
+	/**
+	 * Semantic ratio from 0 (keywords only) to 1 (meaning only); 0.5 for anything that is not a number.
+	 *
+	 * @param mixed $value Value.
+	 * @return float
+	 */
+	public static function sanitize_semantic_ratio( $value ) {
+		if ( ! is_numeric( $value ) ) {
+			return 0.5;
+		}
+		return round( max( 0.0, min( 1.0, (float) $value ) ), 2 );
 	}
 
 	/**
@@ -87,9 +202,6 @@ class PlanManager {
 		$limits = self::get_plan_limits();
 
 		switch ( $feature ) {
-			case 'ai_answers':
-				return isset( $limits['ai_answers_per_month'] ) && $limits['ai_answers_per_month'] > 0;
-
 			case 'semantic_search':
 				return ! empty( $limits['semantic_search'] );
 
@@ -117,18 +229,30 @@ class PlanManager {
 	}
 
 	/**
+	 * Has the daily reindex allowance been used up? -1 means unlimited (Growth and Enterprise), so it never is;
+	 * 0 means the plan has none. Pure, so it can be tested without WordPress.
+	 *
+	 * @param int $used  Reindexes done today.
+	 * @param int $limit Plan limit (-1 unlimited, 0 none).
+	 */
+	public static function reindex_limit_reached( $used, $limit ) {
+		$limit = (int) $limit;
+		if ( -1 === $limit ) {
+			return false;
+		}
+		return (int) $used >= $limit;
+	}
+
+	/**
 	 * Get current usage for a feature.
 	 *
-	 * @param string $feature Feature key (ai_answers, search_queries, etc.).
+	 * @param string $feature Feature key (search_queries, indexed_pages, etc.).
 	 * @return int Current usage.
 	 */
 	public static function get_usage( $feature ) {
 		$period = gmdate( 'Y-m' ); // Monthly period.
 
 		switch ( $feature ) {
-			case 'ai_answers':
-				return (int) get_option( "searchjet_usage_{$feature}_{$period}", 0 );
-
 			case 'search_queries':
 				return (int) get_option( "searchjet_usage_{$feature}_{$period}", 0 );
 
@@ -260,7 +384,6 @@ class PlanManager {
 		// Pre-calculate usage values to avoid redundant calls.
 		$search_usage  = self::get_usage( 'search_queries' );
 		$indexed_usage = self::get_usage( 'indexed_pages' );
-		$ai_usage      = self::get_usage( 'ai_answers' );
 
 		// Search Queries.
 		if ( isset( $limits['search_queries_per_month'] ) ) {
@@ -287,29 +410,6 @@ class PlanManager {
 				'percentage' => self::calculate_percentage( $indexed_usage, $limits['max_indexed_pages'] ),
 				'unlimited'  => -1 === $limits['max_indexed_pages'],
 				'available'  => true,
-			);
-		}
-
-		// AI Answers.
-		if ( isset( $limits['ai_answers_per_month'] ) ) {
-			$features['ai_answers'] = array(
-				'name'           => 'AI Answers',
-				'key'            => 'ai_answers',
-				'limit'          => $limits['ai_answers_per_month'],
-				'used'           => $ai_usage,
-				'remaining'      => self::calculate_remaining( $ai_usage, $limits['ai_answers_per_month'] ),
-				'percentage'     => self::calculate_percentage( $ai_usage, $limits['ai_answers_per_month'] ),
-				'unlimited'      => -1 === $limits['ai_answers_per_month'],
-				'available'      => true,
-				'quota_exceeded' => $ai_usage >= $limits['ai_answers_per_month'] && -1 !== $limits['ai_answers_per_month'],
-			);
-		} else {
-			// Feature not available in plan.
-			$features['ai_answers'] = array(
-				'name'          => 'AI Answers',
-				'key'           => 'ai_answers',
-				'available'     => false,
-				'required_plan' => 'pro',
 			);
 		}
 
@@ -393,8 +493,6 @@ class PlanManager {
 				return empty( $limits['semantic_search'] ) ? 'pro' : null;
 			case 'priority_support':
 				return empty( $limits['priority_support'] ) ? 'pro' : null;
-			case 'ai_answers':
-				return ( ! isset( $limits['ai_answers_per_month'] ) || 0 === $limits['ai_answers_per_month'] ) ? 'free' : null;
 			default:
 				return 'pro'; // Default fallback.
 		}
@@ -444,7 +542,6 @@ class PlanManager {
 			'multisite_support'          => 1,
 			'priority_support'           => false,
 			'semantic_search'            => false,
-			'ai_answers_per_month'       => 50,
 		);
 	}
 

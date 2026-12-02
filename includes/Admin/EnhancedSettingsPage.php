@@ -10,6 +10,8 @@ class EnhancedSettingsPage {
         add_action('admin_init', [self::class, 'maybeValidateApiKey']);
         add_action('admin_enqueue_scripts', [self::class, 'enqueueAssets']);
         add_action('update_option_searchjet_hosted_api_key', [self::class, 'onApiKeyUpdated'], 10, 2);
+        // The first key on a site is added, not updated: handle it the same way.
+        add_action('add_option_searchjet_hosted_api_key', [self::class, 'onApiKeyAdded'], 10, 2);
         add_action('delete_option_searchjet_hosted_api_key', [self::class, 'onApiKeyDeleted']);
     }
 
@@ -62,12 +64,25 @@ class EnhancedSettingsPage {
 
         // Key was set or changed — clear stale state before validating
         if ($new_key !== '' && $new_key !== $old_key) {
+            $old_site_id = (int) get_option('searchjet_site_id', 0);
             self::clearClientState();
             error_log('[SearchJet] API key updated, validating...');
             self::fetchAndPersistClientInfo($new_key);
+            // A first connection or a different SearchJet site starts a new indexing history; a new key for the
+            // same site (Reconnect) keeps it, so reconnecting does not trigger another full index.
+            $new_site_id = (int) get_option('searchjet_site_id', 0);
+            if (0 === $old_site_id || $new_site_id !== $old_site_id) {
+                update_option('searchjet_connected_at', time(), false);
+            }
             $check = get_option('searchjet_client_info', []);
             error_log('[SearchJet] After persist: client_info is ' . (empty($check) ? 'EMPTY' : 'SET'));
+            // A new site that was never indexed: the Settings page starts the first index.
+            Connect::queueFirstIndex();
         }
+    }
+
+    public static function onApiKeyAdded($option, $value) {
+        self::onApiKeyUpdated('', $value);
     }
 
     public static function onApiKeyDeleted(): void {
@@ -273,6 +288,12 @@ class EnhancedSettingsPage {
             wp_die(esc_html__('You do not have sufficient permissions to access this page.', 'searchjet-instant-search'));
         }
 
+        // WordPress Mode keeps no statistics: explain what the free account adds instead of showing an empty page.
+        if (!\SearchJet\Helpers\Mode::is_cloud()) {
+            OverviewPage::renderAnalyticsPromo();
+            return;
+        }
+
         // Auto-validate if key exists but client_info is missing
         $api_key = get_option('searchjet_hosted_api_key', '');
         $client_info = get_option('searchjet_client_info', []);
@@ -313,8 +334,8 @@ class EnhancedSettingsPage {
                         <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/enhanced-info-teal.svg'); ?>" alt="" width="20" height="20" style="flex-shrink:0; margin-top:2px;display:block;">
                         <div>
                             <strong><?php esc_html_e('Not Connected', 'searchjet-instant-search'); ?></strong><br>
-                            <?php esc_html_e('Connect your API key in Settings to view analytics.', 'searchjet-instant-search'); ?>
-                            <a href="<?php echo esc_url(admin_url('admin.php?page=searchjet-settings')); ?>" style="margin-left: 4px;"><?php esc_html_e('Go to Settings', 'searchjet-instant-search'); ?> &rarr;</a>
+                            <?php esc_html_e('Connect your site to see what visitors search for.', 'searchjet-instant-search'); ?>
+                            <a class="searchjet-btn searchjet-btn-primary" href="<?php echo esc_url(Connect::startUrl()); ?>" style="margin-left: 8px;"><?php esc_html_e('Connect to SearchJet', 'searchjet-instant-search'); ?></a>
                         </div>
                     </div>
                 <?php else: ?>
@@ -390,28 +411,8 @@ class EnhancedSettingsPage {
                         <div class="searchjet-card">
                             <div class="sj-card-header">
                                 <h2><?php echo wp_kses_post($search_icon); ?><?php esc_html_e('Top Search Queries', 'searchjet-instant-search'); ?></h2>
-                                <span class="sj-card-badge"><?php esc_html_e('sample', 'searchjet-instant-search'); ?></span>
                             </div>
-                            <div class="searchjet-analytics-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
-                                <?php $sample_queries = [
-                                    ['query' => __('blue running shoes', 'searchjet-instant-search'), 'count' => 47],
-                                    ['query' => __('wireless headphones', 'searchjet-instant-search'), 'count' => 35],
-                                    ['query' => __('organic coffee beans', 'searchjet-instant-search'), 'count' => 28],
-                                    ['query' => __('yoga mat premium', 'searchjet-instant-search'), 'count' => 22],
-                                    ['query' => __('leather messenger bag', 'searchjet-instant-search'), 'count' => 19],
-                                    ['query' => __('mechanical keyboard', 'searchjet-instant-search'), 'count' => 15],
-                                ]; ?>
-                                <?php foreach ($sample_queries as $index => $item): ?>
-                                    <div class="searchjet-analytics-item">
-                                        <span class="sj-rank"><?php echo (int) $index + 1; ?></span>
-                                        <div class="sj-query-wrap">
-                                            <?php echo wp_kses_post($query_svg); ?>
-                                            <span class="query"><?php echo esc_html($item['query']); ?></span>
-                                        </div>
-                                        <span class="count"><?php echo number_format($item['count']); ?></span>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
+                            <p class="description" style="padding:8px 4px;"><?php esc_html_e('No searches recorded yet. They appear here after visitors use your search box.', 'searchjet-instant-search'); ?></p>
                         </div>
                     <?php endif; ?>
 
@@ -438,26 +439,8 @@ class EnhancedSettingsPage {
                         <div class="searchjet-card">
                             <div class="sj-card-header">
                                 <h2><?php echo wp_kses_post($alert_icon); ?><?php esc_html_e('Zero-Result Queries', 'searchjet-instant-search'); ?></h2>
-                                <span class="sj-card-badge" style="background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(220,38,38,0.1)); color: #ef4444;"><?php esc_html_e('sample', 'searchjet-instant-search'); ?></span>
                             </div>
-                            <div class="searchjet-analytics-list" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;">
-                                <?php $sample_zero_queries = [
-                                    ['query' => __('vintage typewriter parts', 'searchjet-instant-search'), 'count' => 12],
-                                    ['query' => __('polaroid camera film 600', 'searchjet-instant-search'), 'count' => 8],
-                                    ['query' => __('silk pillowcase travel', 'searchjet-instant-search'), 'count' => 6],
-                                    ['query' => __('espresso machine descaling kit', 'searchjet-instant-search'), 'count' => 4],
-                                ]; ?>
-                                <?php foreach ($sample_zero_queries as $index => $item): ?>
-                                    <div class="searchjet-analytics-item zero-result">
-                                        <span class="sj-rank"><?php echo (int) $index + 1; ?></span>
-                                        <div class="sj-query-wrap">
-                                            <?php echo wp_kses_post($query_svg); ?>
-                                            <span class="query"><?php echo esc_html($item['query']); ?></span>
-                                        </div>
-                                        <span class="count"><?php echo number_format($item['count']); ?></span>
-                                    </div>
-                                <?php endforeach; ?>
-                            </div>
+                            <p class="description" style="padding:8px 4px;"><?php esc_html_e('No searches without results recorded yet.', 'searchjet-instant-search'); ?></p>
                         </div>
                     <?php endif; ?>
                 <?php endif; ?>

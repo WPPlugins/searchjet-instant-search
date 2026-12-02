@@ -21,6 +21,9 @@ if (!$delete_data) {
 
 global $wpdb;
 
+// 0. Drop the WordPress Mode search index table.
+$wpdb->query('DROP TABLE IF EXISTS ' . $wpdb->prefix . 'searchjet_index'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.SchemaChange
+
 // 1. Remove all plugin options (searchjet_* prefix).
 $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
     $wpdb->prepare(
@@ -45,6 +48,20 @@ $option_names = [
     'searchjet_search_mode',
     'searchjet_disable_search_mode',
     'searchjet_delete_data_on_uninstall',
+    'searchjet_synonyms',
+    'searchjet_highlight_terms',
+    'searchjet_highlight_style',
+    'searchjet_min_chars',
+    'searchjet_replace_theme_search',
+    'searchjet_local_stats',
+    'searchjet_mobile_overlay',
+    'searchjet_suggest_terms',
+    'searchjet_recent_searches',
+    'searchjet_overlay_breakpoint',
+    'searchjet_first_search',
+    'searchjet_checklist_hidden',
+    'searchjet_box_check',
+    'searchjet_local_weights',
     'searchjet_automations_enabled',
     'searchjet_zr_threshold',
     'searchjet_zr_window',
@@ -57,6 +74,10 @@ $option_names = [
     'searchjet_exclude_mime_types',
     'searchjet_attributes',
     'searchjet_client_info',
+    'searchjet_semantic_enabled',
+    'searchjet_semantic_ratio',
+    'searchjet_semantic_refused',
+    'searchjet_semantic_checked',
     'searchjet_site_id',
     'searchjet_log_backlog',
     'searchjet_click_backlog',
@@ -116,6 +137,7 @@ $cron_hooks = [
     'searchjet_send_click_batch',
     'searchjet_check_task_status',
     'searchjet_reindex_daily',
+    'searchjet_retry_sync', // saves waiting for a retry (since 2.2.1)
 ];
 foreach ($cron_hooks as $hook) {
     $timestamp = wp_next_scheduled($hook);

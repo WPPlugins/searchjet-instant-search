@@ -96,41 +96,6 @@ class DocumentationPage {
                         <h3><?php esc_html_e('Quick Start', 'searchjet-instant-search'); ?></h3>
                         <p><?php esc_html_e('Get up and running in minutes. Install, connect, and start searching.', 'searchjet-instant-search'); ?></p>
                     </a>
-                    <a href="https://searchjetengine.com/docs/guides/get-started/admin-panel-guide/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
-                        <div class="searchjet-docs-card-icon">
-                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-gear.svg'); ?>" alt="" width="24" height="24" style="display:block;">
-                        </div>
-                        <h3><?php esc_html_e('Admin Panel Guide', 'searchjet-instant-search'); ?></h3>
-                        <p><?php esc_html_e('Learn how to configure settings, manage exclusions, and customize your search.', 'searchjet-instant-search'); ?></p>
-                    </a>
-                    <a href="https://searchjetengine.com/docs/guides/features/searchjet-connect/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
-                        <div class="searchjet-docs-card-icon">
-                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-link.svg'); ?>" alt="" width="24" height="24" style="display:block;">
-                        </div>
-                        <h3><?php esc_html_e('SearchJet Connect', 'searchjet-instant-search'); ?></h3>
-                        <p><?php esc_html_e('Connect multiple sites to a single SearchJet account for unified management.', 'searchjet-instant-search'); ?></p>
-                    </a>
-                    <a href="https://searchjetengine.com/docs/guides/features/ai-agents/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
-                        <div class="searchjet-docs-card-icon">
-                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-robot.svg'); ?>" alt="" width="24" height="24" style="display:block;">
-                        </div>
-                        <h3><?php esc_html_e('AI Agents', 'searchjet-instant-search'); ?></h3>
-                        <p><?php esc_html_e('Create intelligent automation agents to optimize your search experience.', 'searchjet-instant-search'); ?></p>
-                    </a>
-                    <a href="https://searchjetengine.com/docs/guides/features/roadmap/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
-                        <div class="searchjet-docs-card-icon">
-                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-map.svg'); ?>" alt="" width="24" height="24" style="display:block;">
-                        </div>
-                        <h3><?php esc_html_e('Roadmap', 'searchjet-instant-search'); ?></h3>
-                        <p><?php esc_html_e('See what features are coming and vote on what matters most to you.', 'searchjet-instant-search'); ?></p>
-                    </a>
-                    <a href="https://searchjetengine.com/docs/guides/troubleshooting/common-issues/" target="_blank" rel="noopener noreferrer" class="searchjet-docs-card">
-                        <div class="searchjet-docs-card-icon">
-                            <img src="<?php echo esc_url(SEARCHJET_PLUGIN_URL . 'assets/img/docs-wrench.svg'); ?>" alt="" width="24" height="24" style="display:block;">
-                        </div>
-                        <h3><?php esc_html_e('Troubleshooting', 'searchjet-instant-search'); ?></h3>
-                        <p><?php esc_html_e('Solutions to common issues and answers to frequently asked questions.', 'searchjet-instant-search'); ?></p>
-                    </a>
                 </div>
 
                 <!-- Sentient AI Cross-Promotion -->

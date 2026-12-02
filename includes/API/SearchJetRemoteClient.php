@@ -22,12 +22,31 @@ class SearchJetRemoteClient {
         return get_option('searchjet_hosted_api_key', '');
     }
 
+
+    /** Client info fetched during this request, by cache key (null when the fetch failed). */
+    private static $clientInfoThisRequest = [];
+
+    /**
+     * The last client info that came back fine: the 1-minute cache if it is still there, else the copy saved in
+     * the searchjet_client_info option. Null when there is none.
+     *
+     * @param string $cache_key Transient key.
+     * @return array|null
+     */
+    private static function lastGoodClientInfo($cache_key) {
+        $cached = get_transient($cache_key);
+        if (is_array($cached)) {
+            return $cached;
+        }
+        $stored = get_option('searchjet_client_info', []);
+        return (is_array($stored) && !empty($stored)) ? $stored : null;
+    }
+
     /**
      * Fetches client information from the SearchJet API.
      *
      * @return array|null The client information or null if the request fails.
      */
-
     public static function fetchClientInfo($apiKey = null, $forceRefresh = false) {
         $apiKey = $apiKey ?? self::getApiKey();
         
@@ -44,6 +63,19 @@ class SearchJetRemoteClient {
             }
         }
 
+        // One request per page load at most: several admin widgets ask for client info while one page renders.
+        if (array_key_exists($cache_key, self::$clientInfoThisRequest)) {
+            return self::$clientInfoThisRequest[$cache_key];
+        }
+
+        // After a rate limit or an outage, wait before asking again (2.2.1). Until then answer with the last good
+        // copy: every failed call used to delete the cache, so each later call on the page asked the API again
+        // and kept the site rate limited, which also made product saves fail.
+        $backoff_key = 'searchjet_client_info_wait_' . md5($apiKey);
+        if (get_transient($backoff_key)) {
+            return self::lastGoodClientInfo($cache_key);
+        }
+
         $url = self::getApiBaseUrl() . '/v1/client-info';
         
         $response = wp_remote_get($url, [
@@ -58,12 +90,19 @@ class SearchJetRemoteClient {
 
         if (is_wp_error($response)) {
             error_log('[SearchJet] fetchClientInfo WP_Error: ' . $response->get_error_message());
-            delete_transient($cache_key);
-            return null;
+            set_transient($backoff_key, 1, 60);
+            return self::$clientInfoThisRequest[$cache_key] = self::lastGoodClientInfo($cache_key);
         }
 
         $code = wp_remote_retrieve_response_code($response);
         $body = wp_remote_retrieve_body($response);
+
+        if ($code === 429 || $code >= 500) {
+            $wait = (int) wp_remote_retrieve_header($response, 'retry-after');
+            set_transient($backoff_key, 1, min(600, max(30, $wait ?: 60)));
+            error_log('[SearchJet] fetchClientInfo HTTP ' . $code . ': using the last good copy for now');
+            return self::$clientInfoThisRequest[$cache_key] = self::lastGoodClientInfo($cache_key);
+        }
 
         if ($code === 401 || $code === 403) {
             error_log('[SearchJet] fetchClientInfo auth failure: HTTP ' . $code);
@@ -86,13 +125,15 @@ class SearchJetRemoteClient {
 
         // Cache for 1 minute
         set_transient($cache_key, $data, 60);
+        self::$clientInfoThisRequest[$cache_key] = $data;
         error_log('[SearchJet] fetchClientInfo OK. usage_limits keys: ' . (isset($data['usage_limits']) ? implode(', ', array_keys($data['usage_limits'])) : 'NONE'));
         error_log('[SearchJet] fetchClientInfo OK. plan_limits keys: ' . (isset($data['plan_limits']) ? implode(', ', array_keys($data['plan_limits'])) : 'NONE'));
         return $data;
     }
 
     public static function getTaskStatus($taskUid) {
-        $url = self::getApiBaseUrl() . '/v1/tasks/' . $taskUid;
+        // The task status route is /v1/index/tasks/{uid}; /v1/tasks/ does not exist (404), so progress never updated before 2.3.1.
+        $url = self::getApiBaseUrl() . '/v1/index/tasks/' . rawurlencode((string) $taskUid);
 
         if (empty($url) || empty(self::getApiKey())) {
             return null;
@@ -291,6 +332,31 @@ class SearchJetRemoteClient {
         return $data;
     }
 
+    /**
+     * Whether an analytics reply means the entry is finished with: delivered, or refused for good.
+     *
+     * The service answers 200 on success; 400 (bad data), 401 (bad key) and 404 (unknown key or site) mean the same
+     * entry fails every time, so keeping it only fills the retry queue. Only a network error, 429 (slow down) and 5xx
+     * (their side) are worth another try. A 2xx counts as delivered.
+     *
+     * @param array|\WP_Error $response From wp_remote_post().
+     * @return bool True: remove the entry from the queue. False: keep it for the next run.
+     */
+    public static function analyticsDone($response): bool {
+        if (is_wp_error($response)) {
+            return false;
+        }
+        $code = (int) wp_remote_retrieve_response_code($response);
+        if ($code >= 200 && $code < 300) {
+            return true;
+        }
+        if (0 === $code || 429 === $code || $code >= 500) {
+            return false;
+        }
+        error_log('[SearchJet] Analytics refused with HTTP ' . $code . '; not retrying.');
+        return true;
+    }
+
     public static function recordSearchAnalytics($logs) {
         $url = self::getApiBaseUrl() . '/v1/search-analytics';
 
@@ -310,12 +376,7 @@ class SearchJetRemoteClient {
             'timeout' => 15,
         ]);
 
-        if (is_wp_error($response)) {
-            return null;
-        }
-
-        $code = wp_remote_retrieve_response_code($response);
-        return $code === 200;
+        return self::analyticsDone($response);
     }
 
     /**
@@ -341,12 +402,7 @@ class SearchJetRemoteClient {
             'timeout' => 10,
         ]);
 
-        if (is_wp_error($response)) {
-            return false;
-        }
-
-        $code = wp_remote_retrieve_response_code($response);
-        return $code === 200;
+        return self::analyticsDone($response);
     }
 
     /**
@@ -359,7 +415,6 @@ class SearchJetRemoteClient {
      *   - offset: Results offset for pagination
      *   - semantic: Enable AI-powered semantic search (bool)
      *   - semanticRatio: Ratio of semantic vs keyword (0.0-1.0, default: 0.5)
-     *   - ai_answer: Generate AI answer from results (bool)
      *   - filters: Meilisearch filter expressions (string)
      *   - sort: Sort criteria (array or string)
      *   - facets: Faceted search attributes (array)
@@ -378,7 +433,13 @@ class SearchJetRemoteClient {
     public static function search($query, $params = []) {
         $url = self::getApiBaseUrl() . '/v1/search';
 
-        if (empty($url) || empty(self::getApiKey())) {
+        // Always the site's public (search) key, as the storefront does. The search API answers the secret key with
+        // 401 INVALID_API_KEY (seen 2026-11-23), so a caller that forgot to ask for it got no results. The old
+        // 'public_key' parameter is accepted and ignored.
+        $info = get_option('searchjet_client_info', []);
+        $key  = is_array($info) && !empty($info['public_key']) ? (string) $info['public_key'] : '';
+
+        if (empty($url) || empty($key)) {
             return null;
         }
 
@@ -404,11 +465,6 @@ class SearchJetRemoteClient {
                 $ratio = (float) $params['semanticRatio'];
                 $query_params['semanticRatio'] = max(0.0, min(1.0, $ratio));
             }
-        }
-
-        // AI answer generation
-        if (isset($params['ai_answer']) && $params['ai_answer']) {
-            $query_params['ai_answer'] = 'true';
         }
 
         // Filtering
@@ -486,7 +542,7 @@ class SearchJetRemoteClient {
 
         $response = wp_remote_get($url_with_params, [
             'headers' => [
-                'Authorization' => 'Bearer ' . self::getApiKey(),
+                'Authorization' => 'Bearer ' . $key,
                 'Content-Type'  => 'application/json',
                 'Accept'        => 'application/json',
             ],
@@ -499,6 +555,23 @@ class SearchJetRemoteClient {
 
         $code = wp_remote_retrieve_response_code($response);
         $body = wp_remote_retrieve_body($response);
+
+        // Semantic search refused (plan without it: SEMANTIC_PLAN_REQUIRED, or turned off for the site:
+        // SEMANTIC_NOT_ENABLED): ask once more as a keyword search instead of returning nothing.
+        // The refusal is remembered so the storefront stops asking for semantic search
+        // (PlanManager::semantic_search_settings); a later accepted request clears it.
+        if ($code === 403 && isset($query_params['semantic'])) {
+            $refusal = json_decode($body, true);
+            update_option('searchjet_semantic_refused', [
+                'code' => is_array($refusal) && isset($refusal['code']) ? sanitize_key($refusal['code']) : 'forbidden',
+                'at'   => time(),
+            ], false);
+            $params['semantic'] = false;
+            return self::search($query, $params);
+        }
+        if ($code === 200 && isset($query_params['semantic'])) {
+            delete_option('searchjet_semantic_refused');
+        }
 
         if ($code !== 200) {
             return null;

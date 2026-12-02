@@ -24,6 +24,11 @@ class AnalyticsEndpoint {
     }
 
     public static function handleLog(WP_REST_Request $request) {
+        // WordPress Mode keeps nothing and sends nothing: search statistics are not queued or forwarded.
+        if (!\SearchJet\Helpers\Mode::is_cloud()) {
+            return new \WP_REST_Response(['success' => true, 'queued' => 0], 200);
+        }
+
         $entries = $request->get_json_params();
 
         if (!is_array($entries)) {

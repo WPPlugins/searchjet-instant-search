@@ -100,6 +100,19 @@ class TaskStatusTracker {
 
         self::markTaskComplete($task_uid);
 
+        // The "index completed" automation (webhook to n8n, Zapier or your own URL) listens for this. Nothing fired
+        // it before 2.3.1, so that webhook never arrived. "added" is the number of documents sent in this run (the
+        // plugin cannot tell new from changed ones apart).
+        if ('reindex' === $task_type) {
+            $mode = isset($metadata['mode']) ? (string) $metadata['mode'] : '';
+            do_action('searchjet_index_completed', [
+                'added'   => (int) ($metadata['post_count'] ?? 0),
+                'updated' => 0,
+                'skipped' => 0,
+                'source'  => 'reindex' . ('' !== $mode ? '-' . $mode : ''),
+            ]);
+        }
+
         return true;
     }
 
@@ -155,6 +168,17 @@ class TaskStatusTracker {
     }
 
     /**
+     * The service reports the search engine's words (enqueued, processing, succeeded, failed, canceled); this plugin's
+     * screens and checks use pending / processing / completed / failed / canceled. Before 2.3.1 "succeeded" was never
+     * recognised, so a task that did finish would have been checked again every 15 seconds for ever.
+     */
+    public static function normalizeStatus($status) {
+        $map = ['enqueued' => 'pending', 'succeeded' => 'completed'];
+        $status = (string) $status;
+        return $map[$status] ?? $status;
+    }
+
+    /**
      * Check task status from the API and update local record.
      *
      * @param string $task_uid Task UID
@@ -180,7 +204,7 @@ class TaskStatusTracker {
         $api_task = $api_response['task'] ?? $api_response;
 
         // Update local record
-        $task_data['status'] = $api_task['status'] ?? 'unknown';
+        $task_data['status'] = self::normalizeStatus($api_task['status'] ?? 'unknown');
         $task_data['updated_at'] = time();
 
         // Extract progress if available

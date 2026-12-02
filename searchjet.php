@@ -3,7 +3,7 @@
  * Plugin Name: SearchJet – AI-Powered Instant Search for WooCommerce & WordPress
  * Plugin URI: https://searchjetengine.com/
  * Description: AI-powered instant search for WooCommerce & WordPress. Supports SKUs, smart filters, typo-tolerance & GA4 tracking.
- * Version: 2.0.5
+ * Version: 2.11.2
  * Author: Maidul
  * Author URI: https://searchjetengine.com/
  * License: GPL v2 or later
@@ -15,7 +15,6 @@
  * Requires PHP: 7.4
  * WC requires at least: 4.0
  * WC tested up to: 8.5
- * Woo: 8.5.0
  */
 
 // Prevent direct access
@@ -23,12 +22,15 @@ if (!defined('ABSPATH')) {
     exit;
 }
 // Define plugin constants
-define('SEARCHJET_VERSION', '2.0.5');
-define('SEARCHJET_PLUGIN_VERSION', '2.0.5');
+define('SEARCHJET_VERSION', '2.11.2');
+define('SEARCHJET_PLUGIN_VERSION', '2.11.2');
 define('SEARCHJET_PLUGIN_FILE', __FILE__);
 define('SEARCHJET_PLUGIN_DIR', plugin_dir_path(__FILE__));
 define('SEARCHJET_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('SEARCHJET_API_BASE_URL', 'https://app.searchjetengine.com');
+// Can be set in wp-config.php to use another SearchJet instance (for example a local test copy).
+if (!defined('SEARCHJET_API_BASE_URL')) {
+    define('SEARCHJET_API_BASE_URL', 'https://app.searchjetengine.com');
+}
 
 // Autoload classes
 require_once SEARCHJET_PLUGIN_DIR . 'autoload.php';
@@ -91,6 +93,7 @@ class SearchJet_Plugin {
             \SearchJet\Admin\EnhancedSettingsPage::init();
             \SearchJet\Admin\DashboardPage::init();
             \SearchJet\Admin\SettingsPage::init();
+            \SearchJet\Admin\Connect::init();
             \SearchJet\Admin\SearchUIPage::init();
             \SearchJet\Admin\IndexingPage::init();
         }
@@ -199,7 +202,7 @@ register_activation_hook(__FILE__, 'searchjet_check_requirements');
  * Add action links to plugin page
  */
 function searchjet_plugin_action_links($links) {
-    $settings_link = '<a href="' . admin_url('admin.php?page=searchjet') . '">' . __('Settings', 'searchjet-instant-search') . '</a>';
+    $settings_link = '<a href="' . esc_url(admin_url('admin.php?page=searchjet-settings')) . '">' . esc_html__('Settings', 'searchjet-instant-search') . '</a>';
     array_unshift($links, $settings_link);
     
     $docs_link = '<a href="https://searchjetengine.com/docs" target="_blank">' . __('Documentation', 'searchjet-instant-search') . '</a>';

@@ -1,0 +1,18 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "searchjet/search",
+	"title": "SearchJet search",
+	"category": "widgets",
+	"icon": "search",
+	"description": "A search box with instant results.",
+	"keywords": [ "search", "searchjet", "products", "instant" ],
+	"textdomain": "searchjet-instant-search",
+	"attributes": {
+		"placeholder": { "type": "string", "default": "" },
+		"showButton": { "type": "boolean", "default": true },
+		"productsOnly": { "type": "boolean", "default": false }
+	},
+	"supports": { "html": false, "align": [ "wide", "full" ], "spacing": { "margin": true } },
+	"editorScript": "file:./index.js"
+}

@@ -268,8 +268,9 @@
             // Pre-check daily reindex limit
             if (adminData.reindex_limit) {
                 var used = adminData.reindex_limit.used || 0;
-                var max = adminData.reindex_limit.max || 1;
-                if (used >= max) {
+                var max = parseInt(adminData.reindex_limit.max, 10);
+                if (isNaN(max)) { max = 1; }
+                if (max !== -1 && used >= max) { // -1 = unlimited plan
                     SearchJetAdminApp.showNotification(
                         adminData.strings.limit_reached || 'Daily reindex limit reached.',
                         'error',
@@ -287,78 +288,122 @@
             $btn.prop('disabled', true).html('<span class="searchjet-loading"></span> Reindexing...');
             $progress.show();
 
+            // 2.10.0: start a background job; it runs in small steps, survives a closed tab, and carries on where it stopped.
             $.post(adminData.ajax_url, {
                 action: adminData.ajax_action,
                 nonce: adminData.nonce
             })
             .done(function(response) {
-                if (response.success) {
-                    var count = response.data.document_count;
-                    $progressBar.css('width', '100%');
-                    $progressText.text(response.data.message || 'Reindexing completed');
-                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-success').html('\u2713 Complete');
-
-                    // Update all displayed document counts on the page
-                    var countFormatted = parseInt(count, 10).toLocaleString();
-                    $('.text-5xl').each(function() {
-                        var $el = $(this);
-                        if ($el.next().filter('.text-gray-600').text().indexOf('Indexed Documents') !== -1) {
-                            $el.text(countFormatted);
-                        }
-                    });
-
-                    // Update reindexes today counter
-                    if (response.data.reindexes_today !== undefined) {
-                        adminData.reindex_limit.used = response.data.reindexes_today;
-                        $('.text-4xl').each(function() {
-                            var $el = $(this);
-                            if ($el.next().filter('.text-gray-600').text().indexOf('Reindexes Today') !== -1) {
-                                $el.text(response.data.reindexes_today);
-                            }
-                        });
-                        // Disable button if limit now reached
-                        if (adminData.reindex_limit.used >= adminData.reindex_limit.max) {
-                            $btn.prop('disabled', true).removeClass('searchjet-btn-success').addClass('searchjet-btn-primary').html('Reindex All Content');
-                            $progressText.text('Daily reindex limit reached. The limit resets tomorrow.');
-                        }
-                    }
-
-                    SearchJetAdminApp.showNotification(
-                        (response.data.message || 'Reindexing completed!') + ' (' + countFormatted + ' documents)',
-                        'success',
-                        true
-                    );
+                if (response.success && response.data && response.data.job) {
+                    SearchJetAdminApp.watchReindex(response.data.job);
                 } else {
                     var message = response.data && response.data.message
                         ? response.data.message
                         : 'Reindexing failed. Please check your settings and try again.';
-                    $progressText.text(message);
+                    $('#searchjet-progress-text').text(message);
                     SearchJetAdminApp.showNotification(message, 'error', true);
-                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('\u2717 Error');
+                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('✗ Error');
+                    setTimeout(function() { $btn.prop('disabled', false).removeClass('searchjet-btn-danger').addClass('searchjet-btn-primary').text('Reindex All Content'); }, 4000);
                 }
             })
             .fail(function(jqXHR, textStatus) {
                 var message = 'Reindexing request failed.';
                 if (jqXHR.responseJSON && jqXHR.responseJSON.data && jqXHR.responseJSON.data.message) {
                     message = jqXHR.responseJSON.data.message;
-                } else if (textStatus === 'timeout') {
-                    message = 'Request timed out. Your server may have too many posts to process.';
                 } else if (textStatus === 'parsererror') {
                     message = 'Invalid server response. Check the PHP error log.';
                 }
-                $progressText.text(message);
+                $('#searchjet-progress-text').text(message);
                 SearchJetAdminApp.showNotification(message, 'error', true);
-                $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('\u2717 Error');
-            })
-            .always(function() {
+                $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html('✗ Error');
+                setTimeout(function() { $btn.prop('disabled', false).removeClass('searchjet-btn-danger').addClass('searchjet-btn-primary').text('Reindex All Content'); }, 4000);
+            });
+        },
+
+        // Show a background reindex and keep it moving while this screen is open (cron does it when it is not).
+        _reindexTimer: null,
+        watchReindex: function(job) {
+            var adminData = window.SearchJetAdmin;
+            var $btn = $('#searchjet-reindex-btn');
+            var $progress = $('#searchjet-reindex-progress');
+            var $bar = $('#searchjet-progress-bar');
+            var $text = $('#searchjet-progress-text');
+            var $controls = $('#searchjet-reindex-controls');
+            var $pause = $('#searchjet-reindex-pause');
+            var strings = (adminData && adminData.strings) || {};
+            var fmt = function(n) { return parseInt(n, 10).toLocaleString(); };
+
+            var render = function(j) {
+                $progress.show();
+                $bar.css('width', (j.percent || 0) + '%');
+                if (j.state === 'running') {
+                    var line = (strings.progress || 'Reindexing: %1$s of %2$s pages').replace('%1$s', fmt(j.sent)).replace('%2$s', fmt(j.total));
+                    if (j.next_in > 0) { line += ' - ' + (strings.waiting || 'SearchJet is busy. Carrying on in a few minutes.'); }
+                    $text.text(line);
+                    $btn.prop('disabled', true).html('<span class="searchjet-loading"></span> Reindexing...');
+                    $pause.text(strings.pause || 'Pause').data('mode', 'pause');
+                    $controls.show();
+                } else if (j.state === 'paused') {
+                    $text.text((strings.progress || 'Reindexing: %1$s of %2$s pages').replace('%1$s', fmt(j.sent)).replace('%2$s', fmt(j.total)) + ' - ' + (strings.paused || 'Paused.'));
+                    $pause.text(strings.resume || 'Resume').data('mode', 'resume');
+                    $btn.prop('disabled', true).text('Paused');
+                    $controls.show();
+                } else {
+                    $controls.hide();
+                }
+            };
+
+            var finish = function(j, data) {
+                clearTimeout(SearchJetAdminApp._reindexTimer);
+                $controls.hide();
+                if (j.state === 'done') {
+                    $bar.css('width', '100%');
+                    $text.text(j.message || 'Reindexing completed');
+                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-success').html('✓ Complete');
+                    SearchJetAdminApp.showNotification((j.message || 'Reindexing completed!') + (data && data.document_count ? ' (' + fmt(data.document_count) + ' documents)' : ''), 'success', true);
+                    if (data && data.reindexes_today !== undefined && adminData.reindex_limit) { adminData.reindex_limit.used = data.reindexes_today; }
+                } else {
+                    var msg = j.state === 'canceled' ? (j.message || 'Canceled.') : ((j.error || j.message || 'Reindexing stopped.'));
+                    $text.text(msg);
+                    SearchJetAdminApp.showNotification(msg, j.state === 'canceled' ? 'info' : 'error', true);
+                    $btn.removeClass('searchjet-btn-primary').addClass('searchjet-btn-danger').html(j.state === 'canceled' ? 'Canceled' : '✗ Error');
+                }
                 setTimeout(function() {
-                    $btn.prop('disabled', false)
-                        .removeClass('searchjet-btn-success searchjet-btn-danger')
-                        .addClass('searchjet-btn-primary')
-                        .text('Reindex All Content');
+                    $btn.prop('disabled', false).removeClass('searchjet-btn-success searchjet-btn-danger').addClass('searchjet-btn-primary').text('Reindex All Content');
                     $progress.hide();
                 }, 5000);
-});
+            };
+
+            var tick = function() {
+                $.post(adminData.ajax_url, { action: 'searchjet_reindex_tick', nonce: adminData.nonce })
+                .done(function(r) {
+                    if (!r || !r.success || !r.data || !r.data.job) { SearchJetAdminApp._reindexTimer = setTimeout(tick, 5000); return; }
+                    var j = r.data.job;
+                    if (j.state === 'running' || j.state === 'paused') {
+                        render(j);
+                        SearchJetAdminApp._reindexTimer = setTimeout(tick, j.state === 'paused' ? 5000 : (j.next_in > 0 ? 8000 : 2500));
+                    } else {
+                        finish(j, r.data);
+                    }
+                })
+                .fail(function() { SearchJetAdminApp._reindexTimer = setTimeout(tick, 8000); });
+            };
+
+            var control = function(what) {
+                $.post(adminData.ajax_url, { action: 'searchjet_reindex_control', nonce: adminData.nonce, 'do': what })
+                .done(function(r) {
+                    if (r && r.success && r.data && r.data.job) {
+                        clearTimeout(SearchJetAdminApp._reindexTimer);
+                        if (r.data.job.state === 'canceled') { finish(r.data.job); } else { render(r.data.job); tick(); }
+                    }
+                });
+            };
+            $pause.off('click.sjreindex').on('click.sjreindex', function() { control($pause.data('mode') === 'resume' ? 'resume' : 'pause'); });
+            $('#searchjet-reindex-cancel').off('click.sjreindex').on('click.sjreindex', function() { control('cancel'); });
+
+            clearTimeout(SearchJetAdminApp._reindexTimer);
+            render(job);
+            tick();
         },
 
         // Save attributes via AJAX
@@ -411,6 +456,11 @@
         
         // Don't auto-restore drafts on page load
         
+        // A reindex that is still going (started earlier, or in another tab) is shown and kept moving.
+        if (window.SearchJetAdmin && window.SearchJetAdmin.reindex_job && (window.SearchJetAdmin.reindex_job.state === 'running' || window.SearchJetAdmin.reindex_job.state === 'paused') && $('#searchjet-reindex-btn').length) {
+            SearchJetAdminApp.watchReindex(window.SearchJetAdmin.reindex_job);
+        }
+
         // Bind reindex button
         $(document).on('click', '#searchjet-reindex-btn', SearchJetAdminApp.handleReindex);
         

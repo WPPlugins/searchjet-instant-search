@@ -35,19 +35,13 @@ class Reindexer {
 	 * @param int  $offset       Starting offset for the query.
 	 * @param int  $limit        Number of posts to process.
 	 * @param bool $full_reindex Whether this is a full reindex operation.
+	 * @param string $reindex_id  Id shared by every batch of one full reindex (since 2.9.1).
 	 * @return array|false Result array or false if no posts found.
 	 */
-	public function reindex_batch( $offset = 0, $limit = 100, $full_reindex = false ) {
+	public function reindex_batch( $offset = 0, $limit = 100, $full_reindex = false, $reindex_id = '' ) {
 		$exclude_sticky      = get_option( 'searchjet_exclude_sticky' );
 		$include_attachments = (bool) get_option( 'searchjet_index_attachments', false );
-		$public_types        = get_post_types( array( 'show_ui' => true ), 'names' );
-
-		if ( ! $include_attachments && isset( $public_types['attachment'] ) ) {
-			unset( $public_types['attachment'] );
-		}
-
-		$excluded_types = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'searchjet_exclude_post_types', '' ) ) ) );
-		$post_types     = array_values( array_diff( $public_types, $excluded_types ) );
+		$post_types          = \SearchJet\Helpers\IndexScope::post_types();
 		$post_statuses  = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'searchjet_include_status', 'publish' ) ) ) );
 
 		if ( empty( $post_statuses ) ) {
@@ -55,10 +49,7 @@ class Reindexer {
 		}
 
 		$args = array(
-			'post_type'      => apply_filters(
-				'searchjet_indexable_post_types',
-				$post_types
-			),
+			'post_type'      => $post_types,
 			'post_status'    => apply_filters(
 				'searchjet_indexable_post_statuses',
 				array_values( $post_statuses )
@@ -67,11 +58,16 @@ class Reindexer {
 			'offset'         => $offset,
 			'fields'         => 'ids',
 			'wpml_language'  => 'all',
+			'lang'           => '', // Polylang: every language, not just the admin's current one.
 			'suppress_filters' => true,
 		);
 
 		if ( $exclude_sticky ) {
 			$args['post__not_in'] = get_option( 'sticky_posts' );
+		}
+
+		if ( empty( $post_types ) ) {
+			return false;
 		}
 
 		$query = new \WP_Query( $args );
@@ -87,15 +83,13 @@ class Reindexer {
 
 		$posts = array_map( 'get_post', $post_ids );
 
-		$exclude_protected = get_option( 'searchjet_exclude_protected' );
-		if ( $exclude_protected ) {
-			$posts = array_filter(
-				$posts,
-				function( $post ) {
-					return empty( $post->post_password );
-				}
-			);
-		}
+		// Password-protected posts never go to the index.
+		$posts = array_filter(
+			$posts,
+			function( $post ) {
+				return $post && ! \SearchJet\Helpers\IndexScope::is_protected( $post );
+			}
+		);
 
 		$exclude_mimes = array_filter(
 			array_map( 'trim', explode( ',', get_option( 'searchjet_exclude_mime_types', '' ) ) )
@@ -120,123 +114,20 @@ class Reindexer {
 			);
 		}
 
-		$posts = array_map(
-			function( $post ) {
-				$post->post_title   = $this->clean_text( $post->post_title );
-				$post->post_content = $this->clean_text( $post->post_content );
-				return $post;
-			},
-			$posts
-		);
-
 		$skipped_post_ids = array();
-		$documents        = array_map(
-			function( $post ) use ( &$skipped_post_ids ) {
-				if ( '' === $post->post_title ) {
-					$skipped_post_ids[] = $post->ID;
-					return null;
-				}
-
-				$type      = $post->post_type ? $post->post_type : 'page';
-				$permalink = get_permalink( $post );
-				// When WPML is active, switch to the post's language to get the translated URL.
-				if ( function_exists( 'wpml_get_language_information' ) ) {
-					$lang_info = wpml_get_language_information( null, $post->ID );
-					if ( is_array( $lang_info ) && isset( $lang_info['language_code'] ) ) {
-						$old_lang = apply_filters( 'wpml_current_language', null );
-						do_action( 'wpml_switch_language', $lang_info['language_code'] );
-						$permalink = get_permalink( $post );
-						do_action( 'wpml_switch_language', $old_lang );
-					}
-				}
-				$author    = get_the_author_meta( 'display_name', (int) $post->post_author );
-				$date_iso  = get_post_time( 'c', true, $post );
-
-				$image     = get_the_post_thumbnail_url( $post, 'full' );
-				$thumbnail = get_the_post_thumbnail_url( $post, 'thumbnail' );
-
-				$raw_excerpt = get_the_excerpt( $post );
-				$excerpt     = $raw_excerpt ? wp_strip_all_tags( $raw_excerpt ) : wp_trim_words( $post->post_content, 30 );
-
-				$doc = array(
-					'id'        => 'post-' . $post->ID,
-					'type'      => $type,
-					'title'     => $post->post_title,
-					'content'   => $post->post_content,
-					'url'       => $permalink ? $permalink : '',
-					'excerpt'   => $excerpt ? $excerpt : '',
-					'author'    => $author ? $author : '',
-					'date'      => $date_iso ? $date_iso : '',
-					'image'     => $image ? $image : '',
-					'thumbnail' => $thumbnail ? $thumbnail : '',
-					'language'  => function_exists( 'wpml_get_language_information' ) ? ( wpml_get_language_information( null, $post->ID )['language_code'] ?? get_locale() ) : get_locale(),
-				);
-
-				if ( 'product' === $type ) {
-					$cat_tax = 'product_cat';
-					$tag_tax = 'product_tag';
-				} else {
-					$cat_tax = 'category';
-					$tag_tax = 'post_tag';
-				}
-
-				$cats = wp_get_post_terms( $post->ID, $cat_tax, array( 'fields' => 'names' ) );
-				$tags = wp_get_post_terms( $post->ID, $tag_tax, array( 'fields' => 'names' ) );
-
-				if ( ! is_wp_error( $cats ) && ! empty( $cats ) ) {
-					$doc['categories'] = array_values( array_unique( array_filter( $cats ) ) );
-				}
-				if ( ! is_wp_error( $tags ) && ! empty( $tags ) ) {
-					$doc['tags'] = array_values( array_unique( array_filter( $tags ) ) );
-				}
-
-				if ( 'product' === $type && function_exists( 'wc_get_product' ) ) {
-					$product = wc_get_product( $post->ID );
-					if ( $product ) {
-						$sku = (string) $product->get_sku();
-						if ( '' !== $sku ) {
-							$doc['sku'] = $sku;
-						}
-
-						$regular = $product->get_regular_price();
-						$sale    = $product->get_sale_price();
-						$active  = $product->get_price();
-
-						if ( is_numeric( $active ) ) {
-							$doc['price'] = (float) $active;
-						}
-						if ( is_numeric( $regular ) ) {
-							$doc['regular_price'] = (float) $regular;
-						}
-						if ( is_numeric( $sale ) ) {
-							$doc['sale_price'] = (float) $sale;
-						}
-
-						if ( function_exists( 'get_woocommerce_currency' ) ) {
-							$doc['currency'] = (string) get_woocommerce_currency();
-						}
-						if ( method_exists( $product, 'get_stock_status' ) ) {
-							$doc['stock_status'] = (string) $product->get_stock_status();
-						}
-
-						if ( empty( $doc['image'] ) ) {
-							$prod_img_id = $product->get_image_id();
-							if ( $prod_img_id ) {
-								$doc['image']     = wp_get_attachment_image_url( $prod_img_id, 'full' ) ? wp_get_attachment_image_url( $prod_img_id, 'full' ) : '';
-								$doc['thumbnail'] = wp_get_attachment_image_url( $prod_img_id, 'thumbnail' ) ? wp_get_attachment_image_url( $prod_img_id, 'thumbnail' ) : $doc['thumbnail'];
-							}
-						}
-					}
-				}
-
-				return apply_filters( 'searchjet_index_document', $doc, $post );
-			},
-			$posts
-		);
+		$documents        = array();
+		foreach ( $posts as $post ) {
+			$doc = DocumentBuilder::build( $post );
+			if ( null === $doc ) {
+				$skipped_post_ids[] = $post->ID;
+				continue;
+			}
+			$documents[] = $doc;
+		}
 
 		$documents = array_values( array_filter( $documents ) );
 
-		$result = $this->client->bulk_index_posts( $documents, $full_reindex );
+		$result = $this->client->bulk_index_posts( $documents, $full_reindex, $reindex_id );
 
 		$return = array(
 			'count'   => isset( $result['count'] ) ? $result['count'] : count( $documents ),
@@ -245,6 +136,11 @@ class Reindexer {
 
 		if ( isset( $result['error'] ) ) {
 			$return['error'] = $result['error'];
+		}
+		foreach ( array( 'http_code', 'retry_after' ) as $key ) {
+			if ( isset( $result[ $key ] ) ) {
+				$return[ $key ] = $result[ $key ];
+			}
 		}
 		if ( isset( $result['quota'] ) ) {
 			$return['quota'] = $result['quota'];
@@ -259,6 +155,41 @@ class Reindexer {
 	}
 
 	/**
+	 * How many items a full reindex would send (same scope as reindex_batch), for progress ("1,200 of 1,968").
+	 *
+	 * @return int
+	 */
+	public function count_indexable() {
+		$post_types    = \SearchJet\Helpers\IndexScope::post_types();
+		$post_statuses = array_filter( array_map( 'trim', explode( ',', (string) get_option( 'searchjet_include_status', 'publish' ) ) ) );
+		if ( empty( $post_types ) ) {
+			return 0;
+		}
+		if ( empty( $post_statuses ) ) {
+			$post_statuses = array( 'publish' );
+		}
+		$args = array(
+			'post_type'        => $post_types,
+			'post_status'      => apply_filters( 'searchjet_indexable_post_statuses', array_values( $post_statuses ) ),
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'wpml_language'    => 'all',
+			'lang'             => '',
+			'suppress_filters' => true,
+		);
+		if ( get_option( 'searchjet_exclude_sticky' ) ) {
+			$args['post__not_in'] = get_option( 'sticky_posts' );
+		}
+		$query = new \WP_Query( $args );
+		return (int) $query->found_posts;
+	}
+
+	/** Tell the service a run reached its end (see MeilisearchClient::complete_reindex). */
+	public function complete_run( $reindex_id ) {
+		return $this->client->complete_reindex( $reindex_id );
+	}
+
+	/**
 	 * Reindex all posts in batches.
 	 *
 	 * @return array Result array with total indexed count and message.
@@ -270,6 +201,8 @@ class Reindexer {
 		$limit  = 100;
 		$total  = 0;
 		$start_time = time();
+		// One id for the whole run (since 2.9.1): sent with every batch and, once the last batch is in, told to the service.
+		$reindex_id = wp_generate_uuid4();
 
 		do {
 			if ( $max_execution_time > 0 && ( time() - $start_time ) > ( $max_execution_time * 0.8 ) ) {
@@ -281,7 +214,7 @@ class Reindexer {
 			}
 
 			$full_reindex = ( 0 === $offset );
-			$result       = $this->reindex_batch( $offset, $limit, $full_reindex );
+			$result       = $this->reindex_batch( $offset, $limit, $full_reindex, $reindex_id );
 			$count        = is_array( $result ) ? ( isset( $result['count'] ) ? $result['count'] : 0 ) : 0;
 			$scanned      = is_array( $result ) ? ( isset( $result['scanned'] ) ? $result['scanned'] : 0 ) : 0;
 
@@ -305,6 +238,10 @@ class Reindexer {
 				'error'         => 'no_indexable_content',
 			);
 		}
+
+		// Every page was sent: tell the service so it can tidy up. A run that stopped early (time limit, error) returned
+		// above without this, so the service leaves the index as it was.
+		$this->client->complete_reindex( $reindex_id );
 
 		return array(
 			'total_indexed' => $total,
